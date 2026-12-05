@@ -34,14 +34,22 @@
 
 旧提交集中的 `fhes-questionnaire.js` 等 19 项题库不是 34 项权威源；19→34 是同体系替换（S01–S19 保留为子集，+15 项），**禁止臆造「34 项版 fhes-questionnaire.js」**。陈旧项索引见仓库根 `LEGACY_INDEX.md`。
 
-## 3. ★S17 join-key 缺陷（权威源自身缺陷，非复制失真）
+## 3. ★S17 join-key：数据层缺陷真实，但运行时经 alias 桥已全链闭环（无码可动）
 
-- `POST_SHEETS[17]`：`id:"workpressure"`，`name:"工作压力"`，`cat:"心理"`。
-- `SPEC_SHEETS[17]`：`id:"stress"`，`name:"工作压力"`，`cat:"环境"`。
-- `ITEMS` 中对应项：`id:'stress'`，`name:'工作压力'`，`cat:'环境'`，`dimension:'环'`。
+**下标口径订正**：S17 是特征编号（1-based），不是数组下标。vm 实 eval 四常量（各 34 项）实测：
+- `ITEMS[16]`：`id:'stress'`，`name:'工作压力'`，`cat:'环境'`，`dimension:'环'`（`BC_ITEM_CODE` 中 `stress:"S17"`）。
+- `SPEC_SHEETS[31]`：`id:"stress"`，`name:"工作压力"`，`cat:"环境"`。
+- `POST_SHEETS[31]`：`id:"workpressure"`，`name:"工作压力"`，`cat:"心理"`。
 - `COMORBID` 各症状的 `sec` 引用一律为 `"stress"`。
-- **后果**：同为「工作压力 / S17」，后置表用 `workpressure`，其余全用 `stress`；按 id join 必漏 S17 后置表。
-- **修复方案 = 加 `workpressure→stress` alias；本轮不改任何运行时文件字节，留待单独授权的动码轮次执行。** 不得静默改线上运行件。
+- （旧稿写的 `[17]` 为 S17 特征编号口径，易被误读为数组下标，已按实测订正为 16/31/31。）
+
+**数据层缺陷**：同为「工作压力 / S17」，后置表用 `workpressure`，其余全用 `stress`；若直接按 id join 必漏 S17 后置表。缺陷本身真实，非复制失真。
+
+**运行时已闭环（非待办）**：主 HTML `fhes-workspace.html` 内置 `PRE_POST_ALIAS={workpressure:'stress'}`（L9740），配套 `postIdOfPre()`（L9237）/`preSpecSidOf()`（L9741）/`_postIdOfPre()`（L15975）双向映射；全部 9 条 PRE→POST join 路径（L4304/6283/6838/9221/9262/9280/9341/9364/16005）均走此桥，POST 直接比较仅 `postSheetById()` 一处且入参已是 POST id。受控变异测试：CONTROL（有 alias）→ `stress→workpressure→POST.name=工作压力` = JOIN_OK；MUTANT（移除 alias）→ `stress→stress→POST.name=NULL` = JOIN_BROKEN，`VERDICT=ALIAS_EFFECTIVE_AND_CLOSED`（真红零假绿）。
+
+**四层指纹一致**：真源＝发布槽位＝线上＝GitHub 远端均为 `fhes-workspace.html` md5 `66ab4565…` / 1,849,724 B，且均含该 alias；线上实测 HTTP 200、md5 逐字节一致。追溯 D4a 前备份 `8284fce2` 及 `82c36356`/`8303f0df`/`aff9bc89` 等历史版本均已含 alias。
+
+**结论**：alias 非「待授权动码」事项，而是早已落地；任何"补加 alias"都会制造 GitHub 副本与线上真源的字节分歧。本节状态由「待单独授权动码轮次执行」订正为「已闭环、无码可动」。
 
 ## 4. 两个陷阱
 
