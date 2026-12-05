@@ -1,0 +1,130 @@
+classDiagram
+    class AlgoConfigRecord {
+        +string id
+        +string kind
+        +object cfg
+        +number ver
+        +number at
+        +string who
+    }
+    class AlgoOverride {
+        +string module
+        +string content
+        +number version
+        +string operator
+        +number updated_at
+        +bool deleted
+    }
+    class ClientConfigRuntime {
+        +string ALGO_CKEY
+        +string ALGO_SEG_CKEY
+        +string ALGO_MEM_CKEY
+        +object ALGO_G
+        +object CFG
+        +algoApply(cfg) void
+        +algoSetGlobal(cfg) object
+        +algoSetTables(segCfg, memCfg) void
+        +algoEnsure() void
+        +globalSync() Promise
+    }
+    class AdvisorConfigService {
+        +string ALGO_KEY
+        +algoSave() bool
+        +algoSaveTo(key, cfg, msg, fromTxt) bool
+        +algoSaveAs(target) bool
+        +ruleCfgSummary(cfg) string
+        +writeRuleLog(entry) void
+        +dataOvList() Promise
+        +dataOvUpsert(m, content) Promise
+        +dataOvRollback(m, hid) Promise
+    }
+    class RelayServer {
+        +string RELAY_VERSION
+        +bool CLOUD_ENABLED
+        +handleSubmit(id, body) void
+        +handleOverride(action, module) object
+        +handleAi(text, history) object
+        +verifyUserSession(req) Promise
+        +checkNotifyAuth(req) bool
+        +pUpsert(coll, key, row) void
+    }
+    class AiCandidateExplanation {
+        +object metricResult
+        +array evidence
+        +string candidateText
+        +number candidateScore
+        +bool sensitive
+        +string src
+        +generate(metricResult, evidence) object
+        +toDraft(advisorNote) void
+    }
+    class AdvisorNoteField {
+        +string text
+        +string src
+        +render() string
+        +saveFromTextarea(value) void
+    }
+    class ShadowBaseline {
+        +string clientMd5
+        +number clientBytes
+        +string versionStamp
+        +number assetCap
+        +number assetMargin
+        +string appJsMd5
+        +string consMd5
+        +string cpJsonMd5
+        +capture() void
+    }
+    class ShadowBuild {
+        +string srcDir
+        +string outFile
+        +concatPreservingBytes(parts) string
+        +assertCRLF() bool
+        +build() string
+    }
+    class ShadowGate {
+        +S1_byteEqual() bool
+        +S2_sixCopiesEqual() bool
+        +S3_pureCRLF() bool
+        +S4_assetCap() bool
+        +S5_versionStamps() bool
+        +S6_sixLocksGreen() bool
+        +S7_skuFingerprint() bool
+        +S8_anchorSubset() bool
+        +S9_topLevelOrder() bool
+        +S10_mutationRed() bool
+        +runAll() bool
+    }
+    class LockRegistry {
+        +string cpJson54
+        +string preflight23
+        +string verify79
+        +string verify80
+        +string verify81
+        +string verify82
+        +refreshAll(newAppJsMd5, newConsMd5) void
+    }
+    class DeployTarget {
+        +string clientSource
+        +string clientCloud
+        +string relaySource
+        +string relayCloud
+        +string sharecode
+        +cdnByteProof(url) bool
+    }
+
+    AlgoConfigRecord "1" --> "*" AlgoOverride : versioned by /api/override
+    AdvisorConfigService ..> AlgoConfigRecord : POST /api/submit/FHES_ALGO_CFG
+    AdvisorConfigService ..> AlgoOverride : GET/POST /api/override
+    RelayServer ..> AlgoConfigRecord : merge + persist (SQLite primary)
+    RelayServer ..> AlgoOverride : upsert/rollback/reset/hist
+    ClientConfigRuntime ..> RelayServer : GET /api/all (poll ~2.5s)
+    ClientConfigRuntime ..> AlgoConfigRecord : reads submits.*.cfg
+    AiCandidateExplanation ..> RelayServer : POST /api/ai (generic chat)
+    AiCandidateExplanation ..> AdvisorNoteField : writes DRAFT only (src=ai)
+    AdvisorNoteField ..> AiCandidateExplanation : human review then finalize
+    ShadowBuild ..> ShadowBaseline : reads current truth
+    ShadowGate ..> ShadowBuild : validates S1-S10
+    ShadowGate ..> LockRegistry : asserts green (no refresh)
+    ShadowGate ..> DeployTarget : no write in phase 0/1
+    LockRegistry ..> DeployTarget : 3 copies byte-equal on impl phase

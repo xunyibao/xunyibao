@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant A as 设备A (V4.99.12)
+    participant LA as localStorage_A + keyts_A
+    participant BR as REST bridge /api/users
+    participant LB as localStorage_B + keyts_B
+    participant B as 设备B (V4.99.12)
+
+    Note over A,LA: 登录→setKeys→加载 keyts 注册表→migrateCheckinKey
+    A->>LA: save(X, vA) → setItem + kts[X]=t2
+    Note over A: schedulePushSelf 3s 防抖到期
+    A->>BR: GET /api/users
+    BR-->>A: selfData{ts,data:{X:vOld},kts:{X:t1}}
+    A->>A: arbitratePush: X lt=t2 > ct=t1 ⇒ 本地胜
+    A->>BR: POST /api/user/A {selfData:{ts:t2',data:{X:vA},kts:{X:t2}}}
+    A->>LA: save(self_ts, t2')
+
+    Note over B: B 离线未 pull，本地 X=vOld/kts[X]=t1
+    B->>LB: save(Y, vB) → kts[Y]=t3
+    B->>BR: GET /api/users
+    BR-->>B: 云端 X=vA@t2（A 刚推送）
+    B->>B: arbitratePush: X lt=t1 < ct=t2 ⇒ 云端胜保留; Y lt=t3 > ct=0 ⇒ 上传
+    B->>BR: POST /api/user/B {selfData:{ts:t3',data:{X:vA,Y:vB},kts:{X:t2,Y:t3}}}
+    Note over B: A 的 X 修改未被旧值覆盖（A6）
+
+    Note over B: globalSync 2.5s 轮询 → pullSelfCloud
+    B->>BR: GET /api/users
+    BR-->>B: blob.ts=t3' > self_ts
+    B->>B: arbitratePull: X ct=t2 > lt=t1 ⇒ 落库 A 的值; Y ct=t3=lt ⇒ 同值
+    B->>LB: _syncWrite(X, vA) + kts[X]=t2
+    B->>B: toast 已同步其它设备上的最新数据 + bcast refresh
+    Note over A,B: 收敛：双端 X==vA、Y==vB（A7）；同键同 ts 时平局云端胜（A8）

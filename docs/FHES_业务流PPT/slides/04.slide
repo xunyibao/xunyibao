@@ -1,0 +1,48 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F0FDFA', padding: '60px', display: 'flex', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: '34px', fontWeight: 'bold', color: '#134E4A', lineHeight: 1.15 }}>子流程 2 · 问道适宜改进（57 题深度自评）</Text>
+    <Box style={{ background: '#FFFFFF', border: '1px solid #0D9488', borderRadius: '16px', padding: '4px 16px' }}>
+      <Text style={{ fontSize: '18px', fontWeight: 'bold', color: '#0D9488' }}>✅ 已上线</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: '100%', height: '1px', background: '#0D9488', marginTop: '12px' }} />
+
+  <Box style={{ flexDirection: 'row', alignItems: 'stretch', gap: '10px', marginTop: '20px', height: '120px' }}>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '4px' }}>
+      <Text style={{ fontSize: '17px', fontWeight: 'bold', color: '#134E4A' }}>探微完成</Text>
+      <Text style={{ fontSize: '13px', color: '#0D9488' }}>前置基线</Text>
+    </Box>
+    <Text style={{ fontSize: '20px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '4px' }}>
+      <Text style={{ fontSize: '17px', fontWeight: 'bold', color: '#134E4A' }}>进入问道</Text>
+      <Text style={{ fontSize: '13px', color: '#0D9488' }}>switchStageTab(1)</Text>
+    </Box>
+    <Text style={{ fontSize: '20px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '4px' }}>
+      <Text style={{ fontSize: '17px', fontWeight: 'bold', color: '#134E4A' }}>57 题深度自评</Text>
+      <Text style={{ fontSize: '13px', color: '#0D9488' }}>wendao</Text>
+    </Box>
+    <Text style={{ fontSize: '20px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '4px' }}>
+      <Text style={{ fontSize: '17px', fontWeight: 'bold', color: '#134E4A' }}>改进建议</Text>
+      <Text style={{ fontSize: '13px', color: '#0D9488' }}>:7538 练习后复测</Text>
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', flex: 1, marginTop: '20px', gap: '0px' }}>
+    <Box style={{ flex: 1.05, paddingRight: '24px', display: 'flex', flexDirection: 'column' }}>
+      <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>所需文件</Text>
+      <Text style={{ fontSize: '18px', color: '#134E4A', lineHeight: 1.5, marginTop: '12px' }}>
+        <Text style={{ fontWeight:'bold' }}>fhes-workspace.html</Text>（单文件客户端）<br />
+        题库 <Text style={{ fontWeight:'bold' }}>wendao(:6775 / :7538)</Text>
+      </Text>
+    </Box>
+    <Box style={{ width: '1px', background: 'rgba(13,148,136,0.3)' }} />
+    <Box style={{ flex: 0.95, paddingLeft: '24px', display: 'flex', flexDirection: 'column' }}>
+      <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>判定逻辑</Text>
+      <Text style={{ fontSize: '18px', color: '#134E4A', lineHeight: 1.5, marginTop: '12px' }}>
+        <Text style={{ fontWeight:'bold' }}>switchStageTab(1)</Text> 进入；:7538 输出改进项；练习后复测闭环。V4.13 规则：57 题作练习后复测。
+      </Text>
+    </Box>
+  </Box>
+</Slide>

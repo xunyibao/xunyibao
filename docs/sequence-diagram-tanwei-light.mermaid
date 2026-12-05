@@ -1,0 +1,61 @@
+sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant OV as 总览视图 _twMapOverview
+    participant ZV as 聚焦视图 _twZoneView
+    participant Nav as 导航层 breadcrumb/返回
+    participant Panel as 底部答题面板
+    participant St as quizState(扩展)
+    participant Res as 断点续答存储
+    participant Fin as finishQuiz→finishTanwei
+
+    Note over OV,ZV: 两者均为 quizStageView 内部视图<br/>挂在 quizMain 下，四态机(entry/detail/sub/report)零改动
+
+    U->>OV: startQuiz('tanwei') / resumeQuiz()
+    Note over OV: quizState.mode='light'<br/>list=tanweiPickOf(mid) 同批复现
+    OV->>OV: SVG 720×1051 + 36视觉灯(pointer-events:none)<br/>lit=_twLitCount(answers) 纯推导
+    OV->>OV: 6 枚 rounded-rect 标牌热区 + 引线(≥48px, 互不重叠)
+    OV->>U: 面包屑「识海点灯 · 全身」+ 进度 N/36
+
+    alt 断点续答（旧行无 mode）
+        Res->>OV: answers 回填, mode 缺省→light
+        OV->>U: 「已恢复点灯进度（已亮 N/36）」
+        Note over OV: 恢复到总览（非聚焦）<br/>理由：区上下文丢失，总览是唯一稳定锚点
+    end
+
+    U->>OV: 点区标牌 _twZoneTap(zk)
+    OV->>ZV: 切换聚焦视图(zoomBox 归一化 w=h 正方形)
+    ZV->>Nav: 面包屑「识海点灯 › 胸腔·气」
+    ZV->>ZV: 容器内 6 盏可点灯(间距≥52px⇒48px热区不重叠)
+    ZV->>U: 焦点移入第一盏未点亮灯 aria-current=true
+
+    U->>ZV: 点第 k 盏灯 _twLampTap(qid)
+    ZV->>Panel: 弹出 bottom-sheet（题干 + 5 档）
+    Panel->>Panel: 回填已选档位, 显示区内进度 n/6
+
+    U->>Panel: 点第 N 档(1~5)
+    Panel->>St: answers[qid]=_twNormScore(q,N) (rev≡0 恒等)
+    St->>Res: saveQuizResume()（含 mode 字段）
+    Panel->>ZV: 该灯点亮(流金+光晕, CSS transition)
+    ZV->>OV: 总览视觉灯同步点亮（回退可见）
+
+    alt 区内仍有未答
+        Panel->>ZV: 焦点自动滑向下一未点亮灯
+    else 区满 6/6
+        Panel->>ZV: _twRipple(zk) 区域波纹(CSS, reduced-motion 降级)
+        Panel-->>U: toast「胸腔·气 已点亮」
+        ZV->>OV: 自动返回总览(0.18s 淡出淡入)
+        OV->>Nav: 焦点回到刚完成区标牌
+        OV->>U: 下一未完成区标牌呼吸提示
+    end
+
+    alt 用户主动返回
+        U->>Nav: 点面包屑/返回键
+        Nav->>OV: 返回总览, 焦点回原区标牌(remembered position)
+    end
+
+    alt 36/36 全亮
+        OV->>Fin: finishQuiz()
+        Note over Fin: 零改动：计分/落库 tanweiKey<br/>renderTanweiResult 口径不变
+        Fin-->>U: 探微结果页
+    end

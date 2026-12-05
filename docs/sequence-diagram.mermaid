@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    participant C as 客户端(C端)
+    participant B as WorkBuddy云桥(KV·无鉴权)
+    participant K as 顾问端(B端)
+
+    Note over K: T2 顾问创建训练任务
+    K->>K: 打开家庭→成员→新建训练任务<br/>(title/goal/freq/周期/分配memberId)
+    K->>B: POST /api/user/:accountId<br/>{selfData:{ts,data:{KEYS.family(含trainingTasks)}}}<br/>（复用 consTriConfirm 写回范式）
+    B-->>K: 200
+
+    Note over C: T3 客户端拉取并打卡
+    C->>B: 2.5s 轮询 GET /api/users
+    B-->>C: selfData(含 trainingTasks)
+    C->>C: pullSelfCloud → mergeFamilyVal → famData()<br/>renderToday() 渲染「今天要处理」卡片
+    C->>C: 用户点击打卡 → 写 groups[].logs(checkin)<br/>fm=famData(); fm.logs.unshift(...); saveFam(fm)
+    C->>B: POST /api/user/:id {selfData(含 checkins)}
+
+    Note over K: T4 完成度追踪 + 未打卡预警
+    K->>B: 12s 轮询 GET /api/all
+    B-->>K: syncAll → c.cloudFamily(含 checkins)
+    K->>K: 计算完成度 / 未打卡阈值 → 预警标红
+
+    Note over C: T5 周期结束复测(reportsHistory 不覆盖)
+    C->>C: 周期结束触发复测 → 生成 ReportRecord
+    C->>C: fm.history.push(record) 或 reportsHistory.push(record)<br/>saveFam(fm)  %% 追加，绝不覆盖
+    C->>B: POST /api/user/:id {selfData}
+
+    Note over K: T6 顾问结构化解读(P3)回流
+    K->>K: 读取 reportsHistory → 写 AdvisorInterpretation
+    K->>B: cloudPublish → POST /api/opinion/:cid<br/>{opinion,report(含解读),status:published}
+    B-->>C: 2.5s 轮询 GET /api/submit/:cid 或 /api/all
+    C->>C: 落地 KEYS.syncReport → 我的页展示报告+解读+历史对比

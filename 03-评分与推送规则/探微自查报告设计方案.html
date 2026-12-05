@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>探微自查报告设计方案 · 询祐阁</title>
+<style>
+:root {
+  --c-primary: #2D8B6F;
+  --c-primary-light: #E8F5F0;
+  --c-secondary: #3A7BD5;
+  --c-secondary-light: #E8F0FC;
+  --c-gold: #D4A843;
+  --c-gold-light: #FBF3E2;
+  --c-bg: #FAF8F5;
+  --c-text: #2C3E50;
+  --c-text-light: #7F8C8D;
+  --c-border: #E0DCD5;
+  --c-danger: #E74C3C;
+  --c-danger-light: #FDEDEC;
+  --c-warning: #F39C12;
+  --c-warning-light: #FEF5E7;
+  --c-success: #27AE60;
+  --c-gray: #BDC3C7;
+  --c-gray-light: #ECF0F1;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--c-bg); color: var(--c-text); line-height: 1.8; font-size: 14px; }
+
+/* === 顶部标题 === */
+.report-header { background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-secondary) 100%); color: white; padding: 40px 30px; text-align: center; }
+.report-header h1 { font-size: 28px; margin-bottom: 8px; letter-spacing: 2px; }
+.report-header .subtitle { font-size: 14px; opacity: 0.85; }
+.report-header .meta { font-size: 12px; opacity: 0.7; margin-top: 12px; }
+
+/* === 导航 === */
+.nav-bar { position: sticky; top: 0; z-index: 100; background: white; border-bottom: 2px solid var(--c-primary); display: flex; justify-content: center; gap: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.06); flex-wrap: wrap; }
+.nav-bar a { padding: 12px 24px; text-decoration: none; color: var(--c-text); font-size: 13px; font-weight: 500; transition: all 0.2s; border-bottom: 3px solid transparent; }
+.nav-bar a:hover { background: var(--c-primary-light); color: var(--c-primary); }
+.nav-bar a.active { border-bottom-color: var(--c-primary); color: var(--c-primary); }
+
+/* === 通用容器 === */
+.container { max-width: 960px; margin: 0 auto; padding: 30px 20px; }
+.section { margin-bottom: 50px; }
+.section-title { font-size: 22px; color: var(--c-primary); margin-bottom: 20px; padding-left: 12px; border-left: 4px solid var(--c-primary); }
+.subsection-title { font-size: 17px; color: var(--c-text); margin: 25px 0 15px; padding: 8px 16px; background: var(--c-primary-light); border-radius: 4px; }
+
+/* === 标签 === */
+.tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.tag-client { background: var(--c-primary-light); color: var(--c-primary); }
+.tag-consultant { background: var(--c-gold-light); color: var(--c-gold); }
+.tag-danger { background: var(--c-danger-light); color: var(--c-danger); }
+.tag-warning { background: var(--c-warning-light); color: var(--c-warning); }
+
+/* === 模拟设备框架 === */
+.device-frame { background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; margin: 20px 0; }
+.device-header { padding: 12px 20px; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+.device-header.client { background: var(--c-primary-light); color: var(--c-primary); }
+.device-header.consultant { background: var(--c-gold-light); color: var(--c-gold); }
+.device-body { padding: 20px; }
+
+/* === 雷达图容器 === */
+.radar-container { display: flex; justify-content: center; align-items: center; padding: 20px 0; }
+.radar-svg { max-width: 400px; width: 100%; }
+
+/* === 评分卡片 === */
+.score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 15px 0; }
+.score-card { background: white; border: 1px solid var(--c-border); border-radius: 8px; padding: 16px; text-align: center; transition: transform 0.2s; }
+.score-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.score-card .score-name { font-size: 12px; color: var(--c-text-light); margin-bottom: 6px; }
+.score-card .score-value { font-size: 32px; font-weight: 700; line-height: 1.2; }
+.score-card .score-range { font-size: 10px; color: var(--c-text-light); margin-top: 4px; }
+.score-card .score-bar { height: 4px; border-radius: 2px; margin-top: 8px; }
+.score-excellent .score-value { color: var(--c-success); }
+.score-excellent .score-bar { background: var(--c-success); }
+.score-good .score-value { color: var(--c-secondary); }
+.score-good .score-bar { background: var(--c-secondary); }
+.score-warning .score-value { color: var(--c-warning); }
+.score-warning .score-bar { background: var(--c-warning); }
+.score-danger .score-value { color: var(--c-danger); }
+.score-danger .score-bar { background: var(--c-danger); }
+.score-sparse .score-value { color: var(--c-gray); }
+.score-sparse .score-bar { background: var(--c-gray); }
+
+/* === 段位标签 === */
+.segment-badge { display: inline-block; padding: 4px 14px; border-radius: 16px; font-size: 13px; font-weight: 600; }
+.seg-s1 { background: #E8F8F5; color: #1ABC9C; border: 1px solid #1ABC9C; }
+.seg-s2 { background: #EBF5FB; color: #3498DB; border: 1px solid #3498DB; }
+.seg-s3 { background: #FEF9E7; color: #F39C12; border: 1px solid #F39C12; }
+.seg-s4 { background: #FDEDEC; color: #E74C3C; border: 1px solid #E74C3C; }
+
+/* === 提示框 === */
+.tip-box { border-radius: 8px; padding: 14px 18px; margin: 12px 0; font-size: 13px; }
+.tip-info { background: var(--c-secondary-light); border-left: 3px solid var(--c-secondary); }
+.tip-warm { background: var(--c-gold-light); border-left: 3px solid var(--c-gold); }
+.tip-danger { background: var(--c-danger-light); border-left: 3px solid var(--c-danger); }
+.tip-success { background: #E8F8F5; border-left: 3px solid var(--c-success); }
+
+/* === 表格 === */
+.data-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+.data-table th { background: var(--c-primary); color: white; padding: 10px 12px; text-align: left; font-weight: 600; font-size: 12px; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid var(--c-border); }
+.data-table tr:nth-child(even) { background: var(--c-gray-light); }
+.data-table .internal { color: var(--c-gold); font-weight: 600; }
+
+/* === 进度条 === */
+.progress-bar { background: var(--c-gray-light); border-radius: 6px; height: 8px; overflow: hidden; margin: 4px 0; }
+.progress-fill { height: 100%; border-radius: 6px; transition: width 0.5s; }
+
+/* === 魂魄卡片 === */
+.soul-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 15px 0; }
+.po-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 15px 0; }
+.soul-card { border-radius: 8px; padding: 14px; text-align: center; }
+.soul-card.hun { background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CC 100%); border: 1px solid var(--c-gold); }
+.soul-card.po { background: linear-gradient(135deg, #E8F5F0 0%, #D5EDE5 100%); border: 1px solid var(--c-primary); }
+.soul-card .soul-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.soul-card .soul-alias { font-size: 11px; color: var(--c-text-light); }
+.soul-card .soul-score { font-size: 24px; font-weight: 700; margin: 6px 0; }
+.soul-card .soul-status { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+
+/* === 13项推荐 === */
+.recommend-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 15px 0; }
+.recommend-item { background: white; border: 1px solid var(--c-border); border-radius: 8px; padding: 14px; display: flex; align-items: flex-start; gap: 12px; }
+.recommend-item.priority-high { border-left: 4px solid var(--c-danger); }
+.recommend-item.priority-mid { border-left: 4px solid var(--c-warning); }
+.recommend-item.priority-low { border-left: 4px solid var(--c-gray); }
+.recommend-item .rec-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.recommend-item .rec-content h4 { font-size: 14px; margin-bottom: 4px; }
+.recommend-item .rec-content p { font-size: 12px; color: var(--c-text-light); }
+
+/* === 子维度表格 === */
+.subdim-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+.subdim-table th { background: var(--c-gray-light); padding: 8px 10px; text-align: left; font-weight: 600; color: var(--c-text); }
+.subdim-table td { padding: 6px 10px; border-bottom: 1px solid var(--c-border); }
+
+/* === 分割线 === */
+.divider { height: 1px; background: var(--c-border); margin: 30px 0; }
+
+/* === 代码块 === */
+.code-block { background: #2C3E50; color: #ECF0F1; padding: 16px; border-radius: 8px; font-family: "Consolas", monospace; font-size: 12px; overflow-x: auto; margin: 12px 0; line-height: 1.6; }
+.code-block .keyword { color: #E74C3C; }
+.code-block .string { color: #2ECC71; }
+.code-block .comment { color: #95A5A6; }
+
+/* === 响应式 === */
+@media (max-width: 768px) {
+  .score-grid { grid-template-columns: repeat(2, 1fr); }
+  .soul-grid { grid-template-columns: 1fr; }
+  .po-grid { grid-template-columns: repeat(2, 1fr); }
+  .recommend-list { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 顶部标题 ==================== -->
+<div class="report-header">
+  <h1>探微自查报告设计方案</h1>
+  <div class="subtitle">身心根基快速扫描 · 27题双体系并行评分 · 客户端+顾问端</div>
+  <div class="meta">询祐阁 · 全维度健康管理服务机构 · V1.1 · 2026年8月</div>
+</div>
+
+<!-- ==================== 导航 ==================== -->
+<div class="nav-bar">
+  <a href="#arch">整体架构</a>
+  <a href="#client-radar">客户端·雷达图</a>
+  <a href="#guide13">13项自查引导</a>
+  <a href="#consultant-6d">顾问端·六维评分</a>
+  <a href="#soul-po">顾问端·三魂七魄</a>
+  <a href="#tech">技术实现</a>
+</div>
+
+<div class="container">
+
+<!-- ==================== 一、整体架构 ==================== -->
+<div class="section" id="arch">
+  <div class="section-title">一、报告整体架构</div>
+
+  <p>探微自查报告基于<b>双体系并行</b>设计——同一份27题答题数据，通过两套不同算法分别计算，分别服务客户端和顾问端：</p>
+
+  <div class="device-frame">
+    <div class="device-header" style="background: var(--c-gray-light); color: var(--c-text);">
+      <span>双体系并行总览</span>
+    </div>
+    <div class="device-body">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:20%">维度</th>
+            <th style="width:40%">体系一：六维本源评分 <span class="tag tag-consultant">顾问端</span></th>
+            <th style="width:40%">体系二：生活化指数评分 <span class="tag tag-client">客户端</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>服务对象</td><td>顾问端（内部评估）</td><td>客户端（用户看到的）</td></tr>
+          <tr><td>评分维度</td><td>2个有数据：本源能量 + 身体能量<br>4个灰色待探索：关键关系/家庭/家族/事业</td><td>6个指数：身心和谐/活力指数/自我成长/生活丰盈度/洞察判断力/社会影响力</td></tr>
+          <tr><td>题目来源</td><td colspan="2" style="text-align:center;">同一份27题答题数据（A1-A10, A+1~A+3, B1-B11, C1-C6）</td></tr>
+          <tr><td>分值体系</td><td colspan="2" style="text-align:center;">ABCDE五级：标准题A=5→E=1，反向题A=1→E=5，B2例外E=2，加分题A=+5%/+3%/+1%</td></tr>
+          <tr><td>归一化</td><td>各维度独立归一化到0-100</td><td>各指数独立归一化到0-100</td></tr>
+          <tr><td>雷达图</td><td>2顶点有数据 + 4灰色"待探索"</td><td>6顶点均有数据，密度不同</td></tr>
+          <tr><td>展示规则</td><td>顾问后台可见，客户端<b>不展示</b></td><td>客户端唯一可见的评分</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tip-box tip-info">
+    <b>核心原则：</b>客户端绝不出现"元神/魂魄/识神/七魄"等道家术语，全部用生活化表述。顾问端保留道家术语作为内部评估语言。
+  </div>
+
+  <div class="subsection-title">报告四大模块对应关系</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>模块</th><th>展示端</th><th>数据来源</th><th>核心功能</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>① 生活化指数雷达图</td><td><span class="tag tag-client">客户端</span></td><td>27题→6指数归一化</td><td>让用户看到"我的状态怎么样"</td></tr>
+      <tr><td>② 13项自查智能引导</td><td><span class="tag tag-client">客户端</span></td><td>探微短板→13项匹配</td><td>引导用户"接下来该做什么"</td></tr>
+      <tr><td>③ 六维本源评分</td><td><span class="tag tag-consultant">顾问端</span></td><td>27题→2维度评分</td><td>让顾问知道"哪条链有问题"</td></tr>
+      <tr><td>④ 三魂七魄评估</td><td><span class="tag tag-consultant">顾问端</span></td><td>子维度分解→魂魄映射</td><td>让顾问定位"哪一魂哪一魄失衡"</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="divider"></div>
+
+<!-- ==================== 二、客户端：生活化指数雷达图 ==================== -->
+<div class="section" id="client-radar">
+  <div class="section-title">二、客户端：生活化指数雷达图 <span class="tag tag-client">客户端</span></div>
+
+  <p>用户完成27题后，客户端展示六维生活化指数雷达图。由于探微仅27题（全维整体版214题），每个指数得分为<b>"部分快照分"</b>，覆盖率不同。</p>
+
+  <div class="device-frame">
+    <div class="device-header client">
+      <span>📱 客户端 · 小程序展示效果</span>
+      <span style="font-size:11px;opacity:0.7;">询易宝小程序 · 探微报告</span>
+    </div>
+    <div class="device-body">
+
+      <!-- 雷达图 SVG -->
+      <div class="radar-container">
+        <svg class="radar-svg" viewBox="0 0 400 400" id="clientRadar">
+          <!-- 背景网格 -->
+          <g stroke="#E0DCD5" fill="none" stroke-width="1">
+            <polygon points="200,40 339,120 339,280 200,360 61,280 61,120" />
+            <polygon points="200,72 311,136 311,264 200,328 89,264 89,136" />
+            <polygon points="200,104 283,152 283,248 200,296 117,248 117,152" />
+            <polygon points="200,136 256,168 256,232 200,264 144,232 144,168" />
+          </g>
+          <!-- 轴线 -->
+          <g stroke="#E0DCD5" stroke-width="1">
+            <line x1="200" y1="200" x2="200" y2="40" />
+            <line x1="200" y1="200" x2="339" y2="120" />
+            <line x1="200" y1="200" x2="339" y2="280" />
+            <line x1="200" y1="200" x2="200" y2="360" />
+            <line x1="200" y1="200" x2="61" y2="280" />
+            <line x1="200" y1="200" x2="61" y2="120" />
+          </g>
+          <!-- 分值标注 -->
+          <g fill="#BDC3C7" font-size="10" text-anchor="middle">
+            <text x="200" y="36">100</text>
+            <text x="200" y="68">75</text>
+            <text x="200" y="100">50</text>
+            <text x="200" y="132">25</text>
+          </g>
+          <!-- 数据区域：身心和谐62 活力指数48 自我成长70 生活丰盈度(稀疏) 洞察判断力65 社会影响力(稀疏) -->
+          <polygon points="200,92 289,152 271,243 200,360 0,0 0,0"
+            fill="rgba(45,139,111,0.15)" stroke="#2D8B6F" stroke-width="2" />
+          <!-- 实际数据点（有数据的4个顶点） -->
+          <!-- 身心和谐 62分 → 半径=(62/100)*160=99.2 → y=200-99.2=100.8 -->
+          <polygon points="200,101 289,152 272,243 200,360 117,152 129,137"
+            fill="rgba(45,139,111,0.15)" stroke="#2D8B6F" stroke-width="2.5" />
+          <!-- 数据点 -->
+          <circle cx="200" cy="101" r="5" fill="#2D8B6F" />
+          <circle cx="289" cy="152" r="5" fill="#3A7BD5" />
+          <circle cx="272" cy="243" r="5" fill="#2D8B6F" />
+          <circle cx="200" cy="360" r="5" fill="#BDC3C7" stroke="#BDC3C7" fill-opacity="0.3" />
+          <circle cx="117" cy="152" r="5" fill="#BDC3C7" />
+          <circle cx="129" cy="137" r="5" fill="#BDC3C7" />
+
+          <!-- 顶点标签 -->
+          <g font-size="12" font-weight="600" text-anchor="middle">
+            <text x="200" y="24" fill="#2D8B6F">身心和谐</text>
+            <text x="200" y="38" fill="#7F8C8D" font-size="10" font-weight="400">62分 · 覆盖率25%</text>
+
+            <text x="370" y="115" fill="#3A7BD5">活力指数</text>
+            <text x="370" y="129" fill="#7F8C8D" font-size="10" font-weight="400">48分 · 覆盖率41%</text>
+
+            <text x="370" y="288" fill="#2D8B6F">自我成长</text>
+            <text x="370" y="302" fill="#7F8C8D" font-size="10" font-weight="400">70分 · 覆盖率28%</text>
+
+            <text x="200" y="382" fill="#BDC3C7">生活丰盈度</text>
+            <text x="200" y="396" fill="#BDC3C7" font-size="10" font-weight="400">数据不足</text>
+
+            <text x="30" y="288" fill="#7F8C8D">洞察判断力</text>
+            <text x="30" y="302" fill="#BDC3C7" font-size="10" font-weight="400">65分 · 覆盖率25%</text>
+
+            <text x="30" y="115" fill="#BDC3C7">社会影响力</text>
+            <text x="30" y="129" fill="#BDC3C7" font-size="10" font-weight="400">约55-70分 · 稀疏</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 防焦虑提示 -->
+      <div class="tip-box tip-warm" style="text-align:center; font-style:italic;">
+        "生命不是考试，没有标准答案。雷达图的凹陷，正是光照进来的地方。"
+      </div>
+
+      <!-- 六大指数评分卡片 -->
+      <h3 style="margin:20px 0 10px; color:var(--c-primary);">六大指数评分明细</h3>
+      <div class="score-grid">
+        <div class="score-card score-warning">
+          <div class="score-name">身心和谐</div>
+          <div class="score-value">62</div>
+          <div class="score-range">覆盖率 25%（16/65题）</div>
+          <div class="score-bar"></div>
+          <span class="segment-badge seg-s3" style="margin-top:6px;">内核摇摆</span>
+        </div>
+        <div class="score-card score-danger">
+          <div class="score-name">活力指数</div>
+          <div class="score-value">48</div>
+          <div class="score-range">覆盖率 41%（14/34题）</div>
+          <div class="score-bar"></div>
+          <span class="segment-badge seg-s4" style="margin-top:6px;">能量告急</span>
+        </div>
+        <div class="score-card score-good">
+          <div class="score-name">自我成长</div>
+          <div class="score-value">70</div>
+          <div class="score-range">覆盖率 28%（7/25题）</div>
+          <div class="score-bar"></div>
+          <span class="tag tag-client" style="margin-top:6px;">部分快照</span>
+        </div>
+        <div class="score-card score-sparse">
+          <div class="score-name">生活丰盈度</div>
+          <div class="score-value" style="font-size:16px;">数据不足</div>
+          <div class="score-range">覆盖率 5%（3/55题）</div>
+          <div class="score-bar"></div>
+          <span class="tag" style="background:#ECF0F1;color:#BDC3C7;margin-top:6px;">完整评估后解锁</span>
+        </div>
+        <div class="score-card score-good">
+          <div class="score-name">洞察判断力</div>
+          <div class="score-value">65</div>
+          <div class="score-range">覆盖率 25%（3/12题）</div>
+          <div class="score-bar"></div>
+          <span class="tag tag-client" style="margin-top:6px;">部分快照</span>
+        </div>
+        <div class="score-card score-sparse">
+          <div class="score-name">社会影响力</div>
+          <div class="score-value" style="font-size:18px;">约55-70</div>
+          <div class="score-range">覆盖率 13%（4/30题）</div>
+          <div class="score-bar"></div>
+          <span class="tag" style="background:#ECF0F1;color:#BDC3C7;margin-top:6px;">数据稀疏</span>
+        </div>
+      </div>
+
+      <!-- 段位说明 -->
+      <div class="subsection-title">身心和谐 · 段位解读</div>
+      <table class="data-table">
+        <thead><tr><th>分数区间</th><th>段位名</th><th>客户端描述</th><th>升级引导</th></tr></thead>
+        <tbody>
+          <tr><td>85-100</td><td><span class="segment-badge seg-s1">内核通透</span></td><td>你有清晰的内心方向，思维有序而放松</td><td>你已经有不错的基础——来看看它如何影响你的关系和生活？</td></tr>
+          <tr><td>70-84</td><td><span class="segment-badge seg-s2">大体清晰</span></td><td>大部分时候你知道自己在做什么，偶尔走走神</td><td>有几个维度还没看到——可能藏着让你更轻松的秘密</td></tr>
+          <tr><td>50-69</td><td><span class="segment-badge seg-s3">内核摇摆</span></td><td>你内心有些不太安稳的地方，可能是某个方向还没找到</td><td>这种"不够稳"的感觉，背后可能不只是心态问题</td></tr>
+          <tr><td>&lt;50</td><td><span class="segment-badge seg-s4">混沌耗竭</span></td><td>你可能很久没有听到自己内心的声音了</td><td>这不是你的错。给自己一个安静探索的机会</td></tr>
+        </tbody>
+      </table>
+
+      <div class="subsection-title">活力指数 · 段位解读</div>
+      <table class="data-table">
+        <thead><tr><th>分数区间</th><th>段位名</th><th>客户端描述</th><th>升级引导</th></tr></thead>
+        <tbody>
+          <tr><td>85-100</td><td><span class="segment-badge seg-s1">机能饱满</span></td><td>你的身体各系统运转良好，这是很好的基础</td><td>这么好的底子，去看看你的其他维度在什么水平？</td></tr>
+          <tr><td>70-84</td><td><span class="segment-badge seg-s2">大体平衡</span></td><td>身体在正常运转，有些地方在给你发小信号</td><td>这些"小信号"可能在其他维度有更深的原因</td></tr>
+          <tr><td>50-69</td><td><span class="segment-badge seg-s3">能量告急</span></td><td>你的身体在用各种方式提醒你——该关注了</td><td>身体的疲惫可能不只是身体本身的问题——来看完整画像</td></tr>
+          <tr><td>&lt;50</td><td><span class="segment-badge seg-s4">系统透支</span></td><td>你可能已经在硬撑了，身体需要你的关注</td><td>你需要的不只是休息。来做个完整评估，找到根源</td></tr>
+        </tbody>
+      </table>
+
+      <!-- 升级引导 -->
+      <div class="tip-box tip-info" style="margin-top:20px;">
+        <b>📌 转化引导钩子：</b>以上为基于27题快速扫描的部分画像。全维整体版评估包含214题，可获得每个指数的精确分数和顾问15分钟一对一解读。<br>
+        <b>形态触发：</b>当身心和谐和活力指数均>70但四指数数据稀疏时 → "你已经在最重要的身心根基上做得很好。但这些根基是如何影响你的关系/家庭/事业的？完整六维帮你看到全局。"
+      </div>
+    </div>
+  </div>
+
+  <!-- 评分算法说明 -->
+  <div class="subsection-title">评分算法（生活化指数 · 各指数独立归一化）</div>
+  <table class="data-table">
+    <thead><tr><th>生活化指数</th><th>覆盖题目</th><th>题数</th><th>覆盖率</th><th>归一化公式</th><th>段位精度</th></tr></thead>
+    <tbody>
+      <tr><td>身心和谐</td><td>A1-5, A8-10, B2, B4, B6, B9, B11, C1-3</td><td>16</td><td>25%</td><td>(总分−16)÷64×100</td><td>四段制</td></tr>
+      <tr><td>活力指数</td><td>A5, A+3, B1-11, C6</td><td>14</td><td>41%</td><td>(总分−14)÷56×100</td><td>四段制</td></tr>
+      <tr><td>自我成长</td><td>A1-2, A6-7, A10, A+2, C5</td><td>7</td><td>28%</td><td>(总分−7)÷28×100</td><td>部分快照</td></tr>
+      <tr><td>生活丰盈度</td><td>A6, A8, C4</td><td>3</td><td>5%</td><td>(总分−3)÷12×100</td><td><span class="tag tag-danger">不评分</span></td></tr>
+      <tr><td>洞察判断力</td><td>A1, A+1, C5</td><td>3</td><td>25%</td><td>(总分−3)÷12×100</td><td>部分快照</td></tr>
+      <tr><td>社会影响力</td><td>A6-7, C4-5</td><td>4</td><td>13%</td><td>(总分−4)÷16×100</td><td>数据稀疏·显示区间</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip-box tip-info">
+    <b>数据覆盖率规则：</b>覆盖率>20% → 显示分数+四段制；覆盖率5-20% → 显示分数区间（如"约65-80分"）；覆盖率<5% → 显示"数据不足，完整评估后解锁"
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ==================== 三、13项自查智能引导 ==================== -->
+<div class="section" id="guide13">
+  <div class="section-title">三、13项深度自查智能引导 <span class="tag tag-client">客户端</span></div>
+
+  <p>根据探微自查发现的问题，系统自动匹配13项深度专项自查，引导客户进行更有针对性的深入评估。匹配逻辑基于<b>七魄身体系统→13项类别</b>和<b>三魂身心状态→13项类别</b>的双重映射。</p>
+
+  <!-- 匹配逻辑 -->
+  <div class="subsection-title">探微短板 → 13项自查匹配规则</div>
+  <table class="data-table">
+    <thead><tr><th>探微发现（内部）</th><th>客户感知（外部）</th><th>推荐13项自查</th><th>触发条件</th><th>优先级</th></tr></thead>
+    <tbody>
+      <tr><td class="internal">尸狗魄·睡眠警觉系统</td><td>睡眠警觉系统</td><td>睡眠专项调查表</td><td>活力指数<70 且 B1/B2低分</td><td><span class="tag tag-danger">高</span></td></tr>
+      <tr><td class="internal">伏矢魄·消化转化系统</td><td>消化转化系统</td><td>毒素专项 + 气血专项</td><td>活力指数<70 且 B3/B4低分</td><td><span class="tag tag-danger">高</span></td></tr>
+      <tr><td class="internal">雀阴魄·生殖能量系统</td><td>生殖能量系统</td><td>内分泌专项 + 气血专项</td><td>活力指数<70 且 B5/B6低分</td><td><span class="tag tag-danger">高</span></td></tr>
+      <tr><td class="internal">吞贼魄·免疫清除系统</td><td>免疫清除系统</td><td>免疫专项调查表</td><td>活力指数<70 且 B7低分</td><td><span class="tag tag-warning">中</span></td></tr>
+      <tr><td class="internal">非毒魄·散结化解系统</td><td>散结化解系统</td><td>毒素专项 + 循环与三高</td><td>活力指数<70 且 B8/B9低分</td><td><span class="tag tag-warning">中</span></td></tr>
+      <tr><td class="internal">除秽魄·净化代谢系统</td><td>净化代谢系统</td><td>毒素专项 + 生活方式</td><td>活力指数<70 且 B10低分</td><td><span class="tag tag-warning">中</span></td></tr>
+      <tr><td class="internal">臭肺魄·呼吸节律系统</td><td>呼吸节律系统</td><td>呼吸专项调查表</td><td>活力指数<70 且 B11低分</td><td><span class="tag tag-danger">高</span></td></tr>
+      <tr><td class="internal">胎光·内在指引感知</td><td>方向感模糊</td><td>情绪专项 + 温度专项</td><td>本源能量<70 且 A1/A2低分</td><td><span class="tag tag-warning">中</span></td></tr>
+      <tr><td class="internal">爽灵·思维清晰度</td><td>思绪纷飞</td><td>情绪专项 + 青少年抑郁</td><td>本源能量<70 且 A3/A4低分</td><td><span class="tag tag-warning">中</span></td></tr>
+      <tr><td class="internal">幽精·欲望与平衡</td><td>欲望拉扯</td><td>情绪专项 + 内分泌</td><td>本源能量<70 且 A8/A9低分</td><td><span class="tag tag-warning">中</span></td></tr>
+      <tr><td class="internal">身体能量整体偏低</td><td>身体疲惫</td><td>运动与营养 + 温度专项</td><td>活力指数<50</td><td><span class="tag tag-danger">高</span></td></tr>
+      <tr><td class="internal">本源能量整体偏低</td><td>内心迷茫</td><td>生活方式专项</td><td>本源能量<50</td><td><span class="tag tag-warning">中</span></td></tr>
+      <tr><td class="internal">疼痛信号（锚点题）</td><td>身体疼痛</td><td>疼痛专项调查表</td><td>C1-C6锚点题触发</td><td><span class="tag tag-danger">高</span></td></tr>
+    </tbody>
+  </table>
+
+  <!-- 客户端展示效果 -->
+  <div class="device-frame">
+    <div class="device-header client">
+      <span>📱 客户端 · 13项自查推荐展示</span>
+    </div>
+    <div class="device-body">
+      <div class="tip-box tip-warm">
+        <b>基于您的探微自查结果，以下专项自查与您当前的健康信号最为匹配。</b><br>
+        建议优先完成标记为"重点关注"的自查，每完成一项，您的健康画像将更加清晰。
+      </div>
+
+      <div class="recommend-list">
+        <div class="recommend-item priority-high">
+          <div class="rec-icon" style="background:#FDEDEC;color:#E74C3C;">🛌</div>
+          <div class="rec-content">
+            <h4>睡眠专项调查表 <span class="tag tag-danger">重点关注</span></h4>
+            <p>您的活力指数显示睡眠警觉系统可能需要关注。此自查将深入评估您的睡眠模式、入睡困难、夜间觉醒等问题。约17题，5分钟完成。</p>
+          </div>
+        </div>
+        <div class="recommend-item priority-high">
+          <div class="rec-icon" style="background:#FDEDEC;color:#E74C3C;">🫁</div>
+          <div class="rec-content">
+            <h4>呼吸专项调查表 <span class="tag tag-danger">重点关注</span></h4>
+            <p>您的呼吸节律系统显示出预警信号。此自查将评估您的呼吸模式、呼吸不适及与情绪/睡眠的联动影响。约18题，5分钟完成。</p>
+          </div>
+        </div>
+        <div class="recommend-item priority-high">
+          <div class="rec-icon" style="background:#FDEDEC;color:#E74C3C;">🏃</div>
+          <div class="rec-content">
+            <h4>运动与营养专项 <span class="tag tag-danger">重点关注</span></h4>
+            <p>您的身体能量整体偏低，建议评估运动习惯与营养状况，找到能量恢复的突破口。约5题，2分钟完成。</p>
+          </div>
+        </div>
+        <div class="recommend-item priority-mid">
+          <div class="rec-icon" style="background:#FEF5E7;color:#F39C12;">🌡️</div>
+          <div class="rec-content">
+            <h4>温度专项调查表 <span class="tag tag-warning">建议关注</span></h4>
+            <p>您的内在指引感知度偏低，可能与体温基线有关。温度是能量值的旗舰指标，建议线下体感监测设备检测。约5题+线下检测。</p>
+          </div>
+        </div>
+        <div class="recommend-item priority-mid">
+          <div class="rec-icon" style="background:#FEF5E7;color:#F39C12;">😌</div>
+          <div class="rec-content">
+            <h4>情绪专项调查表 <span class="tag tag-warning">建议关注</span></h4>
+            <p>您在思维清晰度和欲望平衡方面显示出一些信号。此自查将深入评估您的情绪状态、负面情绪模式及调节方式。约18题，5分钟完成。</p>
+          </div>
+        </div>
+        <div class="recommend-item priority-mid">
+          <div class="rec-icon" style="background:#FEF5E7;color:#F39C12;">🧹</div>
+          <div class="rec-content">
+            <h4>毒素专项调查表 <span class="tag tag-warning">建议关注</span></h4>
+            <p>您的消化转化系统和散结化解系统显示预警。此自查将评估体内毒素累积、代谢废物排出等情况。约5题，2分钟完成。</p>
+          </div>
+        </div>
+        <div class="recommend-item priority-low">
+          <div class="rec-icon" style="background:#ECF0F1;color:#BDC3C7;">📊</div>
+          <div class="rec-content">
+            <h4>更多专项自查 <span class="tag" style="background:#ECF0F1;color:#BDC3C7;">可选</span></h4>
+            <p>完成以上推荐自查后，您还可以选择：免疫/内分泌/气血/血脂/循环与三高/生活方式/青少年抑郁等专项，持续完善您的健康画像。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box tip-success" style="margin-top:16px;">
+        <b>💡 完成专项自查后：</b>系统将自动把探微27题的数据预填充到专项自查表中，您只需回答增量问题，避免重复作答。完成自查后可获得更精确的六维健康评估报告。
+      </div>
+    </div>
+  </div>
+
+  <!-- 13项自查清单 -->
+  <div class="subsection-title">13项深度自查完整清单</div>
+  <table class="data-table">
+    <thead><tr><th>序号</th><th>专项名称</th><th>核心模块</th><th>题量(估)</th><th>关联探微维度</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>疼痛专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>17</td><td>锚点题C1-C6触发</td></tr>
+      <tr><td>2</td><td>睡眠专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>19</td><td>尸狗魄·睡眠警觉</td></tr>
+      <tr><td>3</td><td>情绪专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>19</td><td>胎光/爽灵/幽精</td></tr>
+      <tr><td>4</td><td>呼吸专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>18</td><td>臭肺魄·呼吸节律</td></tr>
+      <tr><td>5</td><td>毒素专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>伏矢魄/非毒魄/除秽魄</td></tr>
+      <tr><td>6</td><td>免疫专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>吞贼魄·免疫清除</td></tr>
+      <tr><td>7</td><td>内分泌专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>雀阴魄·生殖能量</td></tr>
+      <tr><td>8</td><td>气血专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>伏矢魄/雀阴魄</td></tr>
+      <tr><td>9</td><td>青少年抑郁专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>爽灵·思维清晰度</td></tr>
+      <tr><td>10</td><td>温度专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>活力指数·温度基线</td></tr>
+      <tr><td>11</td><td>生活方式专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>本源能量整体</td></tr>
+      <tr><td>12</td><td>血脂专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>循环与代谢联动</td></tr>
+      <tr><td>13</td><td>循环与三高专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>非毒魄·散结化解</td></tr>
+      <tr><td>+1</td><td>运动与营养专项</td><td>核心调研+联动影响+过往就医+需求目标</td><td>5+</td><td>身体能量整体</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip-box tip-info">
+    <b>预填充机制：</b>用户在探微阶段已答的27题数据，将自动预填充到13项专项自查中对应的题目（C1-C6锚点题直接预填，A/B系列题根据映射关系预填）。用户只需回答增量题目，避免重复作答。
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ==================== 四、顾问端：六维本源评分 ==================== -->
+<div class="section" id="consultant-6d">
+  <div class="section-title">四、顾问端：六维本源评分展示 <span class="tag tag-consultant">顾问端</span></div>
+
+  <p>顾问端展示六维本源评分雷达图——探微阶段仅有<b>本源能量</b>和<b>身体能量</b>两个维度有实际数据，其余四个维度显示灰色"待探索"标识，引导客户升级完整版。</p>
+
+  <div class="device-frame">
+    <div class="device-header consultant">
+      <span>🖥️ 顾问端 · 顾问后台展示效果</span>
+      <span style="font-size:11px;opacity:0.7;">询易宝顾问工作台 · 内部评估视图</span>
+    </div>
+    <div class="device-body">
+
+      <!-- 六维雷达图 -->
+      <div style="display:flex; gap:30px; flex-wrap:wrap; align-items:flex-start;">
+        <div class="radar-container" style="flex:1; min-width:350px;">
+          <svg class="radar-svg" viewBox="0 0 400 400">
+            <!-- 背景网格 -->
+            <g stroke="#E0DCD5" fill="none" stroke-width="1">
+              <polygon points="200,40 339,120 339,280 200,360 61,280 61,120" />
+              <polygon points="200,72 311,136 311,264 200,328 89,264 89,136" />
+              <polygon points="200,104 283,152 283,248 200,296 117,248 117,152" />
+              <polygon points="200,136 256,168 256,232 200,264 144,232 144,168" />
+            </g>
+            <!-- 轴线 -->
+            <g stroke="#E0DCD5" stroke-width="1">
+              <line x1="200" y1="200" x2="200" y2="40" />
+              <line x1="200" y1="200" x2="339" y2="120" />
+              <line x1="200" y1="200" x2="339" y2="280" />
+              <line x1="200" y1="200" x2="200" y2="360" />
+              <line x1="200" y1="200" x2="61" y2="280" />
+              <line x1="200" y1="200" x2="61" y2="120" />
+            </g>
+            <!-- 数据：本源能量58 身体能量48 其余灰色 -->
+            <!-- 本源能量 58分 → 半径=0.58*160=92.8 → y=200-92.8=107.2 -->
+            <!-- 身体能量 48分 → x=200+0.48*160*cos(-30°)=200+0.48*138.6=266.5, y=200-0.48*160*sin(-30°)=200+0.48*80=238.4 -->
+            <polygon points="200,107 267,238 200,360 61,280 61,120 339,120"
+              fill="none" stroke="transparent" />
+            <!-- 只有2个顶点有数据，画线连接 -->
+            <polygon points="200,107 267,238 200,360 61,280 61,120 339,120"
+              fill="rgba(212,168,67,0.1)" stroke="#D4A843" stroke-width="2" stroke-dasharray="5,3" />
+
+            <!-- 有数据的顶点 -->
+            <circle cx="200" cy="107" r="6" fill="#D4A843" />
+            <circle cx="267" cy="238" r="6" fill="#D4A843" />
+
+            <!-- 灰色待探索顶点 -->
+            <circle cx="339" cy="280" r="6" fill="#BDC3C7" opacity="0.5" />
+            <circle cx="200" cy="360" r="6" fill="#BDC3C7" opacity="0.5" />
+            <circle cx="61" cy="280" r="6" fill="#BDC3C7" opacity="0.5" />
+            <circle cx="61" cy="120" r="6" fill="#BDC3C7" opacity="0.5" />
+
+            <!-- 顶点标签 -->
+            <g font-size="12" font-weight="600" text-anchor="middle">
+              <text x="200" y="24" fill="#D4A843">本源能量</text>
+              <text x="200" y="38" fill="#D4A843" font-size="13" font-weight="700">58分</text>
+
+              <text x="365" y="115" fill="#D4A843">身体能量</text>
+              <text x="365" y="129" fill="#D4A843" font-size="13" font-weight="700">48分</text>
+
+              <text x="365" y="288" fill="#BDC3C7">关键关系</text>
+              <text x="365" y="302" fill="#BDC3C7" font-size="10">待探索</text>
+
+              <text x="200" y="382" fill="#BDC3C7">家庭能量</text>
+              <text x="200" y="396" fill="#BDC3C7" font-size="10">待探索</text>
+
+              <text x="35" y="288" fill="#BDC3C7">家族能量</text>
+              <text x="35" y="302" fill="#BDC3C7" font-size="10">待探索</text>
+
+              <text x="35" y="115" fill="#BDC3C7">事业能量</text>
+              <text x="35" y="129" fill="#BDC3C7" font-size="10">待探索</text>
+            </g>
+          </svg>
+        </div>
+
+        <div style="flex:1; min-width:300px;">
+          <h3 style="color:var(--c-gold); margin-bottom:12px;">六维本源评分总览</h3>
+          <div class="score-card score-warning" style="text-align:left; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div class="score-name">本源能量</div>
+                <span class="segment-badge seg-s3">内核摇摆</span>
+              </div>
+              <div class="score-value">58</div>
+            </div>
+            <div class="score-bar"></div>
+            <div style="font-size:11px; color:var(--c-text-light); margin-top:6px;">
+              对应客户端"身心和谐" · 13题(10核心+3加分) · 数据充实度★★★
+            </div>
+          </div>
+          <div class="score-card score-danger" style="text-align:left; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div class="score-name">身体能量</div>
+                <span class="segment-badge seg-s4">系统告急</span>
+              </div>
+              <div class="score-value">48</div>
+            </div>
+            <div class="score-bar"></div>
+            <div style="font-size:11px; color:var(--c-text-light); margin-top:6px;">
+              对应客户端"活力指数" · 11题 · 数据充实度★★★
+            </div>
+          </div>
+          <div class="score-card score-sparse" style="text-align:left; margin-bottom:10px;">
+            <div class="score-name" style="color:var(--c-gray);">关键关系 / 家庭能量 / 家族能量 / 事业能量</div>
+            <div style="font-size:13px; color:var(--c-gray); margin-top:4px;">⬜ 待探索 · 升级完整版(¥199)后启用</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 本源能量子维度分解 -->
+      <div class="subsection-title" style="background:var(--c-gold-light);">本源能量 · 子维度分解（顾问端内部评估）</div>
+      <table class="subdim-table">
+        <thead>
+          <tr><th>子维度</th><th>题目</th><th>权重</th><th>满分</th><th>得分</th><th>归一化</th><th>顾问评估</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>内在指引感知度</td><td>A1, A2</td><td>20%</td><td>10</td><td>6</td><td>40</td><td>直觉力弱，依赖外部决策</td></tr>
+          <tr><td>思维清晰度（反向）</td><td>A3, A4</td><td>25%</td><td>10</td><td>4</td><td>25</td><td class="internal">识神干扰严重，杂念频发</td></tr>
+          <tr><td>静心回神能力</td><td>A5</td><td>10%</td><td>5</td><td>3</td><td>50</td><td>恢复平静速度一般</td></tr>
+          <tr><td>生命热忱</td><td>A6, A7</td><td>20%</td><td>10</td><td>7</td><td>50</td><td>意义感尚可，韧性偏弱</td></tr>
+          <tr><td>欲望平衡</td><td>A8, A9</td><td>15%</td><td>10</td><td>8</td><td>75</td><td>本能平衡尚可</td></tr>
+          <tr><td>自我认知</td><td>A10</td><td>10%</td><td>5</td><td>3</td><td>50</td><td>自评保守</td></tr>
+          <tr><td>加分项</td><td>A+1, A+2, A+3</td><td>—</td><td>—</td><td>+8%</td><td>—</td><td>直觉准确度加成</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box tip-warm" style="font-size:12px;">
+        <b>评分公式：</b>核心分 = (A1~A10原始分之和 − 10) ÷ 40 × 100 → 加分 = A+1~A+3百分比加成（封顶+13%） → 最终分 = min(核心分 × (1+加分%), 100)
+      </div>
+      <div style="margin-top:8px;">
+        <span class="segment-badge seg-s3">内核摇摆（58分）</span>
+        <span style="font-size:12px; color:var(--c-text-light); margin-left:8px;">
+          识神干扰明显；自我配得感不足。客户端对应描述："你内心有些不太安稳的地方，可能是某个方向还没找到"
+        </span>
+      </div>
+
+      <!-- 身体能量子维度分解 -->
+      <div class="subsection-title" style="background:var(--c-gold-light);">身体能量 · 子维度分解 = 七魄功能评估（顾问端内部评估）</div>
+      <table class="subdim-table">
+        <thead>
+          <tr><th>系统（客户端名称）</th><th class="internal">顾问术语</th><th>题目</th><th>权重</th><th>满分</th><th>得分</th><th>归一化</th><th>评估</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>睡眠警觉系统</td><td class="internal">尸狗魄</td><td>B1, B2</td><td>18%</td><td>10</td><td>5</td><td>38</td><td class="internal">尸狗魄过度活跃/警觉失调</td></tr>
+          <tr><td>消化转化系统</td><td class="internal">伏矢魄</td><td>B3, B4</td><td>18%</td><td>10</td><td>6</td><td>50</td><td class="internal">伏矢魄转化效率低</td></tr>
+          <tr><td>生殖能量系统</td><td class="internal">雀阴魄</td><td>B5, B6</td><td>18%</td><td>10</td><td>7</td><td>63</td><td>基本正常</td></tr>
+          <tr><td>免疫清除系统</td><td class="internal">吞贼魄</td><td>B7</td><td>9%</td><td>5</td><td>2</td><td>25</td><td class="internal">吞贼魄功能不足</td></tr>
+          <tr><td>散结化解系统</td><td class="internal">非毒魄</td><td>B8, B9</td><td>18%</td><td>10</td><td>5</td><td>38</td><td class="internal">非毒魄散结不力</td></tr>
+          <tr><td>净化代谢系统</td><td class="internal">除秽魄</td><td>B10</td><td>9%</td><td>5</td><td>3</td><td>50</td><td>代谢偏慢</td></tr>
+          <tr><td>呼吸节律系统</td><td class="internal">臭肺魄</td><td>B11</td><td>10%</td><td>5</td><td>2</td><td>25</td><td class="internal">臭肺魄节律紊乱</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box tip-warm" style="font-size:12px;">
+        <b>评分公式：</b>身体能量分 = (B1~B11原始分之和 − 11) ÷ 44 × 100（B2的E选项例外计2分）
+      </div>
+      <div style="margin-top:8px;">
+        <span class="segment-badge seg-s4">系统告急（48分）</span>
+        <span style="font-size:12px; color:var(--c-text-light); margin-left:8px;">
+          七魄大面积失调；建议兆能仪检测。客户端对应描述："你可能已经在硬撑了，身体需要你的关注"
+        </span>
+      </div>
+
+      <!-- 短板识别+产品匹配 -->
+      <div class="subsection-title" style="background:var(--c-gold-light);">短板识别与产品匹配</div>
+      <table class="data-table">
+        <thead><tr><th>短板维度</th><th>分数</th><th>识别出的具体短板</th><th>推荐产品/服务</th><th>匹配13项</th></tr></thead>
+        <tbody>
+          <tr><td>本源能量</td><td>58</td><td class="internal">识神干扰严重（A3/A4极低）</td><td>自查入门¥199 + 顾问15min解读</td><td>情绪专项</td></tr>
+          <tr><td>身体能量</td><td>48</td><td class="internal">尸狗魄/吞贼魄/臭肺魄三系统告急</td><td>体感监测设备方案 + 专项干预¥680-3,980</td><td>睡眠+免疫+呼吸</td></tr>
+          <tr><td>关键关系</td><td>—</td><td>待探索</td><td>升级完整版¥199后评估</td><td>—</td></tr>
+          <tr><td>家庭能量</td><td>—</td><td>待探索</td><td>升级完整版¥199后评估</td><td>—</td></tr>
+          <tr><td>家族能量</td><td>—</td><td>待探索</td><td>升级完整版¥199后评估</td><td>—</td></tr>
+          <tr><td>事业能量</td><td>—</td><td>待探索</td><td>升级完整版¥199后评估</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ==================== 五、顾问端：三魂七魄 ==================== -->
+<div class="section" id="soul-po">
+  <div class="section-title">五、顾问端：三魂七魄问题展示 <span class="tag tag-consultant">顾问端</span></div>
+
+  <p>顾问端在三魂七魄维度展示客户的内部评估数据。三魂对应本源能量（精神意识层面），七魄对应身体能量（形体功能层面）。当评分低于70分时触发对应的风险预警。</p>
+
+  <!-- 三魂评估 -->
+  <div class="device-frame">
+    <div class="device-header consultant">
+      <span>🖥️ 顾问端 · 三魂评估面板</span>
+      <span style="font-size:11px;opacity:0.7;">内部评估语言 · 客户端不展示</span>
+    </div>
+    <div class="device-body">
+      <div class="tip-box tip-danger" style="font-size:12px;">
+        <b>触发条件：</b>本源能量评分<70分时，系统自动触发三魂相关的身心状态风险预警
+      </div>
+
+      <div class="soul-grid">
+        <div class="soul-card hun">
+          <div class="soul-name" style="color:#D4A843;">胎光</div>
+          <div class="soul-alias">生命本源能量 · 大魂</div>
+          <div class="soul-score" style="color:#E74C3C;">45</div>
+          <div class="soul-status" style="background:#FDEDEC;color:#E74C3C;">⚠ 预警</div>
+          <div style="font-size:11px; color:var(--c-text-light); margin-top:8px; text-align:left;">
+            <b>核心职能：</b>生命活力、灵性连接、内在指引、天命使命<br>
+            <b>评估：</b>胎光黯淡，内在指引感知极弱，生命方向感模糊<br>
+            <b>对应题项：</b>A1,A2(内在指引) + A6,A7(生命活力) + A5(静心) + A+1,A+2(灵性体验)
+          </div>
+        </div>
+        <div class="soul-card hun">
+          <div class="soul-name" style="color:#D4A843;">爽灵</div>
+          <div class="soul-alias">智慧直觉功能 · 灵魂</div>
+          <div class="soul-score" style="color:#E74C3C;">28</div>
+          <div class="soul-status" style="background:#FDEDEC;color:#E74C3C;">⚠ 预警</div>
+          <div style="font-size:11px; color:var(--c-text-light); margin-top:8px; text-align:left;">
+            <b>核心职能：</b>智慧直觉、心灵感知、逻辑思维<br>
+            <b>评估：</b>识神严重遮蔽爽灵，杂念频发无法止念，思维碎片化<br>
+            <b>对应题项：</b>A3(杂念频率,反向) + A4(止念能力,反向)
+          </div>
+        </div>
+        <div class="soul-card hun">
+          <div class="soul-name" style="color:#D4A843;">幽精</div>
+          <div class="soul-alias">情感欲望平衡 · 精魂</div>
+          <div class="soul-score" style="color:#F39C12;">68</div>
+          <div class="soul-status" style="background:#FEF5E7;color:#F39C12;">关注</div>
+          <div style="font-size:11px; color:var(--c-text-light); margin-top:8px; text-align:left;">
+            <b>核心职能：</b>本能欲望、情感依附、生殖能量、生命力驱动<br>
+            <b>评估：</b>幽精基本平衡，本能欲望管理尚可，精元意识一般<br>
+            <b>对应题项：</b>A8(物质欲望) + A9(本能平衡) + 精元管理意识
+          </div>
+        </div>
+      </div>
+
+      <!-- 三魂风险预警 -->
+      <div class="subsection-title" style="background:var(--c-gold-light);">三魂风险预警映射表</div>
+      <table class="data-table">
+        <thead><tr><th>内部评估（三魂）</th><th>客户端显示（身心状态）</th><th>风险描述（客户端话术）</th><th>进一步自查/行动建议</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="internal">胎光（部分）</td>
+            <td>内在指引感知</td>
+            <td>您可能感到方向感有些模糊。在做决定时，更多地依赖逻辑分析，而不太能连接到内心的声音或直觉，有时会感到迷茫。</td>
+            <td>建议重新连接自我：尝试冥想或写日记 → 推荐情绪专项+温度专项</td>
+          </tr>
+          <tr>
+            <td class="internal">幽精（部分）</td>
+            <td>欲望与平衡</td>
+            <td>您在物质欲望与内在本能之间可能存在一些拉扯。有时会感到被外在目标推着走，而忽略了自己内心真正的需求和节奏。</td>
+            <td>建议审视内在需求：思考追求是发自内心还是外界期待 → 推荐情绪专项+内分泌</td>
+          </tr>
+          <tr>
+            <td class="internal">爽灵（部分）</td>
+            <td>思维清晰度</td>
+            <td>您的大脑可能思绪纷飞，难以平静。杂念较多，导致注意力分散，即使想休息时大脑也无法"关机"，消耗了大量精神能量。</td>
+            <td>建议练习"思维刹车"：注意力集中在呼吸上 → 推荐情绪专项+青少年抑郁</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 七魄评估 -->
+  <div class="device-frame" style="margin-top:20px;">
+    <div class="device-header consultant">
+      <span>🖥️ 顾问端 · 七魄评估面板</span>
+      <span style="font-size:11px;opacity:0.7;">身体能量子维度 · 内部评估语言</span>
+    </div>
+    <div class="device-body">
+      <div class="tip-box tip-danger" style="font-size:12px;">
+        <b>触发条件：</b>身体能量评分<70分时，系统根据七魄各系统对应自查题目得分，自动生成风险预警与建议话术
+      </div>
+
+      <div class="po-grid">
+        <div class="soul-card po">
+          <div class="soul-name" style="color:#2D8B6F;">尸狗魄</div>
+          <div class="soul-alias">睡眠警觉系统</div>
+          <div class="soul-score" style="color:#E74C3C;">38</div>
+          <div class="soul-status" style="background:#FDEDEC;color:#E74C3C;">⚠ 告急</div>
+        </div>
+        <div class="soul-card po">
+          <div class="soul-name" style="color:#2D8B6F;">伏矢魄</div>
+          <div class="soul-alias">消化转化系统</div>
+          <div class="soul-score" style="color:#F39C12;">50</div>
+          <div class="soul-status" style="background:#FEF5E7;color:#F39C12;">关注</div>
+        </div>
+        <div class="soul-card po">
+          <div class="soul-name" style="color:#2D8B6F;">雀阴魄</div>
+          <div class="soul-alias">生殖能量系统</div>
+          <div class="soul-score" style="color:#F39C12;">63</div>
+          <div class="soul-status" style="background:#FEF5E7;color:#F39C12;">关注</div>
+        </div>
+        <div class="soul-card po">
+          <div class="soul-name" style="color:#2D8B6F;">吞贼魄</div>
+          <div class="soul-alias">免疫清除系统</div>
+          <div class="soul-score" style="color:#E74C3C;">25</div>
+          <div class="soul-status" style="background:#FDEDEC;color:#E74C3C;">⚠ 告急</div>
+        </div>
+        <div class="soul-card po">
+          <div class="soul-name" style="color:#2D8B6F;">非毒魄</div>
+          <div class="soul-alias">散结化解系统</div>
+          <div class="soul-score" style="color:#E74C3C;">38</div>
+          <div class="soul-status" style="background:#FDEDEC;color:#E74C3C;">⚠ 告急</div>
+        </div>
+        <div class="soul-card po">
+          <div class="soul-name" style="color:#2D8B6F;">除秽魄</div>
+          <div class="soul-alias">净化代谢系统</div>
+          <div class="soul-score" style="color:#F39C12;">50</div>
+          <div class="soul-status" style="background:#FEF5E7;color:#F39C12;">关注</div>
+        </div>
+        <div class="soul-card po">
+          <div class="soul-name" style="color:#2D8B6F;">臭肺魄</div>
+          <div class="soul-alias">呼吸节律系统</div>
+          <div class="soul-score" style="color:#E74C3C;">25</div>
+          <div class="soul-status" style="background:#FDEDEC;color:#E74C3C;">⚠ 告急</div>
+        </div>
+        <div class="soul-card po" style="background:#ECF0F1; border:1px dashed #BDC3C7;">
+          <div class="soul-name" style="color:#BDC3C7;">温度基线</div>
+          <div class="soul-alias">需线下检测</div>
+          <div class="soul-score" style="color:#BDC3C7; font-size:14px;">待检测</div>
+          <div class="soul-status" style="background:#ECF0F1;color:#BDC3C7;">旗舰指标</div>
+        </div>
+      </div>
+
+      <!-- 七魄风险预警 -->
+      <div class="subsection-title" style="background:var(--c-gold-light);">七魄风险预警映射表</div>
+      <table class="data-table">
+        <thead><tr><th>内部评估（七魄）</th><th>客户端显示</th><th>风险描述（客户端话术）</th><th>推荐13项自查</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="internal">尸狗魄</td><td>睡眠警觉系统</td>
+            <td>您的睡眠警觉系统可能处于敏感或疲惫状态。可能表现为入睡困难、睡眠浅、多梦易醒，或醒来后依然感到疲惫。</td>
+            <td><span class="tag tag-danger">睡眠专项</span></td>
+          </tr>
+          <tr>
+            <td class="internal">伏矢魄</td><td>消化转化系统</td>
+            <td>您的消化转化系统功能有待加强。可能时常感到腹胀、消化不良，或对食物的吸收转化效率不高。</td>
+            <td><span class="tag tag-warning">毒素+气血</span></td>
+          </tr>
+          <tr>
+            <td class="internal">雀阴魄</td><td>生殖能量系统</td>
+            <td>您的生殖能量系统显示出能量偏低的信号。不仅关乎生殖健康，也反映了身体最基础的活力与修复能力可能有所透支。</td>
+            <td><span class="tag tag-warning">内分泌+气血</span></td>
+          </tr>
+          <tr>
+            <td class="internal">吞贼魄</td><td>免疫清除系统</td>
+            <td>您的免疫清除系统可能需要支持。可能比平时更容易感到疲劳，身体清除内部"垃圾"和抵御外部干扰的能力有所减弱。</td>
+            <td><span class="tag tag-danger">免疫专项</span></td>
+          </tr>
+          <tr>
+            <td class="internal">非毒魄</td><td>散结化解系统</td>
+            <td>您的散结化解系统功能出现预警。身体可能更容易出现"郁结"或"不通畅"的感觉，如局部酸痛、情绪郁结。</td>
+            <td><span class="tag tag-warning">毒素+循环三高</span></td>
+          </tr>
+          <tr>
+            <td class="internal">除秽魄</td><td>净化代谢系统</td>
+            <td>您的净化代谢系统效率可能偏低。身体排出废物的能力不如以往顺畅，导致身体有"负担感"。</td>
+            <td><span class="tag tag-warning">毒素+生活方式</span></td>
+          </tr>
+          <tr>
+            <td class="internal">臭肺魄</td><td>呼吸节律系统</td>
+            <td>您的呼吸节律系统不够平稳。呼吸可能比较浅、比较急，或常有憋气、叹气情况。呼吸是能量的来源，节律不稳会影响整体能量水平。</td>
+            <td><span class="tag tag-danger">呼吸专项</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 内部评估总结 -->
+      <div class="subsection-title" style="background:var(--c-gold-light);">顾问内部评估总结</div>
+      <div class="tip-box tip-danger">
+        <b>三魂评估：</b>胎光黯淡（45分）+ 爽灵受扰（28分）+ 幽精尚可（68分）→ 识神严重遮蔽元神，内在指引力极弱，杂念频发消耗精神能量<br>
+        <b>七魄评估：</b>尸狗魄(38) / 伏矢魄(50) / 雀阴魄(63) / 吞贼魄(25) / 非毒魄(38) / 除秽魄(50) / 臭肺魄(25) → 7魄中4魄告急，身体能量系统大面积失调<br>
+        <b>建议方案：</b>① 优先安排体感监测设备线下检测（验证温度基线+七魄功能） ② 推荐睡眠/呼吸/免疫3项专项自查 ③ 引导升级完整版¥199获取六维全量评估 ④ 针对识神干扰推荐4-7-8呼吸法+冥想练习
+      </div>
+
+      <div class="tip-box tip-warm">
+        <b>⚠️ 术语隔离规则：</b>以上"胎光/爽灵/幽精/尸狗魄/伏矢魄/雀阴魄/吞贼魄/非毒魄/除秽魄/臭肺魄/识神/元神"等术语<b>仅限顾问端内部使用</b>，客户端展示时全部替换为对应的生活化名称（睡眠警觉系统/消化转化系统等）。
+      </div>
+    </div>
+  </div>
+
+  <!-- 魂魄归属对照表 -->
+  <div class="subsection-title">三魂七魄归属完整对照表（顾问端参考）</div>
+  <table class="data-table">
+    <thead><tr><th>魂魄</th><th>阴阳属性</th><th>核心职能</th><th>对应自查维度</th><th>题数</th></tr></thead>
+    <tbody>
+      <tr><td class="internal">胎光（生命本源能量）</td><td>阳中之阳</td><td>生命活力、灵性连接、内在指引、天命使命</td><td>内在指引感知度+生命活力意志+静心入定+灵性体验+职业定位</td><td>45</td></tr>
+      <tr><td class="internal">爽灵（智慧直觉功能）</td><td>阳中之阴</td><td>智慧直觉、心灵感知、逻辑思维</td><td>智慧直觉+静心入定+职业定位</td><td>20</td></tr>
+      <tr><td class="internal">幽精（情感欲望平衡）</td><td>阴中之阳</td><td>本能欲望、情感依附、生殖能量、生命力驱动</td><td>本能平衡+精元管理+核心支持者+消耗性关系</td><td>25</td></tr>
+      <tr><td class="internal">自我统合功能</td><td>魂之驱使</td><td>身份认同、归属感、三魂统合</td><td>收束题+核心家庭+家族位置</td><td>15</td></tr>
+      <tr><td class="internal">识神（理性思维干扰）</td><td>干扰源</td><td>后天理性思维对元神的遮蔽</td><td>理性思维干扰度（反向）</td><td>10</td></tr>
+      <tr><td class="internal">尸狗魄</td><td>阴</td><td>睡眠节律与警觉防御</td><td>睡眠警觉系统</td><td>10</td></tr>
+      <tr><td class="internal">伏矢魄</td><td>阴</td><td>消化吸收与能量转化</td><td>消化转化系统</td><td>10</td></tr>
+      <tr><td class="internal">雀阴魄</td><td>阴</td><td>生殖功能与性能量</td><td>生殖能量系统</td><td>10</td></tr>
+      <tr><td class="internal">吞贼魄</td><td>阴</td><td>免疫防御与异物清除</td><td>免疫清除系统</td><td>5</td></tr>
+      <tr><td class="internal">非毒魄</td><td>阴</td><td>散结化瘀与毒素化解</td><td>散结化解系统</td><td>10</td></tr>
+      <tr><td class="internal">除秽魄</td><td>阴</td><td>代谢排泄与废物清除</td><td>净化代谢系统</td><td>5</td></tr>
+      <tr><td class="internal">臭肺魄</td><td>阴</td><td>呼吸节律与气息调控</td><td>呼吸节律系统</td><td>5</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="divider"></div>
+
+<!-- ==================== 六、技术实现 ==================== -->
+<div class="section" id="tech">
+  <div class="section-title">六、技术实现要点</div>
+
+  <div class="subsection-title">6.1 评分计算流程</div>
+  <div class="code-block">
+<span class="comment">// 步骤1: 用户提交27题答案 → 原始选项列表</span>
+answers = { A1: 'B', A2: 'C', ..., A10: 'D', A_plus_1: 'A', ..., B1: 'C', ..., B11: 'D', C1: 'B', ..., C6: null }
+
+<span class="comment">// 步骤2: 选项转分值（标准题A=5→E=1，反向题A=1→E=5，B2例外E=2）</span>
+scores = convertOptions(answers)
+<span class="comment">// 标准题: A=5, B=4, C=3, D=2, E=1</span>
+<span class="comment">// 反向题(A3,A4): A=1, B=2, C=3, D=4, E=5</span>
+<span class="comment">// B2: A=5, B=4, C=3, D=2, E=2(例外)</span>
+<span class="comment">// 加分题(A+1~A+3): A=+5%, B=+3%, C=+1%</span>
+<span class="comment">// C题跳过: 默认计3分</span>
+
+<span class="comment">// 步骤3a: 六维本源·本源能量</span>
+coreScore = (sum(A1..A10) - 10) / 40 * 100
+bonus = sum(A_plus_1..A_plus_3)  <span class="comment">// 封顶13%</span>
+<span class="keyword">originEnergy</span> = Math.min(coreScore * (1 + bonus/100), 100)
+
+<span class="comment">// 步骤3b: 六维本源·身体能量</span>
+<span class="keyword">bodyEnergy</span> = (sum(B1..B11) - 11) / 44 * 100
+
+<span class="comment">// 步骤4: 生活化指数六大快照分（各指数独立归一化）</span>
+<span class="keyword">harmonyIndex</span> = (sum(A1-5,A8-10,B2,B4,B6,B9,B11,C1-3) - 16) / 64 * 100
+<span class="keyword">vitalityIndex</span> = (sum(A5,A+3,B1-11,C6) - 14) / 56 * 100
+<span class="keyword">growthIndex</span> = (sum(A1-2,A6-7,A10,A+2,C5) - 7) / 28 * 100
+<span class="keyword">abundanceIndex</span> = <span class="string">"数据不足"</span>  <span class="comment">// 覆盖率5%<5%不评分</span>
+<span class="keyword">insightIndex</span> = (sum(A1,A+1,C5) - 3) / 12 * 100
+<span class="keyword">influenceIndex</span> = (sum(A6-7,C4-5) - 4) / 16 * 100  <span class="comment">// 显示区间</span>
+
+<span class="comment">// 步骤5: 生成段位（四段制）</span>
+originSegment = getSegment(originEnergy, [85,70,50])  <span class="comment">// 内核通透/大体清晰/内核摇摆/混沌耗竭</span>
+bodySegment = getSegment(bodyEnergy, [85,70,50])      <span class="comment">// 机能充沛/基本平衡/信号发出/系统告急</span>
+
+<span class="comment">// 步骤6: 生成雷达图 + 触发13项推荐 + 三魂七魄评估</span>
+clientRadar = generateRadar([harmonyIndex, vitalityIndex, growthIndex, abundanceIndex, insightIndex, influenceIndex])
+consultantRadar = generateRadar([originEnergy, bodyEnergy, null, null, null, null])
+recommendations = match13Surveys(originEnergy, bodyEnergy, subDimensionScores)
+soulPoDiagnosis = generateSoulPoDiagnosis(subDimensionScores)
+  </div>
+
+  <div class="subsection-title">6.2 报告数据结构（API返回）</div>
+  <div class="code-block">
+{
+  <span class="string">"report_id"</span>: <span class="string">"TW20260808001"</span>,
+  <span class="string">"user_id"</span>: <span class="string">"U001"</span>,
+  <span class="string">"assessment_type"</span>: <span class="string">"tanwei"</span>,
+  <span class="string">"created_at"</span>: <span class="string">"2026-08-08T10:30:00Z"</span>,
+
+  <span class="comment">// === 客户端数据 ===</span>
+  <span class="string">"client_view"</span>: {
+    <span class="string">"radar_data"</span>: {
+      <span class="string">"身心和谐"</span>: { <span class="string">"score"</span>: 62, <span class="string">"coverage"</span>: <span class="string">"25%"</span>, <span class="string">"segment"</span>: <span class="string">"内核摇摆"</span> },
+      <span class="string">"活力指数"</span>: { <span class="string">"score"</span>: 48, <span class="string">"coverage"</span>: <span class="string">"41%"</span>, <span class="string">"segment"</span>: <span class="string">"能量告急"</span> },
+      <span class="string">"自我成长"</span>: { <span class="string">"score"</span>: 70, <span class="string">"coverage"</span>: <span class="string">"28%"</span>, <span class="string">"segment"</span>: <span class="string">"部分快照"</span> },
+      <span class="string">"生活丰盈度"</span>: { <span class="string">"score"</span>: null, <span class="string">"coverage"</span>: <span class="string">"5%"</span>, <span class="string">"segment"</span>: <span class="string">"数据不足"</span> },
+      <span class="string">"洞察判断力"</span>: { <span class="string">"score"</span>: 65, <span class="string">"coverage"</span>: <span class="string">"25%"</span>, <span class="string">"segment"</span>: <span class="string">"部分快照"</span> },
+      <span class="string">"社会影响力"</span>: { <span class="string">"score_range"</span>: <span class="string">"55-70"</span>, <span class="string">"coverage"</span>: <span class="string">"13%"</span>, <span class="string">"segment"</span>: <span class="string">"数据稀疏"</span> }
+    },
+    <span class="string">"upgrade_hook"</span>: <span class="string">"以上为基于27题快速扫描的部分画像..."</span>,
+    <span class="string">"recommended_surveys"</span>: [<span class="string">"睡眠"</span>, <span class="string">"呼吸"</span>, <span class="string">"运动与营养"</span>, <span class="string">"温度"</span>, <span class="string">"情绪"</span>, <span class="string">"毒素"</span>]
+  },
+
+  <span class="comment">// === 顾问端数据 ===</span>
+  <span class="string">"consultant_view"</span>: {
+    <span class="string">"six_dimension_scores"</span>: {
+      <span class="string">"本源能量"</span>: { <span class="string">"score"</span>: 58, <span class="string">"segment"</span>: <span class="string">"内核摇摆"</span>, <span class="string">"has_data"</span>: true },
+      <span class="string">"身体能量"</span>: { <span class="string">"score"</span>: 48, <span class="string">"segment"</span>: <span class="string">"系统告急"</span>, <span class="string">"has_data"</span>: true },
+      <span class="string">"关键关系"</span>: { <span class="string">"has_data"</span>: false, <span class="string">"status"</span>: <span class="string">"待探索"</span> },
+      <span class="string">"家庭能量"</span>: { <span class="string">"has_data"</span>: false, <span class="string">"status"</span>: <span class="string">"待探索"</span> },
+      <span class="string">"家族能量"</span>: { <span class="string">"has_data"</span>: false, <span class="string">"status"</span>: <span class="string">"待探索"</span> },
+      <span class="string">"事业能量"</span>: { <span class="string">"has_data"</span>: false, <span class="string">"status"</span>: <span class="string">"待探索"</span> }
+    },
+    <span class="string">"sub_dimensions"</span>: {
+      <span class="string">"本源能量"</span>: [
+        { <span class="string">"name"</span>: <span class="string">"内在指引感知度"</span>, <span class="string">"weight"</span>: <span class="string">"20%"</span>, <span class="string">"score"</span>: 40 },
+        { <span class="string">"name"</span>: <span class="string">"思维清晰度"</span>, <span class="string">"weight"</span>: <span class="string">"25%"</span>, <span class="string">"score"</span>: 25 },
+        <span class="comment">// ... 其余子维度</span>
+      ],
+      <span class="string">"身体能量"</span>: [
+        { <span class="string">"name"</span>: <span class="string">"睡眠警觉系统"</span>, <span class="string">"internal_name"</span>: <span class="string">"尸狗魄"</span>, <span class="string">"weight"</span>: <span class="string">"18%"</span>, <span class="string">"score"</span>: 38 },
+        <span class="comment">// ... 其余六魄</span>
+      ]
+    },
+    <span class="string">"soul_po_diagnosis"</span>: {
+      <span class="string">"三魂"</span>: [
+        { <span class="string">"name"</span>: <span class="string">"胎光"</span>, <span class="string">"alias"</span>: <span class="string">"生命本源能量"</span>, <span class="string">"score"</span>: 45, <span class="string">"status"</span>: <span class="string">"预警"</span> },
+        { <span class="string">"name"</span>: <span class="string">"爽灵"</span>, <span class="string">"alias"</span>: <span class="string">"智慧直觉功能"</span>, <span class="string">"score"</span>: 28, <span class="string">"status"</span>: <span class="string">"预警"</span> },
+        { <span class="string">"name"</span>: <span class="string">"幽精"</span>, <span class="string">"alias"</span>: <span class="string">"情感欲望平衡"</span>, <span class="string">"score"</span>: 68, <span class="string">"status"</span>: <span class="string">"关注"</span> }
+      ],
+      <span class="string">"七魄"</span>: [
+        { <span class="string">"name"</span>: <span class="string">"尸狗魄"</span>, <span class="string">"alias"</span>: <span class="string">"睡眠警觉系统"</span>, <span class="string">"score"</span>: 38, <span class="string">"status"</span>: <span class="string">"告急"</span> },
+        <span class="comment">// ... 其余六魄</span>
+      ]
+    },
+    <span class="string">"product_match"</span>: [
+      { <span class="string">"dimension"</span>: <span class="string">"本源能量"</span>, <span class="string">"product"</span>: <span class="string">"自查入门¥199"</span>, <span class="string">"surveys"</span>: [<span class="string">"情绪"</span>] },
+      { <span class="string">"dimension"</span>: <span class="string">"身体能量"</span>, <span class="string">"product"</span>: <span class="string">"兆能仪方案+专项干预"</span>, <span class="string">"surveys"</span>: [<span class="string">"睡眠"</span>, <span class="string">"免疫"</span>, <span class="string">"呼吸"</span>] }
+    ]
+  }
+}
+  </div>
+
+  <div class="subsection-title">6.3 13项自查匹配算法</div>
+  <div class="code-block">
+<span class="comment">// 匹配规则：根据探微子维度分数，匹配13项深度自查</span>
+<span class="keyword">function</span> match13Surveys(originEnergy, bodyEnergy, subScores) {
+  let recommendations = [];
+
+  <span class="comment">// 七魄 → 13项匹配（身体能量<70触发）</span>
+  <span class="keyword">if</span> (bodyEnergy < 70) {
+    <span class="keyword">if</span> (subScores.尸狗魄 < 50) recommendations.push({ survey: <span class="string">"睡眠"</span>, priority: <span class="string">"high"</span> });
+    <span class="keyword">if</span> (subScores.伏矢魄 < 50) recommendations.push({ survey: <span class="string">"毒素"</span>, priority: <span class="string">"high"</span> }, { survey: <span class="string">"气血"</span>, priority: <span class="string">"mid"</span> });
+    <span class="keyword">if</span> (subScores.雀阴魄 < 50) recommendations.push({ survey: <span class="string">"内分泌"</span>, priority: <span class="string">"mid"</span> }, { survey: <span class="string">"气血"</span>, priority: <span class="string">"mid"</span> });
+    <span class="keyword">if</span> (subScores.吞贼魄 < 50) recommendations.push({ survey: <span class="string">"免疫"</span>, priority: <span class="string">"mid"</span> });
+    <span class="keyword">if</span> (subScores.非毒魄 < 50) recommendations.push({ survey: <span class="string">"毒素"</span>, priority: <span class="string">"mid"</span> }, { survey: <span class="string">"循环与三高"</span>, priority: <span class="string">"mid"</span> });
+    <span class="keyword">if</span> (subScores.除秽魄 < 50) recommendations.push({ survey: <span class="string">"毒素"</span>, priority: <span class="string">"low"</span> }, { survey: <span class="string">"生活方式"</span>, priority: <span class="string">"low"</span> });
+    <span class="keyword">if</span> (subScores.臭肺魄 < 50) recommendations.push({ survey: <span class="string">"呼吸"</span>, priority: <span class="string">"high"</span> });
+  }
+  <span class="keyword">if</span> (bodyEnergy < 50) {
+    recommendations.push({ survey: <span class="string">"运动与营养"</span>, priority: <span class="string">"high"</span> }, { survey: <span class="string">"温度"</span>, priority: <span class="string">"high"</span> });
+  }
+
+  <span class="comment">// 三魂 → 13项匹配（本源能量<70触发）</span>
+  <span class="keyword">if</span> (originEnergy < 70) {
+    <span class="keyword">if</span> (subScores.胎光 < 50) recommendations.push({ survey: <span class="string">"情绪"</span>, priority: <span class="string">"mid"</span> }, { survey: <span class="string">"温度"</span>, priority: <span class="string">"mid"</span> });
+    <span class="keyword">if</span> (subScores.爽灵 < 50) recommendations.push({ survey: <span class="string">"情绪"</span>, priority: <span class="string">"mid"</span> }, { survey: <span class="string">"青少年抑郁"</span>, priority: <span class="string">"low"</span> });
+    <span class="keyword">if</span> (subScores.幽精 < 50) recommendations.push({ survey: <span class="string">"情绪"</span>, priority: <span class="string">"mid"</span> }, { survey: <span class="string">"内分泌"</span>, priority: <span class="string">"low"</span> });
+  }
+  <span class="keyword">if</span> (originEnergy < 50) {
+    recommendations.push({ survey: <span class="string">"生活方式"</span>, priority: <span class="string">"mid"</span> });
+  }
+
+  <span class="comment">// 锚点题触发</span>
+  <span class="keyword">if</span> (anchorScores.triggered) {
+    recommendations.push({ survey: <span class="string">"疼痛"</span>, priority: <span class="string">"high"</span> });
+  }
+
+  <span class="comment">// 去重 + 按优先级排序</span>
+  <span class="keyword">return</span> deduplicateAndSort(recommendations);
+}
+  </div>
+
+  <div class="subsection-title">6.4 关键实现约束</div>
+  <table class="data-table">
+    <thead><tr><th>约束项</th><th>规则</th><th>原因</th></tr></thead>
+    <tbody>
+      <tr><td>术语隔离</td><td>客户端API不返回任何道家术语字段</td><td>合规要求，客户端绝不出现元神/魂魄/识神等</td></tr>
+      <tr><td>分数精度</td><td>六维本源保留整数；覆盖率>20%的指数保留整数；<20%显示区间</td><td>避免伪精确</td></tr>
+      <tr><td>子维度分数</td><td>仅展示给顾问后台，不展示给客户</td><td>子维度含道家术语</td></tr>
+      <tr><td>C题跳过处理</td><td>六维本源不纳入评分；生活化指数跳过默认计3分</td><td>确保归一化有效</td></tr>
+      <tr><td>B2例外</td><td>E选项计2分而非1分</td><td>睡眠深度非坏事</td></tr>
+      <tr><td>加分题上限</td><td>A+1~A+3合计封顶+13%</td><td>防止加分过高掩盖核心分</td></tr>
+      <tr><td>数据预填充</td><td>探微27题数据预填到13项专项自查</td><td>避免重复作答</td></tr>
+      <tr><td>心理危机</td><td>情绪专项C7选"频繁出现有计划"→显示心理援助热线400-161-9995</td><td>安全底线</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div style="text-align:center; padding:40px 20px; color:var(--c-text-light); font-size:12px; border-top:1px solid var(--c-border); margin-top:30px;">
+  询祐阁 · 探微自查报告设计方案 V1.1<br>
+  2026年8月 · 双体系并行评分 · 客户端+顾问端<br>
+  青绿#2D8B6F · 海蓝#3A7BD5 · 暖金#D4A843 · 米白#FAF8F5
+</div>
+
+</div>
+</body>
+</html>

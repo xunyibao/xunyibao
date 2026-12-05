@@ -1,0 +1,57 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F0FDFA', padding: '60px', display: 'flex', flexDirection: 'column' }}>
+  <Text style={{ fontSize: '34px', fontWeight: 'bold', color: '#134E4A', lineHeight: 1.15 }}>主流程：测评 → 报告 → 购买 全链路</Text>
+  <Box style={{ width: '100%', height: '1px', background: '#0D9488', marginTop: '12px' }} />
+
+  <Box style={{ flexDirection: 'row', alignItems: 'stretch', gap: '12px', marginTop: '24px', height: '150px' }}>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '6px' }}>
+      <Text style={{ fontSize: '18px', fontWeight: 'bold', color: '#134E4A' }}>① 首页入口</Text>
+      <Text style={{ fontSize: '14px', color: '#0D9488' }}>switchTab:5238</Text>
+    </Box>
+    <Text style={{ fontSize: '22px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '6px' }}>
+      <Text style={{ fontSize: '18px', fontWeight: 'bold', color: '#134E4A' }}>② 测评三档</Text>
+      <Text style={{ fontSize: '14px', color: '#0D9488' }}>switchStageTab:16684</Text>
+    </Box>
+    <Text style={{ fontSize: '22px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '6px' }}>
+      <Text style={{ fontSize: '18px', fontWeight: 'bold', color: '#134E4A' }}>③ 自查报告</Text>
+      <Text style={{ fontSize: '14px', color: '#0D9488' }}>openReportView:19612</Text>
+    </Box>
+    <Text style={{ fontSize: '22px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '6px' }}>
+      <Text style={{ fontSize: '18px', fontWeight: 'bold', color: '#134E4A' }}>④ 购买核销</Text>
+      <Text style={{ fontSize: '14px', color: '#0D9488' }}>bookProduct:17210</Text>
+    </Box>
+    <Text style={{ fontSize: '22px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '6px' }}>
+      <Text style={{ fontSize: '18px', fontWeight: 'bold', color: '#134E4A' }}>⑤ 家庭视图</Text>
+      <Text style={{ fontSize: '14px', color: '#0D9488' }}>renderDashboard:5891</Text>
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', flex: 1, marginTop: '24px', gap: '0px' }}>
+    <Box style={{ flex: 1.5, paddingRight: '24px', display: 'flex', flexDirection: 'column' }}>
+      <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>业务流</Text>
+      <Text style={{ fontSize: '18px', color: '#134E4A', lineHeight: 1.5, marginTop: '12px' }}>
+        用户从首页进入测评（switchTab:5238 → switchStageTab:16684），依次完成<Text style={{ fontWeight:'bold' }}>探微初查、问道自评、微壹生精报</Text>三档测评。测评数据沉淀后生成自查报告（openReportView:19612）；报告内嵌顾问推荐与产品码，用户据此进入购买（bookProduct:17210），完成产品码核销与角色权益码绑定，闭环到家庭级自助视图（renderDashboard:5891）。
+      </Text>
+    </Box>
+    <Box style={{ width: '1px', background: 'rgba(13,148,136,0.3)' }} />
+    <Box style={{ flex: 1, paddingLeft: '24px', paddingRight: '24px', display: 'flex', flexDirection: 'column' }}>
+      <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>所需文件</Text>
+      <Text style={{ fontSize: '18px', color: '#134E4A', lineHeight: 1.5, marginTop: '12px' }}>
+        <Text style={{ fontWeight:'bold' }}>publish-client-v412/fhes-workspace.html</Text><br />
+        单文件客户端，6 副本字节全等。<br /><br />
+        <Text style={{ fontWeight:'bold' }}>fhes-relay-svc/</Text>（relay，lrDReX）<br />
+        顾问端中继服务。
+      </Text>
+    </Box>
+    <Box style={{ width: '1px', background: 'rgba(13,148,136,0.3)' }} />
+    <Box style={{ flex: 1.1, paddingLeft: '24px', display: 'flex', flexDirection: 'column' }}>
+      <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>判定逻辑</Text>
+      <Text style={{ fontSize: '18px', color: '#134E4A', lineHeight: 1.5, marginTop: '12px' }}>
+        switchTab(5238) 路由四大 tab；switchStageTab(16684) 切测评三档；<Text style={{ fontWeight:'bold' }}>reportUnlocked()</Text> 门禁开放报告；bookProduct(17210) 触达下单。任一环节未达标（如未完成自查）则后续被拦截并 showToast 提示。
+      </Text>
+    </Box>
+  </Box>
+</Slide>

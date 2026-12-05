@@ -1,0 +1,52 @@
+-- FHES lrDReX 顾问云 · fhes_visits RLS 按 advisor_id/family_id 收紧（骨架）
+-- 日期: 2026-11-10 | 应用: wbapp_lrDReXkYidh0zgWetbmYVG
+-- 执行角色: migrate（管理员，绕过 RLS）
+-- 授权: 主理人当轮三项裁决 —— Q1「空表落地骨架」/ Q2「auth.uid()」/ 落地确认「照常落地骨架」
+--
+-- 【现状取证（变更前）】
+--   lrDReX 10 表 relrowsecurity=true，但 10 条策略清一色 ALL qual:true / with_check:true（零隔离）
+--   anon 在 fhes_visits / fhes_relay_store / fhes_relay_events 均有 INSERT,SELECT,UPDATE,DELETE
+--   relay server.js:16-17,28 用 publishableKey(anon) 直写 fhes_relay_store / fhes_relay_events
+--   顾问端 src/consultant/app.js:10489-10496 用 publishableKey(anon) 建 fhesCloudCons()
+--   app.js:7575-7585 对 fhes_visits 做 upsert；:7563 snap 未注入 advisor_id/family_id（两列落库为空串）
+--   fhes_visits 当前 0 行；数据主源为 localStorage 'fhes_visits_local'(app.js:7495)
+--
+-- 【变更摘要（已执行并复检）】
+--   DROP    POLICY fhes_visits_all                         -- ALL qual:true with_check:true 全敞开
+--   REVOKE  ALL ON public.fhes_visits FROM anon
+--   CREATE  fhes_visits_advisor_owner  FOR ALL    TO authenticated
+--           USING (advisor_id = auth.uid()) WITH CHECK (advisor_id = auth.uid())
+--   CREATE  fhes_visits_family_read    FOR SELECT TO authenticated
+--           USING (family_id <> '' AND family_id = coalesce(auth.jwt() ->> 'family_id',''))
+--   CREATE  fhes_visits_service_all   FOR ALL    TO service_role USING(true) WITH CHECK(true)
+--
+-- 【未改动】其余 9 表仍为 *_all(ALL qual:true)；relay 活跃表 fhes_relay_store /
+--           fhes_relay_events 的 anon GRANT 与策略原状（线上 GET 均 200 实证）。
+--           客户端 6 副本 / 顾问端 app.js / relay server.js / 门禁常量：零改动、不刷新。
+--
+-- 【线上实证】
+--   REST POST fhes_visits（publishableKey/anon）→ 401 {"code":"DATABASE_42501",
+--     "message":"permission denied for table fhes_visits"}，Proxy-Status: PostgREST; error=42501
+--   探针 visit_id='rls_probe_20261110_2314' 零落库（count=0）
+--   目录级：anon_insert=false / anon_select=false / auth_insert=true / svc_insert=true
+--           service_role rolbypassrls=true；authenticated=false
+--   fhes_relay_store / fhes_relay_events anon GET → 200（活跃链路未断）
+--   => 「顾问端 anon 巡访云端写入会被 42501 打回」为线上实证（非推断）
+--
+-- 【实现轮待办（骨架完全生效的前置，须另轮授权）】
+--   1. 顾问端 fhesCloudCons() 改携带用户 JWT（当前仅有 publishableKey/anon）
+--   2. consVisitCloudUpsert(v) 的 snap 注入 advisor_id = 登录 uid
+--      —— 当前 snap=JSON.parse(JSON.stringify(v))，advisor_id='' ≠ auth.uid() 会令 WITH CHECK 恒 false
+--   3. P0-01 fid 归户（visitWriteBackToFamily）注入 family_id + JWT 的 family_id claim；
+--      就绪后 fhes_visits_family_read 分支才命中（当前恒不命中、不报错）
+--   4. 完成 1-3 后跑真实 JWT 读写探针：own 可读可写 / foreign 或空归属 42501（变异真红）
+--   5. 再评估其余 9 表分层收紧（须先解决 relay 凭证，否则打断 T94/P2-02/email_queue）
+--
+-- ============================ 回滚脚本 ============================
+-- 以 migrate 管理员角色逐条执行（单次仅支持一条语句）：
+-- DROP POLICY IF EXISTS fhes_visits_service_all   ON public.fhes_visits;
+-- DROP POLICY IF EXISTS fhes_visits_family_read   ON public.fhes_visits;
+-- DROP POLICY IF EXISTS fhes_visits_advisor_owner ON public.fhes_visits;
+-- GRANT SELECT, INSERT, UPDATE, DELETE ON public.fhes_visits TO anon;
+-- CREATE POLICY fhes_visits_all ON public.fhes_visits FOR ALL USING (true) WITH CHECK (true);
+-- 回滚后复核：anon INSERT 恢复 201/200；fhes_visits count 不变。

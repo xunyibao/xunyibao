@@ -1,0 +1,50 @@
+classDiagram
+    class KeyTsRegistry {
+        -Object map
+        -string prefix
+        +read() Object
+        +stamp(key) void
+        +write(map) void
+        +markDeleted(key) void
+        +isSyncKey(key) boolean
+    }
+    class SyncDomainCollector {
+        +collect() Object
+    }
+    class Arbitrator {
+        +arbitratePush(local, localKts, cloudData, cloudKts, blobTs) PushPlan
+        +arbitratePull(cur, localKts, cloudData, cloudKts, blobTs) PullPlan
+        +policyOf(key) Policy
+    }
+    class FamilyMerger {
+        +merge(localStr, cloudStr) string
+    }
+    class CheckinMigrator {
+        +migrate() boolean
+    }
+    class CheckinStore {
+        +load() Object
+        +save(o) void
+    }
+    class CloudBridge {
+        +getUsers() Promise
+        +postUser(id, selfData) Promise
+    }
+    class SyncController {
+        +pushSelfCloud() void
+        +pullSelfCloud(users) void
+        +schedulePushSelf() void
+        +globalSync(silent) void
+        +syncDelKey(key) void
+    }
+    class SyncStatusUI {
+        +render() void
+    }
+    KeyTsRegistry <-- Arbitrator : 读写 kts
+    Arbitrator <-- SyncController : 委托仲裁
+    FamilyMerger <-- Arbitrator : merge 策略
+    SyncDomainCollector <-- SyncController : 收集本地域
+    CloudBridge <-- SyncController : REST 通道
+    CheckinMigrator ..> KeyTsRegistry : 迁移写入打戳
+    CheckinStore ..> KeyTsRegistry : save 打戳
+    SyncController ..> SyncStatusUI : 状态刷新

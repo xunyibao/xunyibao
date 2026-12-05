@@ -1,0 +1,158 @@
+classDiagram
+    class CloudSession {
+        +string accessToken
+        +string refreshToken
+        +number expiresAt
+        +CloudUser user
+        +getSession() SessionResult
+        +refreshSession() SessionResult
+        +getAccessToken() string
+    }
+    class CloudUser {
+        +string id
+        +string name
+        +string phone
+        +boolean isAnonymous
+    }
+    class FidFamily {
+        +string fid
+        +string name
+        +string familyType
+        +string ownerUid
+        +string createdAt
+        +string plan
+        +number expires
+        +number memberCount
+        +number updatedAt
+    }
+    class FidMember {
+        +string fid
+        +string mid
+        +string uid
+        +string role
+        +string relation
+        +string status
+        +string consentStatus
+        +boolean visible
+        +boolean proxyAllowed
+        +string joinedAt
+    }
+    class FidAclEntry {
+        +string fid
+        +string subjectRole
+        +string subjectUid
+        +string dataDomain
+        +string action
+        +boolean allowed
+        +boolean consentRequired
+        +string grantedBy
+        +number at
+    }
+    class FidShareBind {
+        +string fid
+        +string shareCode
+        +string ownerId
+        +number boundAt
+    }
+    class VisitRecord {
+        +string visit_id
+        +string owner_id
+        +string family_id
+        +string advisor_id
+        +string kind
+        +string plan_at
+        +string exec_at
+        +string status
+        +string note
+        +string linked_consult
+        +number gps_lat
+        +number gps_lng
+        +string created_at
+        +string updated_at
+    }
+    class FidVisitLink {
+        +string visitId
+        +string fid
+        +string mid
+        +string advisorId
+        +string ref
+        +number linkedAt
+    }
+    class RelayStoreRow {
+        +string collection
+        +string key
+        +json data
+        +string updated_at
+    }
+    class ConsAuthService {
+        +fhesAuthCons() AuthModule
+        +awaitSession() CloudSession
+        +jwtUid() string
+        +isExpiring(s) boolean
+    }
+    class ConsVisitCloudUpsert {
+        +upsert(v) Promise
+        +buildSnap(v, session, fidResolver) VisitRecord
+        +enqueue(vid, task) Promise
+        +pendingAdd(vid) void
+        +syncPending() boolean
+    }
+    class VisitWriteBackService {
+        +writeBack(vid) void
+        +resolveFid(ownerId) string
+        +linkVisitToFamily(v, fid) FidVisitLink
+    }
+    class FidRegistryService {
+        +upsertFamily(fid, meta) RelayStoreRow
+        +upsertMember(fid, mid, data) RelayStoreRow
+        +bindShare(fid, code) RelayStoreRow
+        +putAcl(fid, entry) RelayStoreRow
+        +linkVisit(ref, payload) RelayStoreRow
+        +resolveFidByOwner(ownerId) string
+        +rebuildFrom(store, events) void
+    }
+    class RlsPolicyGuard {
+        +advisorOwnerPolicy() string
+        +familyReadPolicy() string
+        +serviceAllPolicy() string
+        +grantGate() string
+        +evaluate(role, snap) boolean
+    }
+    class JwtProbeHarness {
+        +probeOwnWrite(jwt) ProbeResult
+        +probeOwnRead(jwt) ProbeResult
+        +probeForeignWrite(jwt) ProbeResult
+        +probeForeignRead(jwt) ProbeResult
+        +probeAnon() ProbeResult
+        +mutateAndAssertRed() boolean
+        +cleanupProbeRows() void
+        +assertZeroPollution(before, after) boolean
+    }
+    class ProbeResult {
+        +string caseId
+        +number httpStatus
+        +string dbCode
+        +boolean passed
+        +string note
+    }
+
+    CloudSession "1" --> "1" CloudUser : carries
+    FidFamily "1" *-- "0..*" FidMember : contains
+    FidFamily "1" *-- "0..*" FidAclEntry : governedBy
+    FidFamily "1" *-- "0..*" FidShareBind : mappedBy
+    FidFamily "1" *-- "0..*" FidVisitLink : aggregates
+    FidVisitLink "1" --> "1" VisitRecord : links
+    FidMember "1" --> "0..*" FidAclEntry : subjectOf
+    RelayStoreRow "1" ..> FidFamily : persistedAs
+    RelayStoreRow "1" ..> FidMember : persistedAs
+    RelayStoreRow "1" ..> FidAclEntry : persistedAs
+    RelayStoreRow "1" ..> FidVisitLink : persistedAs
+    ConsAuthService "1" --> "1" CloudSession : reads
+    ConsVisitCloudUpsert "1" --> "1" ConsAuthService : requires JWT
+    ConsVisitCloudUpsert "1" --> "1" VisitRecord : buildsSnap
+    VisitWriteBackService "1" --> "1" ConsVisitCloudUpsert : triggers
+    VisitWriteBackService "1" --> "1" FidRegistryService : resolveFid
+    FidRegistryService "1" --> "1" RelayStoreRow : writes
+    ConsVisitCloudUpsert "1" ..> RlsPolicyGuard : checkedBy
+    JwtProbeHarness "1" ..> RlsPolicyGuard : verifies
+    JwtProbeHarness "1" ..> ProbeResult : produces

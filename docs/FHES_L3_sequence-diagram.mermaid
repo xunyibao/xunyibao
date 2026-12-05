@@ -1,0 +1,50 @@
+sequenceDiagram
+    %% L3 创业者工作台 渲染调用流（真源实测锚点 V5.0.1）
+
+    actor User
+    participant Mine as renderMine() L4162
+    participant Mount as 挂载块(DP1)
+    participant WB as renderL3EntrepreneurWorkbench() DP2
+    participant Home as renderL3Home() DP4
+    participant Risk as renderL3RiskTree() DP5
+    participant B01 as renderL3B01Journey() DP6
+    participant Wealth as renderL3WealthDetail() DP7
+    participant State as fhesLevelState() L9920
+    participant DA as DualAxis 原语 L6911/6979/7017
+    participant B as B01 原语 L6779/6780
+    participant SKU as fhesSkuView() L6491
+
+    User->>Mine: 进入「我的」页 (switchTab('mine'))
+    Mine->>Mine: 挂载 #mineRoleIntentCard (L4180)
+    Mine->>Mine: 挂载 #l2Workbench=renderL2FamilyWorkbench() (L4188)
+    Mine->>Mount: try 块：挂载 #l3Workbench (DP1 插 L4195 后)
+    Mount->>WB: _l3.outerHTML = renderL3EntrepreneurWorkbench()
+
+    WB->>State: if(!fhesLevelState().L3)return '' (C1 自门禁)
+    alt L3 未解锁
+        WB-->>Mount: 返回空串（整块不渲染）
+    else L3 已解锁
+        WB->>Home: renderL3Home(w, s)
+        Home->>DA: computeWealth/clientWealthEvidence (L6900/L6890)
+        Home->>DA: computeSolopreneur/clientSolopreneurEvidence (L6968/L6962)
+        Home->>DA: renderWealthCard + renderSolopreneurCard (同源 C2)
+        Home-->>WB: 双轴并列 + 透支预警条 (D1)
+
+        WB->>Risk: renderL3RiskTree(ctx)
+        Risk->>DA: renderRiskBlock(ctx) (L7017)
+        DA->>DA: evalRiskRules (L7006) + careOnly 红线过滤 (L7020)
+        Risk-->>WB: R001-R008 命中 / 红线仅关怀 (D2/E3)
+
+        WB->>B01: renderL3B01Journey(mid)
+        B01->>SKU: fhesSkuView('B01') → name/price/desc
+        B01->>B: bSheetById('solo') + spec.sheets.solo 三态判定
+        B01-->>WB: 三态里程碑 + 复用 startBSheet 按钮 (D3)
+        User->>B: 点击「开始/重做自查」→ startBSheet('solo','B01') (L6780)
+
+        WB->>Wealth: renderL3WealthDetail(w)
+        Wealth->>DA: DUAL_AXIS_TPL / tierShort / WEALTH_TIERS
+        Wealth->>SKU: fhesSkuVisible + fhesComplyGate 付费门控
+        Wealth-->>WB: 五维行动建议（红线态零付费 E3）
+
+        WB-->>Mount: 完整 L3 工作台 HTML（含 P2 桩占位）
+    end

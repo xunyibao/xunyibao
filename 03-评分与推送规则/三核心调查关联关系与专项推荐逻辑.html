@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三核心调查关联关系与专项推荐逻辑 V1.0</title>
+<style>
+:root {
+    --primary: #2D8B6F; --secondary: #3A7BD5; --accent: #D4A843;
+    --consultant: #7C3AED;
+    --bg: #FAF8F5; --card-bg: #FFFFFF; --text: #333333;
+    --text-light: #666666; --border: #E0E0E0; --radius: 10px;
+    --red: #C62828; --orange: #E65100; --blue: #1565C0; --green: #2E7D32;
+    --tanwei: #2D8B6F; --fhes: #3A7BD5; --full: #D4A843;
+    --special: #7C3AED;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; }
+.container { max-width:1100px; margin:0 auto; padding:24px 20px 80px; }
+.doc-header {
+    text-align:center; padding:36px 24px;
+    background:linear-gradient(135deg, var(--primary), var(--secondary));
+    color:#fff; border-radius:var(--radius); margin-bottom:28px;
+}
+.doc-header h1 { font-size:26px; margin-bottom:6px; letter-spacing:1px; }
+.doc-header .meta { font-size:13px; opacity:0.85; }
+.doc-header .meta span { margin:0 10px; }
+.doc-header .version-badge { display:inline-block; background:rgba(255,255,255,0.2); padding:2px 12px; border-radius:12px; font-size:12px; margin-left:8px; }
+.changelog { background:rgba(255,255,255,0.1); border-radius:8px; padding:12px 18px; margin-top:14px; text-align:left; font-size:12px; }
+.changelog-title { font-weight:bold; margin-bottom:6px; }
+.changelog-item { padding:2px 0; opacity:0.9; }
+.section { background:var(--card-bg); border-radius:var(--radius); box-shadow:0 2px 12px rgba(0,0,0,0.06); padding:28px; margin-bottom:22px; }
+.section h2 { font-size:20px; color:var(--primary); border-bottom:3px solid var(--primary); padding-bottom:8px; margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+.section h3 { font-size:16px; color:var(--secondary); margin:20px 0 10px; }
+.section h4 { font-size:14px; color:var(--text-light); margin:14px 0 6px; font-weight:normal; text-transform:uppercase; letter-spacing:1px; }
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+th { background:var(--primary); color:#fff; padding:10px 12px; text-align:center; font-weight:600; }
+td { padding:9px 12px; border:1px solid var(--border); vertical-align:top; }
+tr:nth-child(even) td { background:#FAFCFA; }
+tr:hover td { background:#F0F8F5; }
+.badge { display:inline-block; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+.badge-green { background:#E8F5E9; color:var(--green); }
+.badge-blue { background:#E3F2FD; color:var(--blue); }
+.badge-orange { background:#FFF3E0; color:var(--orange); }
+.badge-red { background:#FFEBEE; color:var(--red); }
+.badge-primary { background:rgba(45,139,111,0.1); color:var(--primary); }
+.badge-tanwei { background:rgba(45,139,111,0.1); color:var(--tanwei); }
+.badge-fhes { background:rgba(58,123,213,0.1); color:var(--fhes); }
+.badge-full { background:rgba(212,168,67,0.1); color:var(--full); }
+.badge-special { background:rgba(124,58,237,0.1); color:var(--special); }
+.assess-card { border-radius:var(--radius); padding:20px; margin:14px 0; border-left:4px solid; }
+.assess-card.tanwei { border-color:var(--tanwei); background:rgba(45,139,111,0.03); }
+.assess-card.fhes { border-color:var(--fhes); background:rgba(58,123,213,0.03); }
+.assess-card.full { border-color:var(--full); background:rgba(212,168,67,0.03); }
+.assess-card .ac-header { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.assess-card .ac-icon { font-size:24px; }
+.assess-card .ac-name { font-size:16px; font-weight:bold; }
+.assess-card .ac-role { font-size:12px; color:var(--text-light); margin-left:auto; }
+.assess-card .ac-purpose { font-size:13px; margin-bottom:8px; }
+.assess-card .ac-detail { font-size:12px; color:var(--text-light); padding:8px 12px; background:rgba(0,0,0,0.03); border-radius:6px; margin:8px 0; }
+.assess-card .ac-detail strong { color:var(--text); }
+.info-box { padding:14px 18px; border-radius:8px; margin:14px 0; font-size:13px; }
+.info-warn { background:#FFF3E0; border-left:4px solid var(--orange); color:#8B6914; }
+.info-tip { background:#E3F2FD; border-left:4px solid var(--blue); color:#0D47A1; }
+.info-success { background:#E8F5E9; border-left:4px solid var(--green); color:#1B5E20; }
+.info-special { background:#F3E8FF; border-left:4px solid var(--special); color:#5B21B6; }
+.info-box strong { font-size:14px; display:block; margin-bottom:4px; }
+.divider { border:none; border-top:1px dashed var(--border); margin:22px 0; }
+.flow-arrow { text-align:center; font-size:20px; color:var(--primary); padding:4px 0; }
+.trigger-box { border:2px solid var(--border); border-radius:var(--radius); padding:16px; margin:12px 0; }
+.trigger-box.tanwei { border-color:var(--tanwei); }
+.trigger-box.fhes { border-color:var(--fhes); }
+.trigger-box.full { border-color:var(--full); }
+.trigger-box .tb-title { font-weight:bold; font-size:14px; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+.recommend-card { border:1px solid var(--border); border-radius:8px; padding:14px; margin:10px 0; background:#FAFCFA; }
+.recommend-card .rc-title { font-weight:bold; font-size:13px; color:var(--special); margin-bottom:6px; }
+.recommend-card .rc-form { font-size:12px; color:var(--text-light); margin-top:6px; padding:6px 10px; background:rgba(124,58,237,0.05); border-radius:6px; }
+@media print { .container { max-width:100%; } .section { break-inside:avoid; box-shadow:none; border:1px solid #ccc; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="doc-header">
+    <h1>FHES家庭健康赋能系统<br>三核心调查关联关系与专项推荐逻辑</h1>
+    <div class="meta">
+        <span>版本: V1.0</span><span class="version-badge">专项推荐引擎设计文档</span>
+        · <span>日期: 2026-08-11</span> · <span>询祐阁内部技术文档</span>
+    </div>
+    <div class="changelog">
+        <div class="changelog-title">文档定位</div>
+        <div class="changelog-item">• 本文件专门梳理<strong>探微、FHES全息、全维全面版</strong>三个核心调查之间的关联关系</div>
+        <div class="changelog-item">• 定义"完成一个调查后推荐专项调查"的触发逻辑与推荐矩阵</div>
+        <div class="changelog-item">• 列出可推送的专项调查表清单及触发条件</div>
+        <div class="changelog-item">• 与 <code>FHES四自查联动_数据流与输出说明.html</code> 互补——前者侧重数据流转，本文件侧重<strong>推荐引擎逻辑</strong></div>
+    </div>
+</div>
+
+<!-- ============ 1. 三核心调查概述 ============ -->
+<div class="section">
+<h2>一、三核心调查概述</h2>
+<p style="font-size:14px;margin-bottom:14px;">询易宝小程序的自查体系由三个核心调查构成递进闭环。全维快速版作为桥梁工具，不独立成阶，而是在探微与全维全面版之间按需插入。</p>
+
+<div class="assess-card tanwei">
+    <div class="ac-header">
+        <span class="ac-icon">🔍</span>
+        <span class="ac-name">探微 · 身心根基快速扫描</span>
+        <span class="ac-role"><span class="badge badge-tanwei">入口调查</span> ¥9.90 · 27题 · 5min</span>
+    </div>
+    <div class="ac-purpose"><strong>目的</strong>：以最低门槛让用户快速了解身心整体状况，同时激发深度探索意愿。</div>
+    <div class="ac-detail">
+        <strong>输出</strong>：6大生活化指数快照分（覆盖率5%~41%）+ 段位评级（化境/通透/觉醒/探索/蛰伏）<br>
+        <strong>原理</strong>：27题情境化设计，映射身心功能模块运作状态<br>
+        <strong>定位</strong>：发现异常 — "你的身心和谐指数偏低，可能有几个方向需要关注"<br>
+        <strong>数据轨</strong>：轨道A（生活化指数）· 快照粒度
+    </div>
+</div>
+
+<div class="assess-card fhes">
+    <div class="ac-header">
+        <span class="ac-icon">📋</span>
+        <span class="ac-name">FHES全息 · 健康状态评估</span>
+        <span class="ac-role"><span class="badge badge-fhes">异常记录</span> 含于全维 · 17项 · 8min</span>
+    </div>
+    <div class="ac-purpose"><strong>目的</strong>：对客户当前存在的明显身心异常特征进行结构化记录和轻度分析，形成"异常特征档案"。</div>
+    <div class="ac-detail">
+        <strong>输出</strong>：17项异常特征档案（13项核心+4项补充）+ 热力图 + 严重度评级<br>
+        <strong>13项核心</strong>：睡眠异常/情绪波动/精力透支/消化不适/疼痛不适/呼吸异常/皮肤问题/代谢异常/免疫低下/认知模糊/社交回避/动力缺失/意义感缺失<br>
+        <strong>4项补充</strong>：饮食偏嗜/运动习惯/环境适应/季节敏感<br>
+        <strong>定位</strong>：记录症状 — "你近3个月入睡困难每周4-5次，属于中度睡眠异常"<br>
+        <strong>数据轨</strong>：独立记录体系 · 四维记录（频率/持续/严重/认知偏差）· 非数值化
+    </div>
+</div>
+
+<div class="assess-card full">
+    <div class="ac-header">
+        <span class="ac-icon">🎯</span>
+        <span class="ac-name">全维全面版 · 深度自查</span>
+        <span class="ac-role"><span class="badge badge-full">终极调查</span> ¥199-980 · 214题 · 35-40min</span>
+    </div>
+    <div class="ac-purpose"><strong>目的</strong>：完整的六维本源评估，214题覆盖42个子维度，定位根因并匹配方案。</div>
+    <div class="ac-detail">
+        <strong>输出</strong>：生活化指数精确分 + 六维本源雷达图 + 46子维度拆解 + 19类风险筛查 + 交叉验证 + 17页报告<br>
+        <strong>双轨并行</strong>：轨道A（生活化指数·客户端）+ 轨道B（六维本源·顾问端）<br>
+        <strong>六维本源</strong>：本源能量(9子维) / 身体能量(7子维) / 关键关系(8子维) / 家庭能量(8子维) / 家族能量(7子维) / 事业能量(7子维)<br>
+        <strong>定位</strong>：定位根因 — "活力低下的根因是事业过度透支+身体能量管理不善"<br>
+        <strong>数据轨</strong>：轨道A精确分 + 轨道B完整覆盖 · 100%数据覆盖率
+    </div>
+</div>
+
+<div class="info-box info-tip">
+<strong>桥梁工具：全维快速版（¥49 · 38题初测 · 8-12min）</strong>
+全维快速版不是三大核心调查之一，而是探微→全维全面版之间的<strong>按需插入的桥梁</strong>。以B列第二级名称（21个项目）为骨架的全新独立题库，非整体版精简版。当探微发现多维度低分但用户尚不愿投入35min做全面版时，快速版以8-12min提供方向性筛查，并通过智能触发+自动屏蔽机制引导进入全面版。
+</div>
+</div>
+
+<!-- ============ 2. 核心关联关系 ============ -->
+<div class="section">
+<h2>二、三核心调查的核心关联关系</h2>
+
+<h3>2.1 评估链：症状 → 状态 → 根因</h3>
+<p style="font-size:14px;margin-bottom:14px;">三个核心调查构成一条完整的评估链，每一步解决不同层次的问题：</p>
+
+<div style="display:flex;align-items:stretch;gap:8px;margin:16px 0;flex-wrap:wrap;">
+    <div style="flex:1;min-width:200px;background:rgba(45,139,111,0.06);border-radius:var(--radius);padding:18px;border:2px solid var(--tanwei);">
+        <div style="text-align:center;font-size:28px;margin-bottom:6px;">🔍</div>
+        <div style="text-align:center;font-weight:bold;color:var(--tanwei);font-size:15px;margin-bottom:4px;">探微</div>
+        <div style="text-align:center;font-size:12px;color:var(--text-light);margin-bottom:8px;">入口扫描</div>
+        <div style="font-size:13px;text-align:center;"><strong>发现状态</strong></div>
+        <div style="font-size:12px;color:var(--text-light);text-align:center;margin-top:4px;">"你的身心和谐指数62分（觉醒段位）"</div>
+    </div>
+    <div class="flow-arrow" style="align-self:center;">→</div>
+    <div style="flex:1;min-width:200px;background:rgba(58,123,213,0.06);border-radius:var(--radius);padding:18px;border:2px solid var(--fhes);">
+        <div style="text-align:center;font-size:28px;margin-bottom:6px;">📋</div>
+        <div style="text-align:center;font-weight:bold;color:var(--fhes);font-size:15px;margin-bottom:4px;">FHES全息</div>
+        <div style="text-align:center;font-size:12px;color:var(--text-light);margin-bottom:8px;">异常记录</div>
+        <div style="font-size:13px;text-align:center;"><strong>记录症状</strong></div>
+        <div style="font-size:12px;color:var(--text-light);text-align:center;margin-top:4px;">"睡眠异常：近3月入睡困难，每周4-5次"</div>
+    </div>
+    <div class="flow-arrow" style="align-self:center;">→</div>
+    <div style="flex:1;min-width:200px;background:rgba(212,168,67,0.06);border-radius:var(--radius);padding:18px;border:2px solid var(--full);">
+        <div style="text-align:center;font-size:28px;margin-bottom:6px;">🎯</div>
+        <div style="text-align:center;font-weight:bold;color:var(--full);font-size:15px;margin-bottom:4px;">全维全面版</div>
+        <div style="text-align:center;font-size:12px;color:var(--text-light);margin-bottom:8px;">根因定位</div>
+        <div style="font-size:13px;text-align:center;"><strong>定位根因</strong></div>
+        <div style="font-size:12px;color:var(--text-light);text-align:center;margin-top:4px;">"家庭冷战→情绪耗竭→睡眠障碍→活力下降"</div>
+    </div>
+</div>
+
+<h3>2.2 数据维度的关联关系</h3>
+<table>
+    <tr>
+        <th style="width:12%;">关联维度</th>
+        <th style="width:18%;">探微</th>
+        <th style="width:18%;">FHES全息</th>
+        <th style="width:18%;">全维全面版</th>
+        <th style="width:34%;">关联说明</th>
+    </tr>
+    <tr>
+        <td><strong>评估层次</strong></td>
+        <td>状态快照</td>
+        <td>症状记录</td>
+        <td>根因定位</td>
+        <td>探微回答"状态好不好"，FHES回答"具体哪里不舒服"，全维回答"为什么会这样"</td>
+    </tr>
+    <tr>
+        <td><strong>数据精度</strong></td>
+        <td>快照分（覆盖率5%~41%）</td>
+        <td>四维记录（频率/持续/严重/认知）</td>
+        <td>精确分（100%覆盖46子维度）</td>
+        <td>精度递增：探微是"体温计"，FHES是"症状清单"，全维是"全面体检"</td>
+    </tr>
+    <tr>
+        <td><strong>评分体系</strong></td>
+        <td>轨道A（生活化指数快照）</td>
+        <td><strong>独立体系</strong>（非轨道A/B）</td>
+        <td>轨道A精确分 + 轨道B完整分</td>
+        <td>FHES是独立的第三套数据——异常特征档案，不参与轨道A/B的数值计算，但提供症状佐证</td>
+    </tr>
+    <tr>
+        <td><strong>输出格式</strong></td>
+        <td>6维雷达图预览 + 段位</td>
+        <td>17项异常热力图 + 严重度</td>
+        <td>双雷达图 + 46子维度 + 风险筛查</td>
+        <td>三份报告独立输出，在顾问端通过交叉验证面板综合解读</td>
+    </tr>
+    <tr>
+        <td><strong>展示对象</strong></td>
+        <td>客户端</td>
+        <td>客户端（症状提醒）+ 顾问端（详细分析）</td>
+        <td>客户端（轨道A）+ 顾问端（双轨+交叉）</td>
+        <td>客户端始终以生活化指数为主线，FHES异常以"症状提醒"融入报告</td>
+    </tr>
+    <tr>
+        <td><strong>时间深度</strong></td>
+        <td>当下快照（此刻状态）</td>
+        <td>近期回顾（近1-3个月症状）</td>
+        <td>全生命周期（含家族/童年/代际）</td>
+        <td>时间维度递进：此刻→近期→根源（可能追溯至童年/家族代际）</td>
+    </tr>
+</table>
+
+<h3>2.3 交叉验证关系</h3>
+<div class="info-box info-warn">
+<strong>交叉验证的核心理念</strong>
+三个调查的结果互相印证，构成"三重验证"体系。当三个调查在同一个方向上都指向问题时，评估置信度最高。
+<ul style="margin:8px 0 0 18px;font-size:13px;">
+    <li><strong>探微 → FHES</strong>：探微某维度低分 → FHES对应异常特征应出现（状态佐证症状）</li>
+    <li><strong>FHES → 全维</strong>：FHES某项异常 → 全维对应子维度应低分（症状定位根因）</li>
+    <li><strong>探微 → 全维</strong>：探微某维度低分 → 全维对应本源维度应低分（快照验证精确分）</li>
+    <li><strong>三重验证</strong>：探微活力低 + FHES睡眠异常 + 全维身体能量低 → <strong>高置信度：身体能量管理问题是核心根因</strong></li>
+</ul>
+</div>
+
+<h3>2.4 关联关系总览图</h3>
+<table>
+    <tr>
+        <th style="width:14%;">探微维度</th>
+        <th style="width:20%;">对应的FHES异常项</th>
+        <th style="width:22%;">对应的全维本源维度</th>
+        <th style="width:44%;">关联逻辑</th>
+    </tr>
+    <tr>
+        <td><strong>身心和谐</strong></td>
+        <td>情绪波动 · 认知模糊 · 意义感缺失</td>
+        <td>本源能量 · 家庭能量</td>
+        <td>身心和谐度低→情绪/认知出现异常→根因多在核心价值观不清或家庭内耗</td>
+    </tr>
+    <tr>
+        <td><strong>活力指数</strong></td>
+        <td>睡眠异常 · 精力透支 · 呼吸异常 · 免疫低下</td>
+        <td>身体能量 · 事业能量</td>
+        <td>活力低→身体症状出现（睡眠/精力/免疫）→根因多在身体能量管理不善或事业透支</td>
+    </tr>
+    <tr>
+        <td><strong>自我成长</strong></td>
+        <td>动力缺失 · 意义感缺失 · 认知模糊</td>
+        <td>本源能量 · 事业能量</td>
+        <td>成长停滞→动力/意义感下降→根因多在使命不清或赛道不匹配</td>
+    </tr>
+    <tr>
+        <td><strong>生活丰盈度</strong></td>
+        <td>社交回避 · 情绪波动 · 饮食偏嗜</td>
+        <td>本源能量 · 家族能量</td>
+        <td>丰盈度低→社交/情绪退缩→根因多在归属感缺失或自我认同问题</td>
+    </tr>
+    <tr>
+        <td><strong>洞察判断力</strong></td>
+        <td>认知模糊 · 动力缺失</td>
+        <td>本源能量</td>
+        <td>洞察力低→认知模糊→根因几乎总是本源能量（信念僵化/知行分离）</td>
+    </tr>
+    <tr>
+        <td><strong>社会影响力</strong></td>
+        <td>社交回避 · 情绪波动</td>
+        <td>关键关系 · 本源能量</td>
+        <td>影响力低→社交退缩→根因多在关系边界不清或自我认同不清晰</td>
+    </tr>
+</table>
+</div>
+
+<!-- ============ 3. 推荐逻辑 ============ -->
+<div class="section">
+<h2>三、完成一个调查后的推荐逻辑</h2>
+<p style="font-size:14px;margin-bottom:14px;">核心原则：<strong>不论客户从哪个调查入口进入，每份报告底部都会引导"更深入的下一步"。</strong>客户可以在任何一阶停下，但每份报告都已给了自洽方法和自我检查方法——即使不继续，也已拿到可操作的价值。</p>
+
+<h3>3.1 探微完成后 → 推荐逻辑</h3>
+<div class="trigger-box tanwei">
+    <div class="tb-title"><span class="badge badge-tanwei">探微</span> 基于段位评级的推荐触发</div>
+    <table>
+        <tr>
+            <th style="width:12%;">探微得分</th>
+            <th style="width:10%;">段位</th>
+            <th style="width:30%;">触发条件</th>
+            <th style="width:24%;">推荐动作</th>
+            <th style="width:24%;">推送内容</th>
+        </tr>
+        <tr>
+            <td>&lt; 40分</td>
+            <td><span class="badge badge-red">蛰伏</span></td>
+            <td>任一维度 &lt; 40分（严重偏低）</td>
+            <td><strong>直接推荐全维全面版</strong><br>跳过FHES和快速版</td>
+            <td>全维全面版自查（¥199起）<br>+ 对应维度专项调查表</td>
+        </tr>
+        <tr>
+            <td>40-54分</td>
+            <td><span class="badge badge-orange">探索</span></td>
+            <td>1-2个维度 40-54分（明显偏低）</td>
+            <td><strong>推荐FHES + 全维快速版</strong><br>先记录症状再方向筛查</td>
+            <td>FHES全息评估（免费/含于全维）<br>+ 全维快速版（¥49）</td>
+        </tr>
+        <tr>
+            <td>55-69分</td>
+            <td><span class="badge badge-blue">觉醒</span></td>
+            <td>2个以上维度 55-69分（有待提升）</td>
+            <td><strong>推荐FHES</strong><br>记录是否有对应症状</td>
+            <td>FHES全息评估<br>+ 低分维度对应专项调查表</td>
+        </tr>
+        <tr>
+            <td>70-84分</td>
+            <td><span class="badge badge-green">通透</span></td>
+            <td>全部维度 ≥ 70分</td>
+            <td><strong>推荐FHES（预防性记录）</strong><br>确认无明显遗漏症状</td>
+            <td>FHES全息评估<br>+ 生活方式类调查表</td>
+        </tr>
+        <tr>
+            <td>≥ 85分</td>
+            <td><span class="badge badge-primary">化境</span></td>
+            <td>全部维度 ≥ 85分</td>
+            <td>建议定期复测 + 顾问解读</td>
+            <td>顾问15min解读服务<br>+ 生活方式优化建议</td>
+        </tr>
+    </table>
+</div>
+
+<div class="trigger-box tanwei">
+    <div class="tb-title"><span class="badge badge-tanwei">探微</span> 基于低分维度的专项调查表推送</div>
+    <table>
+        <tr>
+            <th style="width:16%;">探微低分维度</th>
+            <th style="width:24%;">推送的FHES重点项</th>
+            <th style="width:30%;">推送的专项调查表</th>
+            <th style="width:30%;">推送理由（话术）</th>
+        </tr>
+        <tr>
+            <td><strong>身心和谐</strong> ≤ 69</td>
+            <td>情绪波动 · 认知模糊 · 意义感缺失</td>
+            <td>情绪疏导类调查表<br>六维本源归因匹配表（顾问版）</td>
+            <td>"您的身心和谐度有待提升，建议进一步了解情绪和认知方面的具体情况"</td>
+        </tr>
+        <tr>
+            <td><strong>活力指数</strong> ≤ 69</td>
+            <td>睡眠异常 · 精力透支 · 呼吸异常 · 免疫低下</td>
+            <td><strong>睡眠专项健康管理调查表</strong><br>体感与生活要素确认表</td>
+            <td>"您的活力指数偏低，可能与睡眠/精力/免疫有关，建议完成睡眠专项调查"</td>
+        </tr>
+        <tr>
+            <td><strong>自我成长</strong> ≤ 69</td>
+            <td>动力缺失 · 意义感缺失</td>
+            <td>人生规划类调查表<br>事业规划类调查表</td>
+            <td>"您的自我成长维度偏低，建议进一步探索动力和方向感方面的具体情况"</td>
+        </tr>
+        <tr>
+            <td><strong>生活丰盈度</strong> ≤ 69</td>
+            <td>社交回避 · 情绪波动 · 饮食偏嗜</td>
+            <td>家庭关系类调查表<br>基础生活方式管理深度调查表</td>
+            <td>"您的生活丰盈度有待提升，建议了解社交和家庭关系方面的具体情况"</td>
+        </tr>
+        <tr>
+            <td><strong>洞察判断力</strong> ≤ 69</td>
+            <td>认知模糊 · 动力缺失</td>
+            <td>六维本源归因匹配表（顾问版）</td>
+            <td>"您的洞察判断力偏低，建议进一步了解认知和决策方面的具体情况"</td>
+        </tr>
+        <tr>
+            <td><strong>社会影响力</strong> ≤ 69</td>
+            <td>社交回避 · 情绪波动</td>
+            <td>关键关系链人脉调研<br>事业规划类调查表</td>
+            <td>"您的社会影响力偏低，建议了解人际关系和社交方面的具体情况"</td>
+        </tr>
+    </table>
+</div>
+
+<h3>3.2 FHES完成后 → 推荐逻辑</h3>
+<div class="trigger-box fhes">
+    <div class="tb-title"><span class="badge badge-fhes">FHES</span> 基于异常严重度的推荐触发</div>
+    <table>
+        <tr>
+            <th style="width:12%;">异常严重度</th>
+            <th style="width:20%;">触发条件</th>
+            <th style="width:30%;">推荐动作</th>
+            <th style="width:38%;">推送内容</th>
+        </tr>
+        <tr>
+            <td><span class="badge badge-red">重度</span></td>
+            <td>任一项异常评级为"重度"<br>（频率高+持续久+严重影响+认知偏差大）</td>
+            <td><strong>强烈推荐全维全面版</strong><br>+ 对应专项调查表<br>+ 顾问介入</td>
+            <td>全维全面版自查（¥199起）<br>+ 对应专项调查表（见下表）<br>+ 顾问15min解读建议</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-orange">中度</span></td>
+            <td>1-2项异常评级为"中度"<br>（偶发+持续一段时间+中度影响）</td>
+            <td><strong>推荐全维快速版</strong><br>做方向性筛查<br>+ 对应专项调查表</td>
+            <td>全维快速版（¥49）<br>+ 对应专项调查表<br>"定位根因需全维自查"引导</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-blue">轻度</span></td>
+            <td>多项异常为"轻度"<br>（偶尔出现+影响不大）</td>
+            <td>推荐自洽方法 + 定期复测<br>+ 全维快速版（可选）</td>
+            <td>自洽方法 + 自我检查方法<br>+ 全维快速版（¥49，可选）</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-green">无异常</span></td>
+            <td>17项均无异常</td>
+            <td>推荐全维全面版（预防性）<br>或定期复测</td>
+            <td>全维全面版（¥199起）<br>"全面了解身心根基"引导</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-red">多项重度</span></td>
+            <td>3项以上异常为"重度"</td>
+            <td><strong>直接推荐全维全面版 + 顾问介入</strong><br>+ 专业机构转介评估</td>
+            <td>全维全面版（¥199起）<br>+ 顾问解读（¥980）<br>+ 专业机构转介说明<br>+ 安全声明（心理援助热线）</td>
+        </tr>
+    </table>
+</div>
+
+<div class="trigger-box fhes">
+    <div class="tb-title"><span class="badge badge-fhes">FHES</span> 基于异常项的专项调查表推送矩阵</div>
+    <table>
+        <tr>
+            <th style="width:10%;">序</th>
+            <th style="width:14%;">FHES异常项</th>
+            <th style="width:20%;">推送的专项调查表</th>
+            <th style="width:18%;">对应的全维维度</th>
+            <th style="width:38%;">推送理由与推荐路径</th>
+        </tr>
+        <tr>
+            <td style="text-align:center;">1</td>
+            <td><strong>睡眠异常</strong></td>
+            <td><strong>睡眠专项健康管理调查表</strong><br>（已就绪·模板版）</td>
+            <td>身体能量→身心平衡</td>
+            <td>睡眠是最常见的活力低下的直接原因。推送睡眠专项→根据结果推荐全维身体能量维度深度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">2</td>
+            <td><strong>情绪波动</strong></td>
+            <td>情绪疏导类调查表<br>六维本源归因匹配表（顾问版）</td>
+            <td>家庭能量→情感流动<br>本源能量</td>
+            <td>情绪波动多与家庭关系或核心价值观有关。推送情绪疏导调查→推荐全维家庭能量+本源能量维度深度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">3</td>
+            <td><strong>精力透支</strong></td>
+            <td>体感与生活要素确认表<br>基础生活方式管理深度调查表</td>
+            <td>身体能量→能量管理<br>事业能量</td>
+            <td>精力透支可能是身体管理不善或事业过度消耗。推送基础健康深度调查→推荐全维身体+事业双维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">4</td>
+            <td><strong>消化不适</strong></td>
+            <td>体感与生活要素确认表<br>不良生活自检表</td>
+            <td>身体能量→生理机能</td>
+            <td>消化问题直接指向生理机能。推送症状确认表→推荐全维身体能量→生理机能子维度深度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">5</td>
+            <td><strong>疼痛不适</strong></td>
+            <td>体感与生活要素确认表<br>七项人体指标状态调查表</td>
+            <td>身体能量→气血经络</td>
+            <td>疼痛多与气血经络相关。推送症状确认表+七项指标→推荐全维身体能量→气血经络子维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">6</td>
+            <td><strong>呼吸异常</strong></td>
+            <td>体感与生活要素确认表</td>
+            <td>身体能量→身心平衡</td>
+            <td>呼吸异常可能涉及身心平衡。推送症状确认表→推荐全维身体能量→身心平衡子维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">7</td>
+            <td><strong>皮肤问题</strong></td>
+            <td>体感与生活要素确认表<br>不良生活自检表</td>
+            <td>身体能量→生理机能<br>身体能量→健康预防</td>
+            <td>皮肤问题多与代谢和预防有关。推送自检表→推荐全维身体能量→生理机能+健康预防子维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">8</td>
+            <td><strong>代谢异常</strong></td>
+            <td>体感与生活要素确认表<br>七项人体指标状态调查表</td>
+            <td>身体能量→生理机能</td>
+            <td>代谢异常直接指向生理机能。推送症状确认表+七项指标→推荐全维身体能量→生理机能子维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">9</td>
+            <td><strong>免疫低下</strong></td>
+            <td>体感与生活要素确认表<br>不良生活自检表</td>
+            <td>身体能量→健康预防</td>
+            <td>免疫低下指向健康预防子维度。推送自检表→推荐全维身体能量→健康预防子维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">10</td>
+            <td><strong>认知模糊</strong></td>
+            <td>六维本源归因匹配表（顾问版）<br>人生规划类调查表</td>
+            <td>本源能量→核心价值观<br>本源能量→信念系统</td>
+            <td>认知模糊多与核心价值观和信念系统有关。推送归因匹配表→推荐全维本源能量维度深度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">11</td>
+            <td><strong>社交回避</strong></td>
+            <td>关键关系链人脉调研<br>家庭关系类调查表</td>
+            <td>关键关系→关系密度<br>关键关系→社交筛选</td>
+            <td>社交回避多与关系边界和筛选有关。推送人脉调研→推荐全维关键关系维度深度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">12</td>
+            <td><strong>动力缺失</strong></td>
+            <td>人生规划类调查表<br>事业规划类调查表</td>
+            <td>本源能量→天赋使命<br>事业能量→赛道契合</td>
+            <td>动力缺失多与使命不清或赛道不匹配有关。推送规划类调查→推荐全维本源+事业双维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">13</td>
+            <td><strong>意义感缺失</strong></td>
+            <td>人生规划类调查表<br>六维本源归因匹配表（顾问版）</td>
+            <td>本源能量→核心价值观<br>本源能量→人生叙事</td>
+            <td>意义感缺失多与核心价值观和人生叙事有关。推送归因匹配表→推荐全维本源能量维度深度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">14</td>
+            <td><strong>饮食偏嗜</strong></td>
+            <td>不良生活自检表<br>体感与生活要素确认表</td>
+            <td>身体能量→生理机能</td>
+            <td>饮食偏嗜影响生理机能。推送自检表→推荐全维身体能量→生理机能子维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">15</td>
+            <td><strong>运动习惯</strong></td>
+            <td>不良生活自检表</td>
+            <td>身体能量→能量管理</td>
+            <td>运动习惯影响能量管理。推送自检表→推荐全维身体能量→能量管理子维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">16</td>
+            <td><strong>环境适应</strong></td>
+            <td>不良生活自检表</td>
+            <td>身体能量→健康预防</td>
+            <td>环境适应力影响健康预防。推送自检表→推荐全维身体能量→健康预防子维度评估</td>
+        </tr>
+        <tr>
+            <td style="text-align:center;">17</td>
+            <td><strong>季节敏感</strong></td>
+            <td>体感与生活要素确认表</td>
+            <td>身体能量→身心平衡</td>
+            <td>季节敏感多与身心平衡有关。推送症状确认表→推荐全维身体能量→身心平衡子维度评估</td>
+        </tr>
+    </table>
+</div>
+
+<h3>3.3 全维全面版完成后 → 推荐逻辑</h3>
+<div class="trigger-box full">
+    <div class="tb-title"><span class="badge badge-full">全维全面版</span> 基于根因定位的服务推荐</div>
+    <table>
+        <tr>
+            <th style="width:14%;">全维低分维度</th>
+            <th style="width:20%;">根因方向</th>
+            <th style="width:22%;">推荐服务/调查表</th>
+            <th style="width:22%;">服务层级</th>
+            <th style="width:22%;">价格区间</th>
+        </tr>
+        <tr>
+            <td><strong>本源能量</strong> 低</td>
+            <td>核心价值观不清<br>信念系统僵化<br>知行分离</td>
+            <td>问道私享会<br>六维本源归因匹配表（顾问版）<br>本源修持基础问卷</td>
+            <td>问道私享会 → 微壹生年度</td>
+            <td>¥990 → ¥9,800/年</td>
+        </tr>
+        <tr>
+            <td><strong>身体能量</strong> 低</td>
+            <td>生理机能问题<br>能量管理不善<br>气血经络不畅</td>
+            <td><strong>睡眠专项健康管理调查表</strong><br>体感与生活要素确认表<br>七项人体指标状态调查表</td>
+            <td>专项健康干预</td>
+            <td>¥680-3,980</td>
+        </tr>
+        <tr>
+            <td><strong>关键关系</strong> 低</td>
+            <td>边界感不清<br>沟通模式问题<br>社交筛选不当</td>
+            <td>关键关系链人脉调研<br>家庭关系类调查表</td>
+            <td>专项健康干预（关系方向）</td>
+            <td>¥680-3,980</td>
+        </tr>
+        <tr>
+            <td><strong>家庭能量</strong> 低</td>
+            <td>夫妻关系内耗<br>情感流动阻滞<br>原生家庭印记</td>
+            <td>家庭关系类调查表<br>情绪疏导类调查表</td>
+            <td>专项健康干预（家庭方向）</td>
+            <td>¥680-3,980</td>
+        </tr>
+        <tr>
+            <td><strong>家族能量</strong> 低</td>
+            <td>代际创伤<br>归属感缺失<br>家族记忆传承问题</td>
+            <td>家族业力自查问卷<br>家庭与家族区块链调研问卷<br>家族业力调查表因中找因</td>
+            <td>家族健康顾问</td>
+            <td>¥9,800-200,000</td>
+        </tr>
+        <tr>
+            <td><strong>事业能量</strong> 低</td>
+            <td>赛道不匹配<br>发展阻力大<br>财务规划不当</td>
+            <td>事业规划类调查表<br>人生规划类调查表</td>
+            <td>专项健康干预（事业方向）<br>或问道私享会</td>
+            <td>¥680-3,980<br>或¥990</td>
+        </tr>
+    </table>
+</div>
+
+<div class="info-box info-success">
+<strong>全维全面版完成后的统一促单路径</strong>
+全维全面版是终极调查，完成后不再推荐"更深一层的调查"，而是进入<strong>服务交付阶段</strong>：
+<br>全维全面版（¥199-980）→ 顾问15min解读 → 匹配专项干预（¥680-3,980）/ 问道私享会（¥990）/ 微壹生年度（¥9,800）
+<br>如果全维发现家族能量严重偏低 → 直接推荐家族健康顾问服务（¥9,800起）
+<br>如果全维发现青少年情绪问题 → 推荐青少年情绪困扰专项
+</div>
+</div>
+
+<!-- ============ 4. 推荐引擎总览 ============ -->
+<div class="section">
+<h2>四、推荐引擎总览：全链路推荐路径图</h2>
+
+<div style="background:#FAFCFA;border-radius:var(--radius);padding:20px;margin:16px 0;border:1px solid var(--border);">
+<div style="text-align:center;font-size:14px;font-weight:bold;color:var(--primary);margin-bottom:16px;">三核心调查推荐引擎全链路</div>
+<table style="font-size:12px;">
+    <tr>
+        <th style="width:10%;">阶段</th>
+        <th style="width:14%;">当前调查</th>
+        <th style="width:14%;">触发条件</th>
+        <th style="width:18%;">推荐下一阶</th>
+        <th style="width:18%;">推送专项调查表</th>
+        <th style="width:14%;">价格引导</th>
+        <th style="width:12%;">用户感知</th>
+    </tr>
+    <tr>
+        <td><strong>第1阶</strong></td>
+        <td><span class="badge badge-tanwei">探微</span><br>¥9.90</td>
+        <td>蛰伏(&lt;40)<br>探索(40-54)<br>觉醒(55-69)<br>通透(70+)</td>
+        <td>全维全面版<br>FHES+快速版<br>FHES<br>FHES(预防)</td>
+        <td>对应维度专项表<br>对应维度专项表<br>低分维度专项表<br>生活方式类</td>
+        <td>¥199-980<br>¥49<br>免费/含全维<br>免费/含全维</td>
+        <td>红色警告<br>高亮提醒<br>建议卡片<br>温和引导</td>
+    </tr>
+    <tr>
+        <td><strong>第2阶</strong></td>
+        <td><span class="badge badge-fhes">FHES</span><br>含于全维</td>
+        <td>重度异常<br>中度异常<br>轻度异常<br>多项重度</td>
+        <td>全维全面版<br>全维快速版<br>自洽+复测<br>全维+顾问+转介</td>
+        <td>对应专项表<br>对应专项表<br>自检表<br>多项专项表+转介</td>
+        <td>¥199-980<br>¥49<br>—<br>¥980+转介</td>
+        <td>强烈建议<br>建议<br>温和提醒<br>紧急介入</td>
+    </tr>
+    <tr>
+        <td><strong>桥梁</strong></td>
+        <td><span class="badge badge-orange" style="background:#FFF3E0;color:#E65100;">快速版</span><br>¥49</td>
+        <td>B列单项≤2<br>大维度≤69<br>大维度≥70</td>
+        <td>全维全面版<br>全维全面版<br>不推荐(已正常)</td>
+        <td>低分维度专项表<br>低分维度专项表<br>—</td>
+        <td>¥199-980<br>¥199-980<br>—</td>
+        <td>智能引导<br>智能引导<br>无需深入</td>
+    </tr>
+    <tr>
+        <td><strong>第3阶</strong></td>
+        <td><span class="badge badge-full">全维全面版</span><br>¥199-980</td>
+        <td>本源/身体低<br>关系/家庭低<br>家族低<br>事业低</td>
+        <td>问道/微壹生<br>专项干预<br>家族顾问<br>专项干预/问道</td>
+        <td>归因匹配表+修持问卷<br>关系/家庭调查表<br>家族业力调查表<br>事业/人生规划表</td>
+        <td>¥990-9,800<br>¥680-3,980<br>¥9,800-200,000<br>¥680-3,980</td>
+        <td>方案匹配<br>方案匹配<br>方案匹配<br>方案匹配</td>
+    </tr>
+</table>
+</div>
+
+<h3>4.1 推荐引擎设计原则</h3>
+<div class="info-box info-tip">
+<ol style="margin:6px 0 0 18px;">
+    <li><strong>每阶有价值</strong>：不论客户停在哪一阶，报告底部都包含自洽方法+自我检查方法，确保"测了就有收获"</li>
+    <li><strong>递进不强制</strong>：推荐而非强制，客户可以跳阶（如直接从探微跳到全维全面版），系统尊重用户选择</li>
+    <li><strong>专项调查表贯穿全链</strong>：每个阶段都可根据低分维度/异常项推送对应专项调查表，专项调查表是"轻量级深入工具"</li>
+    <li><strong>促单逻辑统一</strong>：探微(¥9.90) → FHES(含于全维) → 快速版(¥49) → 全面版(¥199-980) → 付费服务(¥990-9,800+)</li>
+    <li><strong>安全底线</strong>：当FHES出现多项重度异常时，必须触发安全声明+心理援助热线+专业机构转介说明</li>
+</ol>
+</div>
+</div>
+
+<!-- ============ 5. 专项调查表清单 ============ -->
+<div class="section">
+<h2>五、可推送的专项调查表清单</h2>
+<p style="font-size:14px;margin-bottom:14px;">以下调查表按业务场景分类，可通过小程序在完成核心调查后按需推送给客户。标注"已就绪"的文件已完成FHES合规化处理。</p>
+
+<h3>5.1 已就绪专项调查表（FHES合规化完成）</h3>
+<table>
+    <tr>
+        <th style="width:5%;">序</th>
+        <th style="width:20%;">调查表名称</th>
+        <th style="width:12%;">状态</th>
+        <th style="width:18%;">触发来源</th>
+        <th style="width:15%;">文件路径</th>
+        <th style="width:30%;">用途</th>
+    </tr>
+    <tr>
+        <td style="text-align:center;">1</td>
+        <td><strong>睡眠专项健康管理调查表</strong></td>
+        <td><span class="badge badge-green">已就绪</span></td>
+        <td>探微活力低 / FHES睡眠异常</td>
+        <td>02-FHES全息/</td>
+        <td>深入评估睡眠质量、入睡困难、睡眠时长、睡眠规律性等</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">2</td>
+        <td><strong>探微身心根基快速扫描调查表</strong></td>
+        <td><span class="badge badge-green">已就绪</span></td>
+        <td>入口调查（默认推送）</td>
+        <td>01-探微/</td>
+        <td>27题快速扫描身心整体状况，所有用户的第一个调查</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">3</td>
+        <td><strong>FHES全息健康状态评估系统</strong></td>
+        <td><span class="badge badge-green">已就绪</span></td>
+        <td>探微完成后推送</td>
+        <td>02-FHES全息/</td>
+        <td>17项异常特征记录与轻度分析</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">4</td>
+        <td><strong>全维健康调查表·快速版</strong></td>
+        <td><span class="badge badge-green">已就绪</span></td>
+        <td>FHES完成后/探微多维度低分</td>
+        <td>03-后续/全维快速版/</td>
+        <td>38题初测（题库75题），方向性筛查+智能跳转</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">5</td>
+        <td><strong>全维健康调查表·FHES完整版</strong></td>
+        <td><span class="badge badge-green">已就绪</span></td>
+        <td>快速版触发/直接购买</td>
+        <td>03-后续/全维整体版/</td>
+        <td>214题全量深度评估，双雷达+46子维度</td>
+    </tr>
+</table>
+
+<h3>5.2 业务场景专项调查表（按需推送）</h3>
+<table>
+    <tr>
+        <th style="width:5%;">序</th>
+        <th style="width:22%;">调查表名称</th>
+        <th style="width:14%;">业务场景</th>
+        <th style="width:20%;">触发来源</th>
+        <th style="width:18%;">文件位置</th>
+        <th style="width:21%;">备注</th>
+    </tr>
+    <tr>
+        <td style="text-align:center;">6</td>
+        <td>四维度生活方式管理调查表</td>
+        <td>基础生活方式管理（引流）</td>
+        <td>探微后·轻度关注</td>
+        <td>09-专项调查表/1.基础生活方式管理/1-引流/</td>
+        <td>轻量版入门调查</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">7</td>
+        <td>体感与生活要素确认表</td>
+        <td>基础生活方式管理（深度）</td>
+        <td>FHES消化/疼痛/呼吸/代谢异常</td>
+        <td>09-专项调查表/1.基础生活方式管理/2-深度/</td>
+        <td>CSV格式·症状确认</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">8</td>
+        <td>七项人体指标状态调查表</td>
+        <td>顾问现场评估</td>
+        <td>FHES疼痛/代谢异常·全维身体能量低</td>
+        <td>09-专项调查表/1.基础生活方式管理/3-顾问现场/</td>
+        <td>顾问现场使用</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">9</td>
+        <td>不良生活自检表</td>
+        <td>售后服务·自检</td>
+        <td>FHES饮食/运动/免疫/皮肤异常</td>
+        <td>09-专项调查表/1.基础生活方式管理/4-售后/</td>
+        <td>客户自行填写</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">10</td>
+        <td>情绪疏导类调查表</td>
+        <td>情绪疏导</td>
+        <td>FHES情绪波动·全维家庭能量低</td>
+        <td>09-专项调查表/2.情绪疏导/</td>
+        <td>情绪专项深入</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">11</td>
+        <td>家庭关系类调查表</td>
+        <td>家庭关系</td>
+        <td>FHES社交回避·全维家庭/关键关系低</td>
+        <td>09-专项调查表/4.家庭关系/</td>
+        <td>家庭关系专项</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">12</td>
+        <td>事业规划类调查表</td>
+        <td>事业规划</td>
+        <td>FHES动力缺失·全维事业能量低</td>
+        <td>09-专项调查表/5.事业规划/</td>
+        <td>事业方向专项</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">13</td>
+        <td>人生规划类调查表</td>
+        <td>人生规划</td>
+        <td>FHES意义感缺失·全维本源能量低</td>
+        <td>09-专项调查表/7.人生规划/</td>
+        <td>人生方向专项</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">14</td>
+        <td>青少年抑郁基础调查表</td>
+        <td>青少年情绪困扰</td>
+        <td>青少年用户·FHES情绪波动重度</td>
+        <td>9-调查表/9-青少年抑郁/</td>
+        <td>需监护人知情</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">15</td>
+        <td>儿童抑郁状况综合评估调查表</td>
+        <td>青少年情绪困扰</td>
+        <td>儿童用户·FHES情绪波动重度</td>
+        <td>9-调查表/9-青少年抑郁/</td>
+        <td>需监护人知情</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">16</td>
+        <td>关键关系链人脉调研</td>
+        <td>会员专用</td>
+        <td>全维关键关系低·付费会员</td>
+        <td>9-调查表/6-会员专用/</td>
+        <td>会员级别专享</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">17</td>
+        <td>家族业力自查问卷</td>
+        <td>会员专用</td>
+        <td>全维家族能量低·家族顾问客户</td>
+        <td>9-调查表/6-会员专用/</td>
+        <td>家族顾问级别</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">18</td>
+        <td>家庭与家族区块链调研问卷</td>
+        <td>会员专用</td>
+        <td>全维家族能量低·家族顾问客户</td>
+        <td>9-调查表/6-会员专用/</td>
+        <td>家族顾问级别</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">19</td>
+        <td>六维本源归因匹配表（顾问版）</td>
+        <td>会员专用·顾问现场</td>
+        <td>全维完成后·顾问解读</td>
+        <td>9-调查表/6-会员专用/</td>
+        <td>顾问现场使用工具</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">20</td>
+        <td>家族业力调查表因中找因及措施</td>
+        <td>会员专用</td>
+        <td>全维家族能量低·深度追溯</td>
+        <td>9-调查表/6-会员专用/</td>
+        <td>Excel·因中找因分析</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">21</td>
+        <td>内部顾问使用调查表</td>
+        <td>顾问内部工具</td>
+        <td>全维完成后·顾问综合评估</td>
+        <td>9-调查表/</td>
+        <td>顾问综合使用</td>
+    </tr>
+</table>
+
+<h3>5.3 专项调查表推送规则</h3>
+<div class="info-box info-special">
+<strong>推送规则设计</strong>
+<ul style="margin:6px 0 0 18px;">
+    <li><strong>免费推送</strong>：探微/FHES/快速版完成后推送的专项调查表不额外收费，作为"增值服务"提升体验</li>
+    <li><strong>付费解锁</strong>：部分深度专项调查表（如家族业力、会员专属）需付费会员或对应服务层级才能解锁</li>
+    <li><strong>推送时机</strong>：在报告底部"深度自查建议"区域展示，点击即跳转专项调查表填写页面</li>
+    <li><strong>推送数量</strong>：每次最多推送2-3个专项调查表，避免选择过载</li>
+    <li><strong>推送优先级</strong>：① 最相关专项 > ② 核心调查递进 > ③ 通用自检表</li>
+    <li><strong>合规要求</strong>：所有推送的调查表均需通过禁用词检查，含医疗声明签署机制</li>
+</ul>
+</div>
+</div>
+
+<!-- ============ 6. 技术实现建议 ============ -->
+<div class="section">
+<h2>六、推荐引擎技术实现建议</h2>
+
+<h3>6.1 推荐规则数据结构</h3>
+<div class="info-box info-tip">
+<strong>建议在 <code>utils/constants.js</code> 中定义 <code>RECOMMENDATION_ENGINE</code></strong>
+<pre style="font-size:12px;margin:8px 0;background:rgba(0,0,0,0.03);padding:12px;border-radius:6px;overflow-x:auto;">
+RECOMMENDATION_ENGINE = {
+  // 探微完成后推荐规则
+  tanwei: {
+    // 按段位推荐
+    byTier: {
+      'dormant':     { next: 'full_complete', urgent: true },  // 蛰伏→直接全维
+      'explore':     { next: 'fhes+full_quick', urgent: false }, // 探索→FHES+快速版
+      'awaken':      { next: 'fhes', urgent: false },           // 觉醒→FHES
+      'transparent': { next: 'fhes', urgent: false },           // 通透→FHES(预防)
+      'master':      { next: null, suggestConsultant: true }    // 化境→顾问解读
+    },
+    // 按低分维度推送专项调查表
+    byDimension: {
+      'harmony':   ['emotion_survey', 'attribution_match'],
+      'vitality':  ['sleep_special', 'symptom_confirm'],
+      'growth':    ['life_plan', 'career_plan'],
+      'abundance': ['family_relation', 'health_deep'],
+      'insight':   ['attribution_match'],
+      'influence': ['relationship_chain', 'career_plan']
+    }
+  },
+  // FHES完成后推荐规则
+  fhes: {
+    // 按异常严重度推荐
+    bySeverity: {
+      'severe':    { next: 'full_complete', urgent: true },
+      'moderate':  { next: 'full_quick', urgent: false },
+      'mild':      { next: null, selfCheck: true },
+      'none':      { next: 'full_complete', suggest: true },
+      'multi_severe': { next: 'full_complete+consultant+referral', urgent: true }
+    },
+    // 按异常项推送专项调查表
+    byItem: {
+      'sleep':       ['sleep_special'],
+      'emotion':     ['emotion_survey', 'attribution_match'],
+      'energy':      ['symptom_confirm', 'health_deep'],
+      'digestion':   ['symptom_confirm', 'lifestyle_check'],
+      'pain':        ['symptom_confirm', 'seven_indicators'],
+      'respiration': ['symptom_confirm'],
+      'skin':        ['symptom_confirm', 'lifestyle_check'],
+      'metabolism':  ['symptom_confirm', 'seven_indicators'],
+      'immunity':    ['lifestyle_check'],
+      'cognition':   ['attribution_match', 'life_plan'],
+      'social':      ['relationship_chain', 'family_relation'],
+      'motivation':  ['life_plan', 'career_plan'],
+      'meaning':     ['life_plan', 'attribution_match'],
+      'diet':        ['lifestyle_check'],
+      'exercise':    ['lifestyle_check'],
+      'environment': ['lifestyle_check'],
+      'seasonal':    ['symptom_confirm']
+    }
+  },
+  // 全维全面版完成后推荐规则
+  full_complete: {
+    // 按低分本源维度推荐服务
+    byRoot: {
+      'core_energy':    { service: 'wendao+weiyisheng', surveys: ['attribution_match','xiuchi'] },
+      'body_energy':    { service: 'specialty_intervention', surveys: ['sleep_special','symptom_confirm','seven_indicators'] },
+      'key_relationships': { service: 'specialty_intervention', surveys: ['relationship_chain','family_relation'] },
+      'family_energy':  { service: 'specialty_intervention', surveys: ['family_relation','emotion_survey'] },
+      'clan_energy':    { service: 'family_advisor', surveys: ['clan_karma','blockchain_survey'] },
+      'career_energy':  { service: 'specialty_intervention', surveys: ['career_plan','life_plan'] }
+    }
+  }
+}</pre>
+</div>
+
+<h3>6.2 推荐展示组件设计</h3>
+<table>
+    <tr>
+        <th style="width:20%;">组件</th>
+        <th style="width:20%;">位置</th>
+        <th style="width:60%;">展示内容</th>
+    </tr>
+    <tr>
+        <td><strong>递进推荐卡片</strong></td>
+        <td>报告底部·主推荐</td>
+        <td>大卡片："建议您进一步完成 [XXX调查]" + 一句话理由 + 立即开始按钮<br>根据当前调查结果和触发条件动态生成</td>
+    </tr>
+    <tr>
+        <td><strong>专项调查表列表</strong></td>
+        <td>报告底部·次推荐</td>
+        <td>小卡片列表（最多3个）：基于低分维度/异常项推送的专项调查表<br>每个含名称+预计时长+开始填写按钮</td>
+    </tr>
+    <tr>
+        <td><strong>自洽方法区</strong></td>
+        <td>报告底部·标配</td>
+        <td>针对低分维度/异常项的可自行操作方法（每份报告必须包含）</td>
+    </tr>
+    <tr>
+        <td><strong>自我检查方法区</strong></td>
+        <td>报告底部·标配</td>
+        <td>可自行监测的指标和自测方式（每份报告必须包含）</td>
+    </tr>
+    <tr>
+        <td><strong>安全声明区</strong></td>
+        <td>报告底部·条件触发</td>
+        <td>当FHES出现重度异常时触发：心理援助热线400-161-9995 + 专业机构转介说明</td>
+    </tr>
+    <tr>
+        <td><strong>防焦虑声明</strong></td>
+        <td>报告尾部·标配</td>
+        <td>"本评估结果仅供参考，不构成医疗诊断。如有健康疑虑，请咨询专业机构。"</td>
+    </tr>
+</table>
+</div>
+
+<!-- ============ 7. 附录 ============ -->
+<div class="section">
+<h2>附录：关联文件索引</h2>
+<table>
+    <tr>
+        <th style="width:25%;">文件</th>
+        <th style="width:15%;">位置</th>
+        <th style="width:60%;">与本文件的关系</th>
+    </tr>
+    <tr>
+        <td>FHES四自查联动_数据流与输出说明.html</td>
+        <td>00-系统总览/</td>
+        <td><strong>互补文件</strong>——前者侧重数据流转与双轨架构，本文件侧重推荐引擎逻辑</td>
+    </tr>
+    <tr>
+        <td>探微到完整评估_平滑切换机制设计.docx</td>
+        <td>01-探微/</td>
+        <td>探微→全维的切换机制设计，本文件的3.1节为其推荐逻辑的具体化</td>
+    </tr>
+    <tr>
+        <td>探微自查报告设计方案.html</td>
+        <td>01-探微/</td>
+        <td>探微报告的UI设计，报告底部的推荐卡片设计参考此文件</td>
+    </tr>
+    <tr>
+        <td>FHES全息健康状态评估系统_评分体系_V2.0.docx</td>
+        <td>02-FHES全息/</td>
+        <td>FHES的17项异常评分体系，本文件3.2节的异常严重度评级来源</td>
+    </tr>
+    <tr>
+        <td>睡眠专项健康管理调查表_模板.docx</td>
+        <td>02-FHES全息/</td>
+        <td>已就绪的专项调查表，由推荐引擎推送</td>
+    </tr>
+    <tr>
+        <td>询祐阁整体报价体系_正式版.docx</td>
+        <td>FHES系统根目录/</td>
+        <td>服务定价体系，本文件中的价格区间来源</td>
+    </tr>
+    <tr>
+        <td>询易宝小程序架构设计方案.html</td>
+        <td>FHES系统根目录/</td>
+        <td>小程序架构设计，推荐引擎的技术实现框架</td>
+    </tr>
+</table>
+
+<div class="info-box info-tip">
+<strong>文档维护说明</strong><br>
+本文件是三核心调查推荐引擎的顶层设计文档（V1.0），与 <code>FHES四自查联动_数据流与输出说明.html</code> 互补。
+当自查体系、推荐逻辑或专项调查表清单发生变化时，需同步更新本文件。
+推荐引擎的代码实现参考 <code>utils/constants.js → RECOMMENDATION_ENGINE</code>。
+</div>
+</div>
+
+</div>
+</body>
+</html>

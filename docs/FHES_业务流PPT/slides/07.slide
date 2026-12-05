@@ -1,0 +1,36 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F0FDFA', padding: '60px', display: 'flex', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: '34px', fontWeight: 'bold', color: '#134E4A', lineHeight: 1.15 }}>子流程 5 · 顾问推荐接收（问顾问 AI + 顾问报告送达）</Text>
+    <Box style={{ background: '#FFFFFF', border: '1px solid #0D9488', borderRadius: '16px', padding: '4px 16px' }}>
+      <Text style={{ fontSize: '18px', fontWeight: 'bold', color: '#0D9488' }}>✅ 已上线</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: '100%', height: '1px', background: '#0D9488', marginTop: '12px' }} />
+
+  <Box style={{ flexDirection: 'row', flex: 1, marginTop: '24px', gap: '32px' }}>
+    <Box style={{ flex: 1.5, background: 'rgba(13,148,136,0.06)', border: '1px solid rgba(13,148,136,0.3)', borderRadius: '8px', padding: '28px', display: 'flex', flexDirection: 'column' }}>
+      <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>业务流</Text>
+      <Text style={{ fontSize: '19px', color: '#134E4A', lineHeight: 1.6, marginTop: '16px' }}>
+        用户在<Text style={{ fontWeight:'bold' }}>通知中心</Text>接收顾问 AI 问答与顾问报告送达，查看顾问匹配推荐。
+      </Text>
+      <Text style={{ fontSize: '19px', color: '#134E4A', lineHeight: 1.6, marginTop: '12px' }}>
+        问顾问 AI 的答疑与顾问端推送的报告送达在此汇聚，用户据此判断是否需要进一步咨询或购买。
+      </Text>
+    </Box>
+
+    <Box style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <Box style={{ flex: 0.85, display: 'flex', flexDirection: 'column', paddingBottom: '16px', borderBottom: '1px solid rgba(13,148,136,0.25)' }}>
+        <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>所需文件</Text>
+        <Text style={{ fontSize: '18px', color: '#134E4A', lineHeight: 1.5, marginTop: '10px' }}>
+          fhes-workspace.html；callAdvisor(17327)；openNotifCenter(70)；advisorDot(130)；relay <Text style={{ fontWeight:'bold' }}>fhes-relay-svc/</Text>
+        </Text>
+      </Box>
+      <Box style={{ flex: 1.15, display: 'flex', flexDirection: 'column', paddingTop: '16px' }}>
+        <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>判定逻辑</Text>
+        <Text style={{ fontSize: '17px', color: '#134E4A', lineHeight: 1.5, marginTop: '10px' }}>
+          callAdvisor 唤起顾问 AI；openNotifCenter 展示送达；advisorDot 红点标记。真顾问推送走 :17376 snap.recommended / :17396 顾问匹配，经 <Text style={{ fontWeight:'bold' }}>fhesComplyGate</Text> 合规硬拦截；本地自动匹配标「为你推荐」（V5.0.31 去混淆，与「顾问匹配」区分）。
+        </Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

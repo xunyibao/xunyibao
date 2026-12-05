@@ -1,0 +1,57 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F0FDFA', padding: '60px', display: 'flex', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: '34px', fontWeight: 'bold', color: '#134E4A', lineHeight: 1.15 }}>子流程 4 · 自查报告（六根 / 34 项 / 身心觉察 / child / elder）</Text>
+    <Box style={{ background: '#FFFFFF', border: '1px solid #0D9488', borderRadius: '16px', padding: '4px 16px' }}>
+      <Text style={{ fontSize: '18px', fontWeight: 'bold', color: '#0D9488' }}>✅ 已上线</Text>
+    </Box>
+  </Box>
+  <Box style={{ width: '100%', height: '1px', background: '#0D9488', marginTop: '12px' }} />
+
+  <Box style={{ flexDirection: 'row', alignItems: 'stretch', gap: '8px', marginTop: '18px', height: '110px' }}>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '10px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '3px' }}>
+      <Text style={{ fontSize: '16px', fontWeight: 'bold', color: '#134E4A' }}>测评完成</Text>
+      <Text style={{ fontSize: '12px', color: '#0D9488' }}>前置</Text>
+    </Box>
+    <Text style={{ fontSize: '18px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '10px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '3px' }}>
+      <Text style={{ fontSize: '16px', fontWeight: 'bold', color: '#134E4A' }}>门禁</Text>
+      <Text style={{ fontSize: '12px', color: '#0D9488' }}>reportUnlocked()</Text>
+    </Box>
+    <Text style={{ fontSize: '18px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '10px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '3px' }}>
+      <Text style={{ fontSize: '16px', fontWeight: 'bold', color: '#134E4A' }}>取模板</Text>
+      <Text style={{ fontSize: '12px', color: '#0D9488' }}>specSheetById(9303)</Text>
+    </Box>
+    <Text style={{ fontSize: '18px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '10px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '3px' }}>
+      <Text style={{ fontSize: '16px', fontWeight: 'bold', color: '#134E4A' }}>渲染</Text>
+      <Text style={{ fontSize: '12px', color: '#0D9488' }}>openReportView(19612)</Text>
+    </Box>
+    <Text style={{ fontSize: '18px', color: '#0D9488', alignSelf: 'center' }}>→</Text>
+    <Box style={{ flex: 1, background: 'rgba(13,148,136,0.08)', border: '1px solid #0D9488', borderRadius: '8px', padding: '10px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '3px' }}>
+      <Text style={{ fontSize: '16px', fontWeight: 'bold', color: '#134E4A' }}>专项分支</Text>
+      <Text style={{ fontSize: '12px', color: '#0D9488' }}>child / elder</Text>
+    </Box>
+  </Box>
+
+  <Box style={{ flex: 1, marginTop: '18px', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', paddingBottom: '12px', borderBottom: '1px solid rgba(13,148,136,0.25)' }}>
+      <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>业务流</Text>
+      <Text style={{ fontSize: '18px', color: '#134E4A', lineHeight: 1.5, marginTop: '8px' }}>
+        测评完成后生成<Text style={{ fontWeight:'bold' }}>六根、34 项活感特征、身心觉察</Text>，以及儿童 / 长者专项自查报告。
+      </Text>
+    </Box>
+    <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', paddingTop: '12px', paddingBottom: '12px', borderBottom: '1px solid rgba(13,148,136,0.25)' }}>
+      <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>所需文件</Text>
+      <Text style={{ fontSize: '18px', color: '#134E4A', lineHeight: 1.5, marginTop: '8px' }}>
+        fhes-workspace.html；specSheetById(9303)；openReportView(19612)；快查 :421
+      </Text>
+    </Box>
+    <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', paddingTop: '12px' }}>
+      <Text style={{ fontSize: '24px', fontWeight: 'bold', color: '#0D9488' }}>判定逻辑</Text>
+      <Text style={{ fontSize: '18px', color: '#134E4A', lineHeight: 1.5, marginTop: '8px' }}>
+        reportUnlocked() 门禁；specSheetById 取模板；openReportView 渲染；child/elder 分支走专项判定。
+      </Text>
+    </Box>
+  </Box>
+</Slide>

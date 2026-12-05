@@ -1,0 +1,15 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F0FDFA', padding: '60px', display: 'flex', flexDirection: 'column' }}>
+  <Box style={{ marginTop: '150px' }}>
+    <Text style={{ fontSize: '64px', fontWeight: 'bold', color: '#134E4A', lineHeight: 1.15 }}>
+      FHES 询易宝 · 业务流全景
+    </Text>
+    <Box style={{ width: '200px', height: '4px', background: '#0D9488', marginTop: '28px', borderRadius: '2px' }} />
+    <Text style={{ fontSize: '22px', color: '#0D9488', marginTop: '28px', fontWeight: 'bold' }}>
+      测评 → 报告 → 购买 全链路（客户端 V5.0.32）
+    </Text>
+  </Box>
+  <Box style={{ flex: 1 }} />
+  <Text style={{ fontSize: '14px', color: '#64748B' }}>
+    询祐阁 · 询健康之道，祐生命之光
+  </Text>
+</Slide>

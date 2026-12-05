@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全维健康调查表 · 快速版（FHES评估体系）</title>
+<style>
+:root {
+    --primary: #2D8B6F;
+    --secondary: #3A7BD5;
+    --accent: #D4A843;
+    --bg: #FAF8F5;
+    --card-bg: #FFFFFF;
+    --text: #333333;
+    --text-light: #666666;
+    --border: #E0E0E0;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 12px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+}
+.container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+/* Header */
+.header {
+    text-align: center;
+    padding: 30px 20px 20px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+}
+.header h1 { font-size: 24px; margin-bottom: 8px; }
+.header .subtitle { font-size: 14px; opacity: 0.9; }
+.header .slogan { font-size: 13px; opacity: 0.8; margin-top: 8px; letter-spacing: 2px; }
+
+/* Progress */
+.progress-bar {
+    background: var(--border);
+    border-radius: 20px;
+    height: 8px;
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+.progress-fill {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+    width: 0%;
+}
+.progress-text { font-size: 13px; color: var(--text-light); text-align: center; margin-bottom: 16px; }
+
+/* Card */
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 20px;
+}
+.card-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--primary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.card-title .icon { font-size: 20px; }
+
+/* Intro */
+.intro-text { font-size: 14px; color: var(--text-light); line-height: 1.8; margin-bottom: 16px; }
+.intro-text strong { color: var(--text); }
+.scoring-guide {
+    background: #F0F8F5;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+}
+.scoring-guide .label { font-weight: bold; color: var(--primary); margin-bottom: 8px; }
+.scoring-guide .options { display: flex; gap: 12px; flex-wrap: wrap; }
+.scoring-guide .opt { font-size: 13px; padding: 4px 12px; border-radius: 20px; background: white; border: 1px solid var(--border); }
+
+/* Question */
+.question-block {
+    border-left: 4px solid var(--primary);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    background: #FAFCFA;
+    border-radius: 0 8px 8px 0;
+    transition: all 0.3s;
+}
+.question-block:hover { box-shadow: 0 2px 8px rgba(45,139,111,0.1); }
+.question-block.answered { border-left-color: var(--accent); background: #FFFCF5; }
+.q-index {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+}
+.q-subdim { font-size: 12px; color: var(--text-light); margin-bottom: 6px; }
+.q-text { font-size: 15px; margin-bottom: 14px; line-height: 1.7; }
+.q-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.q-opt {
+    min-width: 50px;
+    text-align: center;
+    padding: 8px 16px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: all 0.2s;
+    background: white;
+}
+.q-opt:hover { border-color: var(--primary); transform: translateY(-1px); }
+.q-opt.selected {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+.q-opt .opt-label { display: block; font-size: 11px; font-weight: normal; margin-top: 2px; opacity: 0.8; }
+
+/* Buttons */
+.btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: #247A5F; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,139,111,0.3); }
+.btn-primary:disabled { background: #CCC; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-secondary { background: white; color: var(--primary); border: 2px solid var(--primary); }
+.btn-secondary:hover { background: #F0F8F5; }
+
+/* Results */
+.result-radar-container {
+    text-align: center;
+    margin: 20px 0;
+}
+.radar-svg { max-width: 400px; width: 100%; height: auto; }
+
+.score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+.score-item {
+    background: #FAFCFA;
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    text-align: center;
+}
+.score-item .name { font-size: 14px; font-weight: bold; margin-bottom: 8px; }
+.score-item .score { font-size: 28px; font-weight: bold; }
+.score-item .level { font-size: 12px; margin-top: 4px; padding: 2px 10px; border-radius: 12px; display: inline-block; }
+.score-item .level.excellent { background: #E8F5E9; color: #2E7D32; }
+.score-item .level.good { background: #E3F2FD; color: #1565C0; }
+.score-item .level.needs-work { background: #FFF3E0; color: #E65100; }
+.score-item .level.critical { background: #FFEBEE; color: #C62828; }
+
+/* Guidance */
+.guidance-section { margin-top: 24px; }
+.guidance-item {
+    background: #FFF8F0;
+    border: 1px solid #FFE0B2;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+.guidance-item .title { font-weight: bold; color: #E65100; margin-bottom: 8px; font-size: 15px; }
+.guidance-item .desc { font-size: 13px; color: var(--text-light); line-height: 1.7; }
+.guidance-item .action {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 16px;
+    background: var(--accent);
+    color: white;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Disclaimer */
+.disclaimer-box {
+    background: #FFF3E0;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: #E65100;
+    line-height: 1.7;
+}
+.disclaimer-box strong { display: block; margin-bottom: 6px; }
+
+/* Total score */
+.total-score-box {
+    text-align: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #F0F8F5, #E3F2FD);
+    border-radius: var(--radius);
+    margin: 20px 0;
+}
+.total-score-box .label { font-size: 14px; color: var(--text-light); }
+.total-score-box .value { font-size: 48px; font-weight: bold; color: var(--primary); margin: 8px 0; }
+.total-score-box .level { font-size: 18px; font-weight: bold; }
+.total-score-box .quote { font-size: 13px; color: var(--text-light); margin-top: 12px; font-style: italic; }
+
+/* Anno */
+.anti-anxiety {
+    text-align: center;
+    padding: 16px;
+    background: linear-gradient(135deg, #FFF9E6, #FFF3CD);
+    border-radius: 8px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: #8B6914;
+    line-height: 1.8;
+}
+
+.hidden { display: none !important; }
+
+/* Responsive */
+@media (max-width: 600px) {
+    .container { padding: 12px; }
+    .card { padding: 20px 16px; }
+    .score-grid { grid-template-columns: 1fr; }
+    .q-options { flex-wrap: wrap; }
+    .q-opt { min-width: 45px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Header -->
+<div class="header">
+    <h1>全维健康调查表 · 快速版（FHES评估体系）</h1>
+    <div class="subtitle">XUNYOU-QUICK-2026-V2.0-FHES</div>
+    <div class="slogan">询健康之道  祐生命之光</div>
+</div>
+
+<!-- ============ Phase 1: 介绍页 ============ -->
+<div id="phase-intro" class="card">
+    <div class="card-title"><span class="icon">&#9889;</span> 快速版自查说明</div>
+    <div class="intro-text">
+        本调查表为<strong>FHES全维健康调查表快速版</strong>，从FHES评估体系的6大生活化指数（身心和谐、活力指数、自我成长、生活丰盈度、洞察判断力、社会影响力）中随机抽取<strong>18道题</strong>，约需<strong>5-8分钟</strong>。
+    </div>
+    <div class="scoring-guide">
+        <div class="label">评分标准（1-5分自评）</div>
+        <div class="options">
+            <span class="opt">1 = 完全不符合</span>
+            <span class="opt">2 = 不太符合</span>
+            <span class="opt">3 = 一般</span>
+            <span class="opt">4 = 比较符合</span>
+            <span class="opt">5 = 完全符合</span>
+        </div>
+    </div>
+    <div class="intro-text">
+        <strong>测试流程：</strong>随机18题初测 → 6大指数雷达图（FHES评估体系） → 如某指数"待提升"，系统将引导您进行该维度的详细自查。<br><br>
+        <strong>注意：</strong>请根据近3个月的真实感受作答，没有"正确答案"，请凭第一直觉选择。分数越高代表该方面的风险信号越强。
+    </div>
+    <div class="disclaimer-box">
+        <strong>&#9888; 合规声明</strong>
+        本调查表由询祐阁FHES家庭健康赋能系统设计，仅用于FHES家庭健康赋能系统的需求调研与健康状况评估，不构成任何医疗诊断、治疗建议或处方意见。如有特定健康问题，请咨询持有执业资格的医疗机构和医师。
+    </div>
+    <div style="margin-top:20px;">
+        <button class="btn btn-primary" onclick="startSurvey()">开始自查</button>
+    </div>
+</div>
+
+<!-- ============ Phase 2: 答题页 ============ -->
+<div id="phase-survey" class="hidden">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText"></div>
+    <div class="card">
+        <div class="card-title"><span class="icon">&#128203;</span> 快速自查答题</div>
+        <div id="questionContainer"></div>
+        <div style="margin-top:24px;">
+            <button class="btn btn-primary" id="submitBtn" onclick="submitSurvey()" disabled>提交自查</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============ Phase 3: 结果页 ============ -->
+<div id="phase-result" class="hidden">
+    <div class="card">
+        <div class="card-title"><span class="icon">&#128202;</span> 自查结果</div>
+        <div id="resultContent"></div>
+    </div>
+</div>
+
+</div>
+
+<script>
+// ============================================================
+// 54题题库（6大指数 x 9题）
+// ============================================================
+const ALL_QUESTIONS = {
+    "身心和谐": [
+        {sub: "自我和谐", text: "深度厌恶自己的身体或外貌特征，回避照镜子或合影"},
+        {sub: "自我和谐", text: "持续性的自我否定，认为自己\"性格不好\"，频繁想\"成为另一个人\""},
+        {sub: "自我和谐", text: "在公众场合与私下独处时判若两人，上班用\"面具\"回家后情绪崩溃"},
+        {sub: "家庭和谐", text: "与伴侣之间长期冷战或回避沟通，家中气氛紧张压抑"},
+        {sub: "家庭和谐", text: "在家中无法自由表达真实情绪，害怕展示脆弱会被嘲笑或忽视"},
+        {sub: "关系和谐", text: "很难对别人说\"不\"，经常因无法拒绝而承担过多，导致身心疲惫"},
+        {sub: "关系和谐", text: "身边没有2-3个可以无保留交心的朋友，遇到困难时感到孤立无援"},
+        {sub: "生态和谐", text: "完全不关注自然节律，作息与四季变化脱节，长期熬夜或作息紊乱"},
+        {sub: "生态和谐", text: "居住环境杂乱无序，长期未整理，对环境变化不敏感"},
+    ],
+    "活力指数": [
+        {sub: "温度基线", text: "手脚常年冰凉，畏寒怕冷，即使夏天也不太出汗"},
+        {sub: "温度基线", text: "轻微活动即气喘/乏力/精神状态差，说话声音细弱倦怠"},
+        {sub: "基础电量", text: "睡眠质量差，入睡困难或易醒，晨起仍觉疲惫\"睡了个假觉\""},
+        {sub: "基础电量", text: "抵抗力差，频繁感冒或小病小痛不断，恢复速度慢"},
+        {sub: "收支平衡", text: "日常能量主要来源是刷手机/短视频/网购而非自然/运动/独处/社交"},
+        {sub: "收支平衡", text: "每天有明确的\"能量消耗源\"（特定人/事/环境）让你感到被掏空"},
+        {sub: "恢复弹性", text: "压力来袭时需要很长时间才能恢复，小挫折也会影响数天的心情和效率"},
+        {sub: "恢复弹性", text: "没有有效的快速能量恢复方法，疲惫时只能\"硬撑\"或\"躺平刷手机\""},
+        {sub: "恢复弹性", text: "经常叹气、深呼吸，感觉\"气不够用\"，胸中有气堵着出不来"},
+    ],
+    "自我成长": [
+        {sub: "反思力", text: "几乎没有定期反思自己行为和决策的习惯，同样的错误一犯再犯而不自知"},
+        {sub: "反思力", text: "有\"我做不到/我不行/我不配/这就是命\"的核心信念，且认为是事实而非信念"},
+        {sub: "反思力", text: "失败后归因于外部（运气/他人/环境），从不从自身找原因"},
+        {sub: "行动力", text: "设定目标后经常无法执行，\"想一套做一套\"，知行差距大"},
+        {sub: "行动力", text: "对自己和他人的承诺经常拖延或无法兑现，信用账户透支"},
+        {sub: "行动力", text: "目标拆解颗粒度粗，计划缺乏可操作性，\"知道要做什么但不知道从哪开始\""},
+        {sub: "进化力", text: "经历创伤或重大挫折后长期无法转化，陷入\"受害者\"叙事无法自拔"},
+        {sub: "进化力", text: "对\"我这一生到底为什么而活\"没有清晰答案，感觉人生\"被安排\"而非主动创造"},
+        {sub: "进化力", text: "害怕试错，回避所有不确定性，宁可待在舒适区也不愿尝试新事物"},
+    ],
+    "生活丰盈度": [
+        {sub: "资产存量", text: "对每月收入和支出的具体情况几乎不清楚——只知道\"钱不够花\""},
+        {sub: "资产存量", text: "手上没有3-6个月生活开支的应急储备金，如果明天失业会陷入严重财务危机"},
+        {sub: "资产存量", text: "没有配置任何形式的保险（人寿/重疾/意外/医疗），一场大病足以让家庭崩溃"},
+        {sub: "资产流量", text: "资源杠杆率低——有人脉但不会用，有技能但不会变现，关键时刻\"找不到人\""},
+        {sub: "资产流量", text: "从不主动链接\"贵人\"或寻找合作机会，被动等待机会降临"},
+        {sub: "资产流量", text: "对个人IP打造完全没有方向——\"我这个人没什么可打品牌的地方\""},
+        {sub: "财富心智", text: "内心深处认为\"钱是辛苦来的\"或\"我不配拥有很多钱\"，赚钱配得感低"},
+        {sub: "财富心智", text: "对自己的服务/产品定价缺乏信心，总是\"降价讨好\"或不敢收费"},
+        {sub: "财富心智", text: "收入来源单一，完全依赖一份工资，从未想过建立\"睡后收入\""},
+    ],
+    "洞察判断力": [
+        {sub: "感知力", text: "对所在行业正在发生的变化和风口滞后感知——往往是\"最后知道的人\""},
+        {sub: "感知力", text: "日常完全不关注宏观经济/社会/地缘/科技变化——\"那些离我太远\""},
+        {sub: "感知力", text: "信息来源单一——信息局限于少数几个渠道，容易陷入\"信息茧房\""},
+        {sub: "理解力", text: "对所处系统的规则理解不够深入，因不熟悉规则而频繁犯错或受阻"},
+        {sub: "理解力", text: "在多方博弈中缺乏策略意识——要么过于天真(被利用)、要么过于精明(被孤立)"},
+        {sub: "理解力", text: "规则变化后反应迟缓——别人已调整好你还在原地，错失\"规则红利\""},
+        {sub: "行动力", text: "看到机会后犹豫不决，经常错过最佳窗口——\"等想好了再说\"变成\"来不及了\""},
+        {sub: "行动力", text: "害怕试错，不敢承担任何风险，宁可错过也不愿\"可能失败\""},
+        {sub: "行动力", text: "对趋势有感知但无法将洞察转化为行动——\"看懂了但没做\""},
+    ],
+    "社会影响力": [
+        {sub: "价值分", text: "天赋和事业严重不匹配——在不擅长领域\"卷\"，付出比别人多收获比别人少"},
+        {sub: "价值分", text: "个人品牌核心定位不清晰——不知道在别人眼中你是什么样，\"什么都能做=什么都没特色\""},
+        {sub: "价值分", text: "无法从工作中获得意义感——工作只是为了谋生，做着违背内心价值观的事"},
+        {sub: "链接分", text: "深度挚友数量少于2个，社交网络\"广而不深\"，关键时刻无人可依"},
+        {sub: "链接分", text: "关系中可动用的\"隐形资产\"很少——关键时刻\"找不到人帮忙\""},
+        {sub: "链接分", text: "社交中不会筛选，消耗型关系占比过高——\"谁来找都答应\"导致精力被榨干"},
+        {sub: "贡献分", text: "从未想过把自己的经验/智慧封装为可分享的IP内容——\"我没什么可分享的\""},
+        {sub: "贡献分", text: "没有跨界合作或生态赋能的实践——\"独奏\"而非\"交响乐\""},
+        {sub: "贡献分", text: "对\"我能为系统/他人创造什么价值\"缺乏清晰认知——只关注\"我能得到什么\""},
+    ],
+};
+
+// Index colors
+const INDEX_COLORS = {
+    "身心和谐": "#2D8B6F",
+    "活力指数": "#3A7BD5",
+    "自我成长": "#D4A843",
+    "生活丰盈度": "#E8734A",
+    "洞察判断力": "#8B5CF6",
+    "社会影响力": "#EC4899",
+};
+
+// Index scoring weights (sub-dimension weights within each index)
+const INDEX_WEIGHTS = {
+    "身心和谐": {"自我和谐": 0.4, "家庭和谐": 0.3, "关系和谐": 0.15, "生态和谐": 0.15},
+    "活力指数": {"温度基线": 0.25, "基础电量": 0.25, "收支平衡": 0.25, "恢复弹性": 0.25},
+    "自我成长": {"反思力": 0.3, "行动力": 0.4, "进化力": 0.3},
+    "生活丰盈度": {"资产存量": 0.4, "资产流量": 0.4, "财富心智": 0.2},
+    "洞察判断力": {"感知力": 0.4, "理解力": 0.3, "行动力": 0.3},
+    "社会影响力": {"价值分": 0.4, "链接分": 0.3, "贡献分": 0.3},
+};
+
+// Detailed assessment mapping
+const DETAIL_MAPPING = {
+    "身心和谐": {items: ["情绪", "青少年抑郁"], desc: "情绪管理 + 青少年抑郁筛查专项"},
+    "活力指数": {items: ["睡眠", "呼吸", "温度", "气血"], desc: "睡眠质量 + 呼吸功能 + 温度基线 + 气血经络专项"},
+    "自我成长": {items: ["情绪", "生活方式"], desc: "情绪状态 + 生活方式专项"},
+    "生活丰盈度": {items: ["运动与营养", "血脂"], desc: "运动营养 + 血脂代谢专项"},
+    "洞察判断力": {items: ["循环与三高"], desc: "循环系统与三高管理专项"},
+    "社会影响力": {items: ["免疫", "毒素"], desc: "免疫力 + 毒素清理专项"},
+};
+
+// Level definitions
+const LEVELS = [
+    {min: 85, name: "优秀", cls: "excellent", color: "#2E7D32"},
+    {min: 70, name: "良好", cls: "good", color: "#1565C0"},
+    {min: 50, name: "待提升", cls: "needs-work", color: "#E65100"},
+    {min: 0, name: "需关注", cls: "critical", color: "#C62828"},
+];
+
+const TOTAL_LEVELS = [
+    {min: 90, name: "化境", desc: "内外通达，顺势而为。您已实现自我与环境的深度共振。"},
+    {min: 80, name: "通透", desc: "游刃有余，稳步上升。核心系统运转良好。"},
+    {min: 70, name: "觉醒", desc: "蓄势待发，突破瓶颈。已具备很好的基础。"},
+    {min: 60, name: "探索", desc: "充满潜力，亟待整合。整体系统缺乏协同。"},
+    {min: 0, name: "蛰伏", desc: "系统过载，需要重启。回归内在，系统性修复。"},
+];
+
+// Dynamic weight models
+const WEIGHT_MODELS = {
+    "筑基期": {"身心和谐": 0.25, "活力指数": 0.25, "自我成长": 0.20, "生活丰盈度": 0.10, "洞察判断力": 0.10, "社会影响力": 0.10},
+    "破局期": {"洞察判断力": 0.25, "社会影响力": 0.25, "自我成长": 0.20, "生活丰盈度": 0.15, "活力指数": 0.10, "身心和谐": 0.05},
+    "融通期": {"身心和谐": 0.20, "生活丰盈度": 0.20, "社会影响力": 0.20, "活力指数": 0.15, "自我成长": 0.15, "洞察判断力": 0.10},
+};
+
+// State
+let selectedQuestions = [];
+let answers = {};
+let totalQuestions = 0;
+
+// ============================================================
+// Start survey - randomly select 3 questions per index
+// ============================================================
+function startSurvey() {
+    selectedQuestions = [];
+    answers = {};
+
+    const indices = Object.keys(ALL_QUESTIONS);
+    indices.forEach(idx => {
+        const pool = ALL_QUESTIONS[idx];
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        const picked = shuffled.slice(0, 3);
+        picked.forEach((q, i) => {
+            selectedQuestions.push({
+                index: idx,
+                sub: q.sub,
+                text: q.text,
+                qid: idx + "_" + i
+            });
+        });
+    });
+
+    totalQuestions = selectedQuestions.length;
+    renderQuestions();
+    document.getElementById("phase-intro").classList.add("hidden");
+    document.getElementById("phase-survey").classList.remove("hidden");
+    updateProgress();
+}
+
+function renderQuestions() {
+    const container = document.getElementById("questionContainer");
+    let html = "";
+
+    selectedQuestions.forEach((q, i) => {
+        const color = INDEX_COLORS[q.index];
+        html += '<div class="question-block" id="qblock_' + i + '">';
+        html += '<span class="q-index" style="background:' + color + '">' + q.index + '</span>';
+        html += '<div class="q-subdim">子维度：' + q.sub + '</div>';
+        html += '<div class="q-text">Q' + (i+1) + '. ' + q.text + '</div>';
+        html += '<div class="q-options">';
+        for (let s = 1; s <= 5; s++) {
+            const labels = ["", "完全不符合", "不太符合", "一般", "比较符合", "完全符合"];
+            html += '<div class="q-opt" onclick="selectAnswer(' + i + ', ' + s + ')" id="opt_' + i + '_' + s + '">';
+            html += s + '<span class="opt-label">' + labels[s] + '</span>';
+            html += '</div>';
+        }
+        html += '</div></div>';
+    });
+
+    container.innerHTML = html;
+}
+
+function selectAnswer(qIdx, score) {
+    answers[qIdx] = score;
+    for (let s = 1; s <= 5; s++) {
+        const el = document.getElementById("opt_" + qIdx + "_" + s);
+        if (s === score) el.classList.add("selected");
+        else el.classList.remove("selected");
+    }
+    document.getElementById("qblock_" + qIdx).classList.add("answered");
+    updateProgress();
+}
+
+function updateProgress() {
+    const answered = Object.keys(answers).length;
+    const pct = Math.round((answered / totalQuestions) * 100);
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressText").textContent = "已完成 " + answered + " / " + totalQuestions + " 题";
+    document.getElementById("submitBtn").disabled = answered < totalQuestions;
+}
+
+// ============================================================
+// Submit and calculate scores
+// ============================================================
+function submitSurvey() {
+    // Group answers by index
+    const indexScores = {};
+    const indexSubScores = {};
+
+    Object.keys(ALL_QUESTIONS).forEach(idx => {
+        indexScores[idx] = {total: 0, count: 0, subs: {}};
+    });
+
+    selectedQuestions.forEach((q, i) => {
+        const score = answers[i];
+        const idx = q.index;
+        const sub = q.sub;
+
+        if (!indexSubScores[idx]) indexSubScores[idx] = {};
+        if (!indexSubScores[idx][sub]) indexSubScores[idx][sub] = {sum: 0, count: 0};
+
+        indexSubScores[idx][sub].sum += score;
+        indexSubScores[idx][sub].count += 1;
+    });
+
+    // Calculate index scores (0-100)
+    // Score formula: (avg_score - 1) / 4 * 100, where avg_score is 1-5
+    // Higher score = more risk = lower health index
+    // So health_index = 100 - ((avg_score - 1) / 4 * 100)
+    const finalScores = {};
+
+    Object.keys(ALL_QUESTIONS).forEach(idx => {
+        const subs = indexSubScores[idx] || {};
+        const weights = INDEX_WEIGHTS[idx];
+        let weightedScore = 0;
+        let totalWeightUsed = 0;
+
+        Object.keys(subs).forEach(sub => {
+            if (weights[sub]) {
+                const avg = subs[sub].sum / subs[sub].count;
+                // Convert 1-5 risk score to 0-100 health score (inverted)
+                const healthScore = Math.round(100 - ((avg - 1) / 4 * 100));
+                weightedScore += healthScore * weights[sub];
+                totalWeightUsed += weights[sub];
+            }
+        });
+
+        if (totalWeightUsed > 0) {
+            finalScores[idx] = Math.round(weightedScore / totalWeightUsed);
+        } else {
+            finalScores[idx] = 50; // default
+        }
+    });
+
+    renderResults(finalScores, indexSubScores);
+}
+
+function getLevel(score) {
+    return LEVELS.find(l => score >= l.min);
+}
+
+function getTotalLevel(score) {
+    return TOTAL_LEVELS.find(l => score >= l.min);
+}
+
+// ============================================================
+// Render results
+// ============================================================
+function renderResults(scores, subScores) {
+    document.getElementById("phase-survey").classList.add("hidden");
+    document.getElementById("phase-result").classList.remove("hidden");
+
+    // Calculate total score (using 筑基期 model as default for quick version)
+    const model = WEIGHT_MODELS["筑基期"];
+    let totalScore = 0;
+
+    // Apply weight floor rule: if any index < 50, its weight >= 10%
+    const adjustedWeights = {...model};
+    Object.keys(scores).forEach(idx => {
+        if (scores[idx] < 50 && adjustedWeights[idx] < 0.10) {
+            adjustedWeights[idx] = 0.10;
+        }
+    });
+    // Normalize
+    const weightSum = Object.values(adjustedWeights).reduce((a,b) => a+b, 0);
+    Object.keys(adjustedWeights).forEach(idx => {
+        adjustedWeights[idx] = adjustedWeights[idx] / weightSum;
+        totalScore += scores[idx] * adjustedWeights[idx];
+    });
+    totalScore = Math.round(totalScore);
+
+    const totalLevel = getTotalLevel(totalScore);
+
+    let html = '';
+
+    // Total score
+    html += '<div class="total-score-box">';
+    html += '<div class="label">生命全息总分</div>';
+    html += '<div class="value">' + totalScore + '</div>';
+    html += '<div class="level" style="color:' + (totalLevel.min >= 80 ? '#2E7D32' : totalLevel.min >= 70 ? '#1565C0' : totalLevel.min >= 60 ? '#E65100' : '#C62828') + '">' + totalLevel.name + '</div>';
+    html += '<div style="font-size:13px;color:#666;margin-top:8px;">' + totalLevel.desc + '</div>';
+    html += '<div class="quote">生命不是考试，没有标准答案。雷达图的凹陷，正是光照进来的地方。</div>';
+    html += '</div>';
+
+    // Radar chart
+    html += '<div class="result-radar-container">';
+    html += generateRadarSVG(scores);
+    html += '</div>';
+
+    // Score grid
+    html += '<div class="score-grid">';
+    Object.keys(scores).forEach(idx => {
+        const score = scores[idx];
+        const level = getLevel(score);
+        const color = INDEX_COLORS[idx];
+        html += '<div class="score-item" style="border-top:3px solid ' + color + '">';
+        html += '<div class="name" style="color:' + color + '">' + idx + '</div>';
+        html += '<div class="score" style="color:' + level.color + '">' + score + '</div>';
+        html += '<div class="level ' + level.cls + '">' + level.name + '</div>';
+        html += '</div>';
+    });
+    html += '</div>';
+
+    // Sub-dimension breakdown
+    html += '<div style="margin-top:20px;"><div class="card-title" style="font-size:15px;"><span class="icon">&#128269;</span> 子维度明细</div>';
+    html += '<table style="width:100%;font-size:13px;border-collapse:collapse;">';
+    html += '<tr style="background:#F0F8F5;"><th style="padding:8px;text-align:left;border:1px solid #E0E0E0;">指数</th><th style="padding:8px;text-align:left;border:1px solid #E0E0E0;">子维度</th><th style="padding:8px;text-align:center;border:1px solid #E0E0E0;">均分</th><th style="padding:8px;text-align:center;border:1px solid #E0E0E0;">健康分</th></tr>';
+
+    Object.keys(subScores).forEach(idx => {
+        const subs = subScores[idx];
+        Object.keys(subs).forEach(sub => {
+            const avg = (subs[sub].sum / subs[sub].count).toFixed(1);
+            const health = Math.round(100 - ((avg - 1) / 4 * 100));
+            html += '<tr>';
+            html += '<td style="padding:8px;border:1px solid #E0E0E0;color:' + INDEX_COLORS[idx] + ';font-weight:bold;">' + idx + '</td>';
+            html += '<td style="padding:8px;border:1px solid #E0E0E0;">' + sub + '</td>';
+            html += '<td style="padding:8px;border:1px solid #E0E0E0;text-align:center;">' + avg + '</td>';
+            html += '<td style="padding:8px;border:1px solid #E0E0E0;text-align:center;font-weight:bold;color:' + getLevel(health).color + ';">' + health + '</td>';
+            html += '</tr>';
+        });
+    });
+    html += '</table></div>';
+
+    // Guidance for indices that need improvement
+    const needsWork = Object.keys(scores).filter(idx => scores[idx] < 70);
+    if (needsWork.length > 0) {
+        html += '<div class="guidance-section">';
+        html += '<div class="card-title"><span class="icon">&#128161;</span> 深度自查建议</div>';
+        html += '<div style="font-size:14px;color:#666;margin-bottom:16px;">以下维度的初测结果为"待提升"或"需关注"，建议进行对应的详细自查以获得更精准的分析报告：</div>';
+
+        needsWork.forEach(idx => {
+            const score = scores[idx];
+            const level = getLevel(score);
+            const mapping = DETAIL_MAPPING[idx];
+            html += '<div class="guidance-item">';
+            html += '<div class="title">' + idx + ' · ' + score + '分（' + level.name + '）</div>';
+            html += '<div class="desc">基于初测结果，您的"' + idx + '"存在明显信号。建议进行以下专项深度自查：</div>';
+            mapping.items.forEach(item => {
+                html += '<span style="display:inline-block;margin:4px 4px 0 0;padding:4px 12px;background:white;border:1px solid #FFE0B2;border-radius:12px;font-size:12px;">' + item + '专项</span>';
+            });
+            html += '<div style="margin-top:8px;font-size:13px;color:#888;">' + mapping.desc + '</div>';
+            html += '<div class="action" onclick="alert(\'即将跳转到' + mapping.desc + '...\\n\\n详细自查将基于您已完成的快速版数据自动预填充，无需重复作答。\\n预计用时：每项5-10分钟。\')">前往详细自查</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+    } else {
+        html += '<div class="anti-anxiety" style="margin-top:20px;">';
+        html += '六大维度均在良好及以上，继续保持！<br>建议定期复测，持续追踪健康状态变化。';
+        html += '</div>';
+    }
+
+    // Anti-anxiety
+    html += '<div class="anti-anxiety">';
+    html += '生命不是考试，没有标准答案。雷达图的凹陷，正是光照进来的地方。';
+    html += '</div>';
+
+    // Restart button
+    html += '<div style="margin-top:20px;display:flex;gap:12px;">';
+    html += '<button class="btn btn-secondary" style="flex:1;" onclick="location.reload()">重新自查</button>';
+    html += '<button class="btn btn-primary" style="flex:1;" onclick="alert(\'保存功能开发中...\\n\\n自查结果将自动保存到您的健康档案，顾问可在后台查看您的生活化指数雷达图和FHES评估体系评分。\')">保存结果</button>';
+    html += '</div>';
+
+    document.getElementById("resultContent").innerHTML = html;
+}
+
+// ============================================================
+// Generate Radar SVG
+// ============================================================
+function generateRadarSVG(scores) {
+    const indices = Object.keys(scores);
+    const n = indices.length;
+    const centerX = 200, centerY = 200;
+    const maxRadius = 150;
+    const angleStep = (2 * Math.PI) / n;
+    const startAngle = -Math.PI / 2;
+
+    let svg = '<svg class="radar-svg" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">';
+
+    // Background grid (5 levels)
+    for (let level = 1; level <= 5; level++) {
+        const r = (maxRadius / 5) * level;
+        let points = "";
+        for (let i = 0; i < n; i++) {
+            const angle = startAngle + i * angleStep;
+            const x = centerX + r * Math.cos(angle);
+            const y = centerY + r * Math.sin(angle);
+            points += x + "," + y + " ";
+        }
+        svg += '<polygon points="' + points + '" fill="none" stroke="#E0E0E0" stroke-width="1" />';
+    }
+
+    // Axis lines
+    for (let i = 0; i < n; i++) {
+        const angle = startAngle + i * angleStep;
+        const x = centerX + maxRadius * Math.cos(angle);
+        const y = centerY + maxRadius * Math.sin(angle);
+        svg += '<line x1="' + centerX + '" y1="' + centerY + '" x2="' + x + '" y2="' + y + '" stroke="#E0E0E0" stroke-width="1" />';
+    }
+
+    // Data polygon
+    let dataPoints = "";
+    let dataCircles = "";
+    for (let i = 0; i < n; i++) {
+        const angle = startAngle + i * angleStep;
+        const score = scores[indices[i]];
+        const r = (score / 100) * maxRadius;
+        const x = centerX + r * Math.cos(angle);
+        const y = centerY + r * Math.sin(angle);
+        dataPoints += x + "," + y + " ";
+        dataCircles += '<circle cx="' + x + '" cy="' + y + '" r="4" fill="' + INDEX_COLORS[indices[i]] + '" />';
+    }
+
+    svg += '<polygon points="' + dataPoints + '" fill="rgba(45,139,111,0.15)" stroke="#2D8B6F" stroke-width="2" />';
+    svg += dataCircles;
+
+    // Labels
+    for (let i = 0; i < n; i++) {
+        const angle = startAngle + i * angleStep;
+        const labelR = maxRadius + 25;
+        const x = centerX + labelR * Math.cos(angle);
+        const y = centerY + labelR * Math.sin(angle);
+        const score = scores[indices[i]];
+        const color = INDEX_COLORS[indices[i]];
+
+        svg += '<text x="' + x + '" y="' + (y - 6) + '" text-anchor="middle" font-size="12" font-weight="bold" fill="' + color + '">' + indices[i] + '</text>';
+        svg += '<text x="' + x + '" y="' + (y + 10) + '" text-anchor="middle" font-size="14" font-weight="bold" fill="' + color + '">' + score + '</text>';
+    }
+
+    // Scale labels
+    for (let level = 1; level <= 5; level++) {
+        const r = (maxRadius / 5) * level;
+        const y = centerY - r;
+        svg += '<text x="' + (centerX + 4) + '" y="' + (y + 4) + '" font-size="9" fill="#CCC">' + (level * 20) + '</text>';
+    }
+
+    svg += '</svg>';
+    return svg;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor U as 已开通R2用户
+    participant ST as switchTab('l2wb')
+    participant WB as renderL2FamilyWorkbench()
+    participant Nav as switchHomeTier('l2')
+    participant T1 as l2OverviewHtml/l2ConsensusHtml
+    participant FC as famConsensusInnerHtml()
+    participant T4 as l2ReportSectionHtml()
+    participant RF as rptFamilyReportHtml()
+
+    U->>ST: 进入家庭主理人工作台
+    ST->>WB: canShowLevel('L2')? 渲染 #l2Workbench
+    WB->>Nav: switchHomeTier('l2','l2TierOverview')
+    Nav->>Nav: pfx='l2Tier' 仅切换 l2Tier* 节点(不碰 mainTier*)
+    WB->>T1: 拼装 T1(成员/红旗/共识/高频)
+    T1->>FC: l2ConsensusHtml 取共识字符串
+    FC-->>T1: 返回共识 HTML(不再返 undefined)
+    WB->>T4: 拼装 T4 家庭报告分区
+    T4->>RF: 内联复用 rptFamilyReportHtml()
+    RF-->>T4: 返回家庭报告正文
+    T4-->>WB: 含「分享给顾问」按钮
+    WB-->>U: L2 工作台渲染完成(全文无 undefined, A-6)

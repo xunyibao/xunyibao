@@ -1,0 +1,79 @@
+classDiagram
+    %% L4 服务者操作台 —— 现状与增量设计（真源实测锚点 V5.0.2 / 顾问端）
+
+    class LevelStateMachine {
+        +fhesLevelState()  %% 客户端 L9930
+        +saveFhesLevel(s)  %% 客户端 L9943
+        +evStore()  %% 客户端 L9944
+        +evalLevel2(ev)  %% 客户端 L9954
+        +evalLevel3(ev)  %% 客户端 L9955
+        +recomputeUnlock()  %% 客户端 L9956（L9960 s.L4=!!s.manual.L4）
+        +canShowLevel(L)  %% 客户端 L9964  ★信任根改接点
+    }
+
+    class SvcGrant {
+        +SVC_GRANT_KEY  %% 新增 'fhes_advisor_grant'
+        +SVC_GRANT_VER_KEY  %% 新增 'fhes_advisor_grant_ver'
+        +svcGrant()  %% 新增：只读本地镜像
+        +svcGrantPull()  %% 新增：apiGet('/api/all') 只拉不写
+    }
+
+    class SvcConsole {
+        +renderSvcConsole()  %% 新增：容器 + 自门禁
+        +renderSvcIdentity()  %% 新增 ① 执业身份
+        +renderSvcDelivery()  %% 新增 ② 服务包与交付
+        +renderSvcLedger()  %% 新增 ③ 自有履历
+        +renderSvcCompliance()  %% 新增 ④ 合规自检
+        +svcLedgerData()  %% 新增
+        +svcRequestAdvisor()  %% 新增：仅申请态上报
+    }
+
+    class B6SyncDomain {
+        +selfCloudData()  %% 客户端 L16751（★枚举 wb_fhes_u_* 全域）
+        +pushSelfCloud()  %% 客户端 L17011（L17024 POST /api/user/:id）
+        +pullSelfCloud()  %% 客户端 L17029
+        +arbitratePush()  %% 客户端 L16980
+        +policyOf(k)  %% 客户端 L1202
+    }
+
+    class ConsultantWriter {
+        +consGrantAdvisor(uid, granted, note)  %% 新增：授权唯一写者
+        +consGrantQueue()  %% 新增：申请队列
+        +cloudPublish(id)  %% 顾问端 L6700（B2 建议下发）
+        +consSaveInterpretation(cid)  %% 顾问端 L5569
+        +getClient(id)  %% 顾问端 L1130
+    }
+
+    class CloudArbiter {
+        +db.submits['fhes_advisor_grant']  %% 新增：权限记录（客户端永不可写）
+        +db.submits['fhes_advisor_request']  %% 新增：申请记录（客户端可写申请态）
+        +db.submits['fhes_product_master']  %% 顾问端 L1268 写入 / 客户端 L6514 只读
+        +/api/opinion/:cid  %% 顾问端 L6738
+        +/api/user/:id selfData  %% 顾问端 L5509/5532/5748/9149
+        +/api/all  %% 只读聚合
+    }
+
+    class RedLineGate {
+        +fhesMedicalRed(mid)  %% 客户端 L4294
+        +fhesFamilyRed(mid)  %% 客户端 L4305
+        +fhesComplyGate(skus, ctx)  %% 客户端 L4269 / 顾问端 L6716
+        +consCrisisOf(c)  %% 顾问端 L7082（含 PHQ-9 第9题 L7121-7126）
+        +consFamilyRed(c)  %% 顾问端 L7130
+    }
+
+    %% 关系
+    LevelStateMachine --> SvcGrant : canShowLevel('L4') 改由授权镜像裁决
+    SvcConsole --> SvcGrant : 自门禁 canShowLevel('L4')
+    SvcConsole --> LevelStateMachine : 读 evStore / spec.sheets
+    ConsultantWriter --> CloudArbiter : 写授权记录（唯一写者）
+    SvcGrant --> CloudArbiter : 只 GET（db.submits）
+    CloudArbiter --> SvcConsole : 只读镜像下发
+    SvcConsole --> CloudArbiter : 自有台账上行 / 申请态上报
+    B6SyncDomain ..> LevelStateMachine : ★fhes_level 在可写可上行域内（自助放行后门 R1）
+    SvcConsole --> RedLineGate : 红线零付费
+    ConsultantWriter --> RedLineGate : 放行前合规门
+
+    note for SvcGrant "⛔ 键不带 wb_fhes_ 前缀\n⇒ 落在 selfCloudData 枚举域外\n⇒ 客户端不可自证授权"
+    note for B6SyncDomain "★ R1 现网缺陷：manual.L4 可由客户端自助置真并上云端"
+    note for SvcConsole "⛔ 服务对象仅脱敏聚合计数\n⛔ 不展开他人原始报告"
+    note for LevelStateMachine "s.L4 = 派生字段，恒由 svcGrant().granted 覆盖"

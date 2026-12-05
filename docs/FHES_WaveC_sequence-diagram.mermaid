@@ -1,0 +1,56 @@
+sequenceDiagram
+    autonumber
+    actor OP as 顾问(Advisor)
+    actor CLI as 客户端(6QA9X)
+    actor ENG as 工程师(实现轮/另轮授权)
+    participant APP as src/consultant/app.js
+    participant RELAY as fhes-relay-svc/server.js
+    participant DB as relay-data.db + 可选云镜像
+    participant HTML as publish-client-v412/fhes-workspace.html
+    participant LOCKS as 6锁(cp.json/preflight/verify)
+    participant SHADOW as _work_wavec_shadow/(隔离)
+    participant GATE as 影子对照门禁 S1-S10
+    participant CDN as CDN 逐字节取证
+
+    Note over OP,DB: G4 算法参数热更（现状已闭环，本轮零改动）
+    OP->>APP: 算法配置页修改 tempW=0.30 / 选择另存目标
+    APP->>APP: algoSave(): ruleCfgSummary(_ruleFrom) 快照
+    APP->>RELAY: POST /api/submit/FHES_ALGO_CFG {id,kind,cfg,ver,at}
+    RELAY->>DB: merge + pUpsert (哑 KV)
+    APP->>APP: writeRuleLog({who,at,key,from→to})
+    OP->>APP: 可选 另存分群/个体 (algoSaveAs)
+    APP->>RELAY: POST /api/submit/FHES_ALGO_SEG | FHES_ALGO_MEM
+    loop globalSync 每 ~2.5s
+        CLI->>HTML: 触发 globalSync (:18533)
+        HTML->>RELAY: GET /api/all
+        RELAY-->>HTML: db.submits.FHES_ALGO_CFG.cfg (+SEG/MEM)
+        HTML->>HTML: algoApply + algoSetGlobal + algoSetTables (:18540, :818-822)
+    end
+    Note over HTML: 通道失败 → 回落 CFG.tempW=0.25 (:21970)
+
+    Note over OP,CDN: G9 AI 候选解释（方案A 设计，仅另轮授权后实现）
+    OP->>APP: 点击「生成候选解释」(advNoteTa :10514 旁)
+    APP->>APP: genCandidateExplanation(metricResult, evidence[]) 本地组 prompt
+    APP->>RELAY: POST /api/ai {text, history}
+    RELAY->>RELAY: LLM_KEY 缺失? → {unavailable:true}
+    RELAY-->>APP: {text} | {unavailable}
+    APP->>APP: 包成 {candidateText,candidateScore,evidence[],sensitive,src:'ai'}
+    APP->>APP: 仅写入「草稿预览区」(sensitive→强制参考解读标签)
+    OP->>APP: 审核/改写 → 采用为草稿
+    APP->>APP: c.advisor_note = 草稿 (:10522)，顾问定稿
+    Note over ENG,LOCKS: 改 app.js 必触 6 锁 + 3 副本（顺序硬约束）
+    ENG->>APP: 实现轮改码 (另轮授权)
+    ENG->>LOCKS: ① 先改 cp.json:54
+    ENG->>LOCKS: ② 实时算新 md5/字节
+    ENG->>LOCKS: ③ 回写 _verify_advisor_slot.js:82 ZERO_REG 第4行 + :79-81
+    ENG->>CDN: 重建 3 副本逐字节全等 → 部署授权后 CDN MATCH=YES
+
+    Note over ENG,GATE: G10 阶段 0/1（零线上改动，另轮授权实现）
+    ENG->>HTML: 只读采集 md5/字节/CRLF/四戳/资产闸 (阶段0)
+    ENG->>SHADOW: 写隔离目录：t87/ 模块片段 + 保形拼接脚本
+    SHADOW->>SHADOW: build() → fhes-workspace.shadow.html
+    ENG->>GATE: runAll() S1-S10
+    GATE->>HTML: S1 cmp md5 全等 (只读)
+    GATE->>LOCKS: S6 断言 6 锁仍 e9d8d203 绿灯 (只读，不刷新)
+    GATE-->>ENG: 全绿 → 影子对照报告落 docs/
+    Note over CDN: 阶段 0/1 不调用 CDN、不部署、不写云、不刷锁

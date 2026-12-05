@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>探微→全维推送逻辑 · V3.0 全维融合版 · FHES询易宝</title>
+<style>
+:root {
+  --c-primary: #2D8B6F; --c-primary-light: #E8F5F0;
+  --c-secondary: #3A7BD5; --c-secondary-light: #E8F0FC;
+  --c-gold: #D4A843; --c-gold-light: #FBF3E2;
+  --c-red: #E74C3C; --c-red-light: #FDEDEC;
+  --c-orange: #F39C12; --c-orange-light: #FEF5E7;
+  --c-green: #27AE60; --c-green-light: #E8F8F5;
+  --c-purple: #8E44AD; --c-purple-light: #F4ECF7;
+  --c-teal: #17A589; --c-teal-light: #E8F8F5;
+  --c-violet: #6C5CE7; --c-violet-light: #F0EEFD;
+  --c-bg: #FAF8F5; --c-text: #2C3E50; --c-muted: #7F8C8D;
+  --c-border: #E0DCD5; --c-white: #FFFFFF;
+  --radius: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:var(--c-bg); color:var(--c-text); line-height:1.8; font-size:14px; }
+
+.page-header { background:linear-gradient(135deg, #6C5CE7, #2D8B6F); color:#fff; padding:50px 30px; text-align:center; }
+.page-header h1 { font-size:30px; letter-spacing:2px; margin-bottom:6px; }
+.page-header .subtitle { font-size:14px; opacity:0.85; }
+.version-badge { display:inline-block; background:rgba(255,255,255,0.25); padding:3px 18px; border-radius:14px; font-size:13px; margin-top:8px; font-weight:600; }
+
+.nav-bar { position:sticky; top:0; z-index:100; background:var(--c-white); border-bottom:2px solid var(--c-violet); display:flex; justify-content:center; flex-wrap:wrap; gap:2px; padding:6px 0; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.nav-bar a { padding:8px 14px; text-decoration:none; color:var(--c-text); font-size:12px; font-weight:500; border-radius:6px; transition:all 0.2s; }
+.nav-bar a:hover { background:var(--c-violet-light); color:var(--c-violet); }
+
+.container { max-width:1100px; margin:0 auto; padding:30px 20px; }
+
+.section { margin-bottom:56px; }
+.section-title { font-size:22px; color:var(--c-primary); margin-bottom:22px; padding-left:14px; border-left:5px solid var(--c-primary); }
+.section-sub { font-size:17px; color:var(--c-text); margin:28px 0 14px; padding:10px 16px; background:var(--c-primary-light); border-radius:var(--radius); font-weight:600; }
+
+/* Cards */
+.card { background:var(--c-white); border-radius:var(--radius); padding:24px; margin:16px 0; border:1px solid var(--c-border); box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+.card-header { font-size:16px; font-weight:700; margin-bottom:14px; padding-bottom:10px; border-bottom:2px solid var(--c-border); display:flex; align-items:center; gap:8px; }
+
+/* Highlight box */
+.hl-box { border-radius:var(--radius); padding:20px 24px; margin:20px 0; font-size:14px; }
+.hl-red { background:var(--c-red-light); border-left:5px solid var(--c-red); }
+.hl-orange { background:var(--c-orange-light); border-left:5px solid var(--c-orange); }
+.hl-green { background:var(--c-green-light); border-left:5px solid var(--c-green); }
+.hl-violet { background:var(--c-violet-light); border-left:5px solid var(--c-violet); }
+.hl-blue { background:var(--c-secondary-light); border-left:5px solid var(--c-secondary); }
+
+/* Flow chart */
+.flow-container { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; margin:20px 0; font-size:13px; }
+.flow-node { padding:10px 18px; border-radius:var(--radius); font-weight:600; white-space:nowrap; }
+.flow-arrow { font-size:18px; color:var(--c-muted); }
+.fn-start { background:var(--c-violet); color:#fff; }
+.fn-assess { background:var(--c-primary); color:#fff; }
+.fn-result { background:var(--c-gold); color:#fff; }
+.fn-push { background:var(--c-orange); color:#fff; }
+.fn-fhes { background:var(--c-red); color:#fff; }
+.fn-quanwei { background:var(--c-teal); color:#fff; }
+.fn-special { background:var(--c-secondary); color:#fff; }
+.fn-product { background:var(--c-purple); color:#fff; }
+
+.flow-break { width:100%; height:8px; }
+
+/* Data table */
+.data-table { width:100%; border-collapse:collapse; margin:16px 0; font-size:13px; }
+.data-table th { background:var(--c-primary-light); padding:10px 14px; text-align:left; border:1px solid var(--c-border); font-weight:600; color:var(--c-primary); }
+.data-table td { padding:10px 14px; border:1px solid var(--c-border); vertical-align:top; }
+.data-table tr:hover td { background:#FAFCFA; }
+.data-table .hl { background:#FFF9E6; }
+
+/* Badge */
+.badge { display:inline-block; padding:2px 10px; border-radius:10px; font-size:11px; font-weight:600; }
+.badge-red { background:var(--c-red); color:#fff; }
+.badge-orange { background:var(--c-orange); color:#fff; }
+.badge-blue { background:var(--c-secondary); color:#fff; }
+.badge-green { background:var(--c-green); color:#fff; }
+.badge-purple { background:var(--c-violet); color:#fff; }
+
+/* Tier cards */
+.tier-card { border-radius:var(--radius); overflow:hidden; margin:24px 0; }
+.tier-card-header { padding:16px 22px; font-size:17px; font-weight:700; }
+.tier-card-body { padding:22px; background:var(--c-white); border:1px solid var(--c-border); border-top:none; }
+.tc-urgent .tier-card-header { background:var(--c-red-light); color:var(--c-red); }
+.tc-recommend .tier-card-header { background:var(--c-orange-light); color:var(--c-orange); }
+.tc-optional .tier-card-header { background:var(--c-secondary-light); color:var(--c-secondary); }
+.tc-quanwei .tier-card-header { background:var(--c-violet-light); color:var(--c-violet); }
+
+/* Sub-flow */
+.sub-flow { background:var(--c-violet-light); border-radius:var(--radius); padding:20px 24px; margin:20px 0; border:2px dashed var(--c-violet); }
+.sub-flow-title { font-size:15px; font-weight:700; color:var(--c-violet); margin-bottom:14px; }
+
+/* Mockup */
+.mockup-box { max-width:380px; margin:0 auto; background:#fff; border-radius:14px; padding:20px; box-shadow:0 4px 20px rgba(0,0,0,0.1); }
+.mockup-section-title { font-size:13px; font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+
+/* Code block */
+.code-block { background:#1e1e1e; color:#d4d4d4; border-radius:var(--radius); padding:20px 24px; margin:16px 0; font-family:"Consolas","Monaco",monospace; font-size:13px; line-height:1.7; overflow-x:auto; }
+.code-block .kw { color:#569cd6; }
+.code-block .fn { color:#dcdcaa; }
+.code-block .str { color:#ce9178; }
+.code-block .cmt { color:#6a9955; }
+.code-block .var { color:#9cdcfe; }
+.code-block .num { color:#b5cea8; }
+
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin:16px 0; }
+@media (max-width:768px) { .two-col { grid-template-columns:1fr; } }
+
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.compare-card { border-radius:var(--radius); padding:20px; }
+.compare-old { border:2px solid #e0e0e0; background:#fafafa; }
+.compare-new { border:2px solid var(--c-violet); background:var(--c-violet-light); }
+.compare-card h4 { margin-bottom:10px; font-size:15px; }
+
+li { margin:4px 0 4px 20px; }
+p { margin:8px 0; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>探微自查结果推送逻辑 · V3.0</h1>
+  <div class="subtitle">全维快速版融合 · 广度+深度双入口 · FHES询易宝</div>
+  <div class="version-badge">V3.0 · 2026-08-11 · 全维融合版</div>
+</div>
+
+<div class="nav-bar">
+  <a href="#why">〇、V2→V3 改进</a>
+  <a href="#arch">一、四层架构</a>
+  <a href="#triggers">二、触发总览</a>
+  <a href="#urgent">三、优先关注</a>
+  <a href="#recommend">四、建议深入</a>
+  <a href="#quanwei">五、全维子流程</a>
+  <a href="#optional">六、可选延伸</a>
+  <a href="#display">七、界面效果</a>
+  <a href="#code">八、实现代码</a>
+</div>
+
+<!-- ========== 〇、V2→V3 核心改进 ========== -->
+<div class="container">
+<div class="section" id="why">
+  <div class="section-title">〇、V2 → V3 核心改进</div>
+
+  <div class="hl-box hl-violet">
+    <strong>⚠️ 关键决策：</strong>全维快速版从"第三批后续上线"提升为<strong>核心首发节点</strong>。<br>
+    理由：探微仅从三魂七魄角度扫描<strong>身心层面（深度·窄域）</strong>，完全不覆盖六大生活化指数中的<strong>生活丰盈度、社会影响力、洞察判断力、自我成长</strong>等维度。全维快速版(18题/5分钟)是<strong>免费低门槛的广度补充入口</strong>。
+  </div>
+
+  <div class="compare-grid">
+    <div class="compare-card compare-old">
+      <h4>❌ V2.0 问题</h4>
+      <ul>
+        <li>只有探微→FHES→专项 一条深度路径</li>
+        <li>全维自查被标为"后续上线预留"，实际逻辑缺失</li>
+        <li>生活化六大指数没有任何入口覆盖</li>
+        <li>探微覆盖率不足时只能推FHES，缺少替代/补充入口</li>
+        <li>三层层级不足以容纳"姐妹自查"关系</li>
+      </ul>
+    </div>
+    <div class="compare-card compare-new">
+      <h4>✅ V3.0 改进</h4>
+      <ul>
+        <li><b>探微</b>（深度） + <b>全维快速版</b>（广度）= 双入口自查体系</li>
+        <li>全维快速版正式进入推送核心链路，<b>100%推荐</b></li>
+        <li>新增"全维子流程"：快速版→六维结果→专项/整体版引导</li>
+        <li>FHES从"唯一桥梁"转变为"深度桥梁之一"</li>
+        <li>四层层级：优先关注 / 建议深入(+全维快速版) / 全维子流程 / 可选延伸</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 一、整体推送架构：四层 ========== -->
+<div class="section" id="arch">
+  <div class="section-title">一、整体推送架构：四层双入口</div>
+
+  <p>核心设计理念：<b>探微（三魂七魄·深度扫描）</b> + <b>全维快速版（六大指数·广度扫描）</b> = 双入口互补</p>
+
+  <!-- Flow diagram -->
+  <div class="flow-container">
+    <span class="flow-node fn-start">用户进入</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-node fn-assess">探微自查<br>27题/¥9.90</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-node fn-result">探微结果<br>6大指数+雷达图</span>
+  </div>
+
+  <div class="flow-break"></div>
+
+  <!-- Tier layouts -->
+  <div class="tier-card tc-urgent">
+    <div class="tier-card-header">🔴 第一层：优先关注（强制·不可折叠）</div>
+    <div class="tier-card-body">
+      <table class="data-table">
+        <thead><tr><th style="width:18%">推送项</th><th style="width:32%">触发条件</th><th style="width:10%">强度</th><th style="width:40%">备注</th></tr></thead>
+        <tbody>
+          <tr><td><b>FHES全息评估</b></td><td>覆盖率不足 / 几乎总是</td><td><span class="badge badge-red">强制</span></td><td>14类别前置+后置调查，数据补充</td></tr>
+          <tr><td><b>疼痛信号评估</b></td><td>C1-C6锚点题触发</td><td><span class="badge badge-red">强制</span></td><td>用户已有明确身体不适信号</td></tr>
+          <tr><td><b>温度基线检测</b></td><td>身体能量&lt;50</td><td><span class="badge badge-orange">强烈</span></td><td>能量基线指标</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tier-card tc-recommend">
+    <div class="tier-card-header">🟡 第二层：建议深入（按身体系统分组·可折叠）</div>
+    <div class="tier-card-body">
+      <p>9个身体系统独立判断。同一系统内多个子自查合并为一张系统卡片。详见<a href="#recommend">第四章</a>。</p>
+    </div>
+  </div>
+
+  <div class="flow-container">
+    <span class="flow-node fn-push">第二层推送结束</span>
+  </div>
+
+  <div class="tier-card tc-quanwei" style="border:2px solid var(--c-violet);">
+    <div class="tier-card-header">🟣 ★ 全维子流程（新增核心路径 · 100%推荐）</div>
+    <div class="tier-card-body">
+      <div class="hl-box hl-violet">
+        <strong>定位：</strong>全维快速版 = 探微的<strong>姐妹自查</strong>。探微从三魂七魄角度扫描身心深度，全维从六大生活化指数补充广度。二者属同一层级——都是用户进入FHES生态的<strong>入口自查</strong>。
+      </div>
+
+      <table class="data-table">
+        <thead><tr><th style="width:16%">自查</th><th style="width:18%">理论框架</th><th style="width:12%">题量</th><th style="width:10%">耗时</th><th style="width:14%">定价</th><th style="width:30%">覆盖维度</th></tr></thead>
+        <tbody>
+          <tr><td><b>探微</b></td><td>三魂七魄（深度身心）</td><td>27题</td><td>8min</td><td>¥9.90</td><td>本源能量、身体能量、六大身心指数</td></tr>
+          <tr class="hl"><td><b>全维快速版</b></td><td>六大生活化指数（广度扫描）</td><td>18题</td><td>5min</td><td><b>免费</b></td><td>身心和谐、活力指数、自我成长、生活丰盈度、洞察判断力、社会影响力</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-flow">
+        <div class="sub-flow-title">🔄 全维子流程：快速版 → 六维结果 → 深度引导</div>
+        <div class="flow-container">
+          <span class="flow-node fn-quanwei">全维快速版<br>18题/5min/免费</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node fn-result">六维雷达图<br>+ 子维度明细</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node fn-fhes">"待提升"维度<br>→ FHES专项</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node fn-special">多维"需关注"<br>→ 全维整体版(214题)</span>
+        </div>
+        <p style="margin-top:12px; font-size:13px; color:var(--c-muted);">详见<a href="#quanwei">第五章·全维子流程</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tier-card tc-optional">
+    <div class="tier-card-header">🟢 第三层：可选延伸（自由探索·折叠到最后）</div>
+    <div class="tier-card-body"><p>产品包推荐（4核心+2会员），详见<a href="#optional">第六章</a>。</p></div>
+  </div>
+</div>
+
+<!-- ========== 二、触发条件总览 ========== -->
+<div class="section" id="triggers">
+  <div class="section-title">二、触发条件总览（简化版）</div>
+
+  <p>以下为7大结果类型的推送映射。全维快速版<b>每种类型都推荐</b>（因探微不覆盖六大生活化指数），强度随结果类型调整。</p>
+
+  <table class="data-table">
+    <thead>
+      <tr><th style="width:12%">结果类型</th><th style="width:14%">定义</th><th style="width:18%">优先关注</th><th style="width:18%">建议深入</th><th style="width:18%">全维快速版</th><th style="width:20%">可选延伸</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>身心双优</b></td>
+        <td>本源≥70<br>身体≥70</td>
+        <td>FHES(轻柔)</td>
+        <td>无或极少</td>
+        <td><span class="badge badge-green">轻柔引导</span><br>"来测测你的六大指数"</td>
+        <td>自查入门(199)</td>
+      </tr>
+      <tr>
+        <td><b>身体告急</b></td>
+        <td>身体&lt;70</td>
+        <td>FHES(强) + 疼痛/温度</td>
+        <td>睡眠+疲劳+代谢消化+免疫</td>
+        <td><span class="badge badge-blue">标准推荐</span><br>"了解身体能量的全局视角"</td>
+        <td>自查入门+专项干预</td>
+      </tr>
+      <tr>
+        <td><b>心神摇摆</b></td>
+        <td>本源&lt;70</td>
+        <td>FHES(强) + 温度</td>
+        <td>情绪+压力+认知+社交</td>
+        <td><span class="badge badge-blue">标准推荐</span><br>"看看情绪与生活维度的关联"</td>
+        <td>自查入门+专项干预</td>
+      </tr>
+      <tr class="hl">
+        <td><b>身心双弱</b></td>
+        <td>本源&lt;50<br>身体&lt;50</td>
+        <td>全部</td>
+        <td>全部系统</td>
+        <td><span class="badge badge-red">强制引导</span><br>"急须全面了解身心全景"</td>
+        <td>全部产品包</td>
+      </tr>
+      <tr>
+        <td><b>疼痛锚点</b></td>
+        <td>C1-C6触发</td>
+        <td>FHES + 疼痛(强制)</td>
+        <td>相应系统</td>
+        <td><span class="badge badge-blue">标准推荐</span></td>
+        <td>专项干预</td>
+      </tr>
+      <tr>
+        <td><b>数据稀疏</b></td>
+        <td>覆盖率&lt;70%</td>
+        <td>FHES(强制)</td>
+        <td>无</td>
+        <td><span class="badge badge-red">强制引导</span><br>"探微数据不足，用全维补充"</td>
+        <td>自查入门</td>
+      </tr>
+      <tr>
+        <td><b>边缘区间</b></td>
+        <td>50-70范围</td>
+        <td>FHES(轻柔)</td>
+        <td>临界维度引导</td>
+        <td><span class="badge badge-green">轻柔引导</span><br>"看看你在生活维度的潜力"</td>
+        <td>自查入门</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ========== 三-四层简要（保持V2逻辑，略作调整以突出全维） ========== -->
+<div class="section" id="urgent">
+  <div class="section-title">三、第一层：优先关注 — 详细逻辑</div>
+
+  <div class="section-sub">3.1 FHES全息评估（几乎总是触发）</div>
+
+  <table class="data-table">
+    <thead><tr><th>推送条件</th><th>推送强度</th><th>卡片样式</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>生活丰盈度覆盖率&lt;5% <b>或</b> 社会影响力覆盖率&lt;15%</td><td><span class="badge badge-red">强制·大卡片</span></td><td>红色强调卡片</td></tr>
+      <tr><td>3个及以上指数覆盖率&lt;30%</td><td><span class="badge badge-orange">强烈建议</span></td><td>橙色提示卡片</td></tr>
+      <tr><td>覆盖率基本充足</td><td><span class="badge badge-blue">轻柔引导</span></td><td>蓝色小提示</td></tr>
+    </tbody>
+  </table>
+
+  <div class="hl-box hl-blue">
+    <strong>💡 V3.0 增强：</strong>当FHES为"轻柔引导"级别（覆盖率足够），全维快速版将作为<strong>主要广度入口</strong>出现在更显眼位置。
+  </div>
+
+  <div class="section-sub">3.2 疼痛专项 — 锚点题触发（强制）</div>
+  <table class="data-table">
+    <thead><tr><th>锚点题</th><th>触发条件</th><th>题量</th><th>优先级理由</th></tr></thead>
+    <tbody><tr><td>C1-C6</td><td>任一题选中非"从未有过"</td><td>17题/5min</td><td>疼痛是身体最直接的语言</td></tr></tbody>
+  </table>
+
+  <div class="section-sub">3.3 温度专项 — 能量基线检测</div>
+  <table class="data-table">
+    <thead><tr><th>触发条件</th><th>推送理由</th></tr></thead>
+    <tbody><tr><td>身体能量&lt;50</td><td>身体能量整体偏低，温度是最直观的能量基线指标</td></tr></tbody>
+  </table>
+</div>
+
+<div class="section" id="recommend">
+  <div class="section-title">四、第二层：建议深入 — 系统分组推送</div>
+
+  <p>9个身体系统独立判断。同一系统内多个子自查合并展示。</p>
+
+  <table class="data-table">
+    <thead><tr><th style="width:12%">系统卡片</th><th style="width:24%">触发条件</th><th style="width:18%">包含子自查</th><th style="width:15%">题量</th><th style="width:31%">V3.0调整</th></tr></thead>
+    <tbody>
+      <tr><td>🛌 睡眠</td><td>尸狗魄&lt;50</td><td>睡眠专项</td><td>19题</td><td>—</td></tr>
+      <tr><td>😰 疲劳</td><td>臭肺魄&lt;50</td><td>疲劳专项</td><td>14题</td><td>—</td></tr>
+      <tr><td>🍽️ 代谢消化</td><td>伏矢/非毒/除秽魄&lt;50</td><td>毒素+气血+循环+生活方式</td><td>按组合</td><td>—</td></tr>
+      <tr><td>🛡️ 免疫循环</td><td>吞贼魄&lt;50</td><td>免疫</td><td>5题</td><td>—</td></tr>
+      <tr><td>😊 情绪</td><td>爽灵魂&lt;50</td><td>情绪专项</td><td>12题</td><td>—</td></tr>
+      <tr><td>🧠 压力</td><td>幽精魂&lt;50</td><td>压力专项</td><td>10题</td><td>—</td></tr>
+      <tr><td>💭 认知</td><td>胎光魂/幽精魂&lt;40</td><td>认知专项</td><td>8题</td><td>—</td></tr>
+      <tr><td>🤝 社交</td><td>幽精魂&lt;35</td><td>社交专项</td><td>9题</td><td>—</td></tr>
+      <tr><td>🫁 呼吸</td><td>臭肺魄&lt;40</td><td>呼吸专项</td><td>7题</td><td>—</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ========== 五、全维子流程 ★核心新增★ ========== -->
+<div class="section" id="quanwei">
+  <div class="section-title">五、全维子流程：快速版 → 深度引导（★V3.0核心新增）</div>
+
+  <div class="hl-box hl-violet">
+    <strong>🎯 设计目标：</strong>全维快速版是探微的<strong>姐妹自查</strong>，填补探微对六大生活化指数的覆盖空白。18题/5分钟/免费，低门槛高转化。
+  </div>
+
+  <div class="section-sub">5.1 全维快速版 — 六大指数与子维度</div>
+
+  <table class="data-table">
+    <thead><tr><th style="width:10%">指数</th><th style="width:18%">子维度</th><th style="width:10%">题量</th><th style="width:15%">评分阈值</th><th style="width:25%">"待提升"引导</th><th style="width:22%">全维整体版题量</th></tr></thead>
+    <tbody>
+      <tr><td><b>身心和谐</b></td><td>自我和谐/家庭和谐/关系和谐/生态和谐</td><td>3题</td><td>&lt;3.0 → 待提升</td><td>→ FHES·情绪专项</td><td>~35题</td></tr>
+      <tr><td><b>活力指数</b></td><td>温度基线/基础电量/收支平衡/恢复弹性</td><td>3题</td><td>&lt;3.0 → 待提升</td><td>→ FHES·睡眠+疲劳专项</td><td>~40题</td></tr>
+      <tr><td><b>自我成长</b></td><td>反思力/行动力/进化力</td><td>3题</td><td>&lt;3.0 → 待提升</td><td>→ FHES·认知+压力专项</td><td>~35题</td></tr>
+      <tr><td><b>生活丰盈度</b></td><td>资产存量/资产流量/财富心智</td><td>3题</td><td>&lt;3.0 → 待提升</td><td>→ FHES·生活维度专项</td><td>~36题</td></tr>
+      <tr><td><b>洞察判断力</b></td><td>感知力/理解力/行动力</td><td>3题</td><td>&lt;3.0 → 待提升</td><td>→ FHES·认知专项</td><td>~34题</td></tr>
+      <tr><td><b>社会影响力</b></td><td>价值分/链接分/贡献分</td><td>3题</td><td>&lt;3.0 → 待提升</td><td>→ FHES·社交+认知专项</td><td>~34题</td></tr>
+    </tbody>
+  </table>
+
+  <div class="hl-box hl-blue">
+    <strong>📊 评分换算：</strong>每题1-5分自评，指数均分 = 该指数3题平均。健康分 = 6 - 均分（即分数越高问题越少，健康分越高越健康）。阈值: ≥4.0 优秀 / 3.0-3.9 良好 / 2.0-2.9 待提升 / &lt;2.0 需关注。
+  </div>
+
+  <div class="section-sub">5.2 全维快速版 → 下游推送决策</div>
+
+  <table class="data-table">
+    <thead><tr><th style="width:18%">全维结果</th><th style="width:32%">触发条件</th><th style="width:25%">推送内容</th><th style="width:25%">说明</th></tr></thead>
+    <tbody>
+      <tr><td><b>全部良好</b></td><td>六大指数全部≥3.0</td><td>定期复测提醒 + 可选全维整体版</td><td>恭喜页 + 复测日历</td></tr>
+      <tr><td><b>1-2维度待提升</b></td><td>1-2个指数&lt;3.0</td><td>对应FHES专项(列表)</td><td>自动映射到FHES专项类别</td></tr>
+      <tr class="hl"><td><b>3+维度需关注</b></td><td>3个及以上指数&lt;3.0</td><td><b>全维整体版(214题)</b> + FHES</td><td>深度全面自查推荐</td></tr>
+      <tr><td><b>极端低分</b></td><td>任一指数&lt;2.0</td><td>强制全维整体版 + 顾问介入</td><td>标注"建议顾问优先处理"</td></tr>
+    </tbody>
+  </table>
+
+  <div class="section-sub">5.3 全维快速版 ↔ 探微 数据融合</div>
+
+  <div class="card">
+    <div class="card-header">🔗 融合策略</div>
+    <table class="data-table">
+      <thead><tr><th>融合项</th><th>探微贡献</th><th>全维贡献</th><th>融合方式</th></tr></thead>
+      <tbody>
+        <tr><td>活力/身体</td><td>身体能量分数 + 七魄子分数</td><td>活力指数（温度/电量/收支/恢复）</td><td>加权平均，探微权重0.6（更深度）</td></tr>
+        <tr><td>情绪/心理</td><td>本源能量分数 + 三魂子分数</td><td>身心和谐（自我/家庭/关系/生态）</td><td>加权平均，探微权重0.5</td></tr>
+        <tr><td>生活全景</td><td>无覆盖</td><td>生活丰盈度/社会影响力/洞察判断力</td><td>全维独立贡献</td></tr>
+        <tr><td>自我成长</td><td>部分覆盖（幽精魂）</td><td>反思力/行动力/进化力</td><td>全维为主，探微为辅</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px; font-size:13px; color:var(--c-muted);">
+      ＞ 完成探微+全维快速版的用户 → 自动生成"FHES综合预评估报告"，将双入口数据融合后预填充到FHES全息评估的前置调查表中，减少用户重复填写。
+    </p>
+  </div>
+
+  <div class="section-sub">5.4 全维整体版(214题) — 深度版本触发说明</div>
+
+  <div class="hl-box hl-orange">
+    <strong>⚠️ 全维整体版 ≠ 后续上线</strong>。当全维快速版结果为"3+维度需关注"时，全维整体版作为<strong>系统自动推荐的深度调查</strong>出现在全维结果页。它是全维快速版的自然延伸，而非独立产品。
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th style="width:12%">指数</th><th style="width:20%">全维整体版覆盖</th><th style="width:10%">题量</th><th style="width:58%">与快速版的关系</th></tr></thead>
+    <tbody>
+      <tr><td>身心和谐</td><td>自我和谐+家庭和谐+关系和谐+生态和谐 全部子维度</td><td>~35</td><td>快速版每子维度1题 → 整体版深度展开</td></tr>
+      <tr><td>活力指数</td><td>温度基线+基础电量+收支平衡+恢复弹性 全部子维度</td><td>~40</td><td>同上，3题→展开为40题全维度评估</td></tr>
+      <tr><td>自我成长</td><td>反思力+行动力+进化力 全部子维度</td><td>~35</td><td>—</td></tr>
+      <tr><td>生活丰盈度</td><td>资产存量+资产流量+财富心智 全部子维度</td><td>~36</td><td>探微完全不覆盖此维度，全维是唯一入口</td></tr>
+      <tr><td>洞察判断力</td><td>感知力+理解力+行动力 全部子维度</td><td>~34</td><td>探微完全不覆盖</td></tr>
+      <tr><td>社会影响力</td><td>价值分+链接分+贡献分 全部子维度</td><td>~34</td><td>探微完全不覆盖</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ========== 六、可选延伸 ========== -->
+<div class="section" id="optional">
+  <div class="section-title">六、第三层：可选延伸 — 产品包推荐</div>
+
+  <p>探微+全维的结果汇总后，合并推荐产品包。</p>
+
+  <table class="data-table">
+    <thead><tr><th>产品包</th><th>价格</th><th>触发条件</th><th>包含内容</th></tr></thead>
+    <tbody>
+      <tr><td>A 自查入门</td><td>¥199</td><td>探微或全维任一完成</td><td>探微+全维快速版+FHES</td></tr>
+      <tr><td>B 核心评估</td><td>¥980</td><td>探微+全维均完成，有1+维度待提升</td><td>A + 3项FHES专项 + 顾问报告</td></tr>
+      <tr><td>C 专项干预</td><td>¥680</td><td>疼痛锚点触发 或 全维多维需关注</td><td>疼痛专项 + 对应系统专项</td></tr>
+      <tr><td>D 全面管理</td><td>¥3,980</td><td>身心双弱 或 全维3+维度需关注</td><td>探微+F全维整体版+FHES+全部专项+顾问</td></tr>
+      <tr><td>E 事业规划</td><td>¥1,280</td><td>会员专享</td><td>memberOnly:true</td></tr>
+      <tr><td>F 人生规划</td><td>¥2,880</td><td>会员专享</td><td>memberOnly:true</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ========== 七、客户端展示效果 ========== -->
+<div class="section" id="display">
+  <div class="section-title">七、客户端界面展示效果（探微结果页）</div>
+
+  <div class="two-col">
+    <!-- Left: 探微结果推送 -->
+    <div class="mockup-box">
+      <div style="text-align:center;margin-bottom:16px;font-weight:700;color:var(--c-primary);">📊 探微自查结果</div>
+
+      <div class="mockup-section-title">🔴 优先关注</div>
+      <div style="background:var(--c-red-light);padding:12px;border-radius:8px;margin-bottom:10px;font-size:12px;">
+        <b>FHES全息健康状态评估</b><br>
+        <span style="color:var(--c-muted);">您的探微数据中有4个维度不足，建议优先完善</span>
+        <div style="margin-top:6px;"><span class="badge badge-red">立即完善</span></div>
+      </div>
+
+      <div class="mockup-section-title">🟡 建议深入（按身体系统）</div>
+      <div style="background:var(--c-orange-light);padding:10px;border-radius:8px;margin-bottom:6px;font-size:12px;">
+        <b>🛌 睡眠系统</b> · 警觉功能偏低<br>睡眠专项 · 19题 · 8分钟
+      </div>
+      <div style="background:var(--c-orange-light);padding:10px;border-radius:8px;margin-bottom:6px;font-size:12px;">
+        <b>😊 情绪系统</b> · 情绪调节不足<br>情绪专项 · 12题 · 5分钟
+      </div>
+
+      <!-- ★ 全维快速版入口 -->
+      <div class="mockup-section-title" style="color:var(--c-violet);margin-top:16px;">🟣 ★ 广度补充</div>
+      <div style="background:var(--c-violet-light);border:2px dashed var(--c-violet);padding:14px;border-radius:8px;margin-bottom:10px;font-size:12px;">
+        <b>全维健康快速自查</b> ⭐ 免费<br>
+        <span style="color:var(--c-muted);">从六大生活化指数补充探微未覆盖的维度<br>生活丰盈度 · 社会影响力 · 洞察判断力...</span>
+        <div style="margin-top:6px;">
+          <span class="badge badge-purple">免费 · 18题 · 5分钟</span>
+          <span style="margin-left:6px;font-size:11px;color:var(--c-violet);">→ 开始</span>
+        </div>
+      </div>
+
+      <div class="mockup-section-title">🟢 可选延伸</div>
+      <div style="font-size:11px;color:var(--c-muted);padding:8px;">
+        <div>自查入门包 ¥199 →</div>
+        <div>专项干预包 ¥680 →</div>
+      </div>
+    </div>
+
+    <!-- Right: 全维快速版结果页 -->
+    <div class="mockup-box">
+      <div style="text-align:center;margin-bottom:16px;font-weight:700;color:var(--c-violet);">📊 全维快速自查结果</div>
+
+      <div style="text-align:center;margin:12px 0;font-size:12px;color:var(--c-muted);">
+        [六维雷达图 SVG]
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;">
+        <div style="background:#E8F8F5;padding:8px;border-radius:6px;text-align:center;">
+          <b>身心和谐</b><br><span style="color:var(--c-green);">4.2 · 优秀</span>
+        </div>
+        <div style="background:#FFF3E0;padding:8px;border-radius:6px;text-align:center;">
+          <b>活力指数</b><br><span style="color:var(--c-orange);">2.5 · 待提升</span>
+        </div>
+        <div style="background:#FFF3E0;padding:8px;border-radius:6px;text-align:center;">
+          <b>生活丰盈度</b><br><span style="color:var(--c-orange);">2.1 · 待提升</span>
+        </div>
+        <div style="background:#E8F8F5;padding:8px;border-radius:6px;text-align:center;">
+          <b>社会影响力</b><br><span style="color:var(--c-green);">3.8 · 良好</span>
+        </div>
+        <div style="background:#FDEDEC;padding:8px;border-radius:6px;text-align:center;">
+          <b>洞察判断力</b><br><span style="color:var(--c-red);">1.8 · 需关注</span>
+        </div>
+        <div style="background:#E8F8F5;padding:8px;border-radius:6px;text-align:center;">
+          <b>自我成长</b><br><span style="color:var(--c-green);">3.5 · 良好</span>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="mockup-section-title" style="color:var(--c-orange);">💡 深度自查建议</div>
+        <div style="font-size:11px;line-height:1.8;">
+          <div style="background:var(--c-orange-light);padding:8px;border-radius:6px;margin-bottom:6px;">
+            <b>活力指数(2.5)</b> → FHES·睡眠+疲劳专项<br>
+            <span style="color:var(--c-muted);">建议进行深度活力评估</span>
+          </div>
+          <div style="background:var(--c-orange-light);padding:8px;border-radius:6px;margin-bottom:6px;">
+            <b>生活丰盈度(2.1)</b> → FHES·生活维度专项<br>
+            <span style="color:var(--c-muted);">建议评估财富与资产管理</span>
+          </div>
+          <div style="background:var(--c-red-light);padding:8px;border-radius:6px;">
+            <b>洞察判断力(1.8) ⚠️ 需关注</b> → FHES·认知专项 + 全维整体版<br>
+            <span style="color:var(--c-muted);">建议进行深度全维评估(214题)</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;text-align:center;">
+        <span class="badge badge-purple" style="font-size:12px;padding:6px 16px;">全维整体版 · 214题 · 建议优先完成</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 八、实现代码 ========== -->
+<div class="section" id="code">
+  <div class="section-title">八、分层推送引擎实现代码（V3.0）</div>
+
+  <div class="section-sub">8.1 主引擎（含全维快速版节点）</div>
+
+  <div class="code-block">
+<span class="cmt">/**</span>
+<span class="cmt"> * 探微结果 → 分层推送计划 V3.0</span>
+<span class="cmt"> * @param {Object} scores - {yuanbenScore, bodyScore, hunScores{}, poScores{}, anchors[], coverageRates{}}</span>
+<span class="cmt"> * @returns {Object} {tierUrgent[], tierRecommended{}, tierOptional[], quanweiFlow{}}</span>
+<span class="cmt"> */</span>
+<span class="kw">function</span> <span class="fn">generatePushPlanV3</span>(scores) {
+  <span class="kw">const</span> <span class="var">plan</span> = {
+    <span class="var">tierUrgent</span>: [],       <span class="cmt">// 第一层：优先关注</span>
+    <span class="var">tierRecommended</span>: {},  <span class="cmt">// 第二层：建议深入（按系统分组）</span>
+    <span class="var">tierOptional</span>: [],     <span class="cmt">// 第三层：可选延伸</span>
+    <span class="var">quanweiFlow</span>: {        <span class="cmt">// ★V3.0新增：全维子流程</span>
+      <span class="var">triggered</span>: <span class="num">true</span>,     <span class="cmt">// 全维快速版100%推荐</span>
+      <span class="var">intensity</span>: <span class="str">'standard'</span>,<span class="cmt">// gentle/standard/force</span>
+      <span class="var">postFlow</span>: {}         <span class="cmt">// 全维完成后触发什么</span>
+    }
+  };
+
+  <span class="cmt">// ===== 全维快速版强度判断（基于探微结果） =====</span>
+  <span class="kw">if</span> (<span class="var">scores</span>.<span class="var">yuanbenScore</span> &lt; <span class="num">50</span> &amp;&amp; <span class="var">scores</span>.<span class="var">bodyScore</span> &lt; <span class="num">50</span>) {
+    <span class="var">plan</span>.<span class="var">quanweiFlow</span>.<span class="var">intensity</span> = <span class="str">'force'</span>;
+    <span class="var">plan</span>.<span class="var">quanweiFlow</span>.<span class="var">reason</span> = <span class="str">'身心双弱，急须全面了解六大指数全景'</span>;
+  } <span class="kw">else</span> <span class="kw">if</span> (<span class="var">scores</span>.<span class="var">coverageRates</span>.<span class="var">total</span> &lt; <span class="num">0.7</span>) {
+    <span class="var">plan</span>.<span class="var">quanweiFlow</span>.<span class="var">intensity</span> = <span class="str">'force'</span>;
+    <span class="var">plan</span>.<span class="var">quanweiFlow</span>.<span class="var">reason</span> = <span class="str">'探微数据稀疏，用全维快速版补充广度'</span>;
+  } <span class="kw">else</span> <span class="kw">if</span> (<span class="var">scores</span>.<span class="var">yuanbenScore</span> &gt;= <span class="num">70</span> &amp;&amp; <span class="var">scores</span>.<span class="var">bodyScore</span> &gt;= <span class="num">70</span>) {
+    <span class="var">plan</span>.<span class="var">quanweiFlow</span>.<span class="var">intensity</span> = <span class="str">'gentle'</span>;
+    <span class="var">plan</span>.<span class="var">quanweiFlow</span>.<span class="var">reason</span> = <span class="str">'身心状态良好，来了解一下你的六维生活画像吧'</span>;
+  }
+
+  <span class="cmt">// ===== 第一层：优先关注 =====</span>
+  <span class="cmt">// FHES全息评估</span>
+  <span class="kw">if</span> (<span class="var">scores</span>.<span class="var">coverageRates</span>.<span class="var">lifeAbundance</span> &lt; <span class="num">0.05</span> || <span class="var">scores</span>.<span class="var">coverageRates</span>.<span class="var">socialInfluence</span> &lt; <span class="num">0.15</span>) {
+    <span class="var">plan</span>.<span class="var">tierUrgent</span>.<span class="fn">push</span>({ <span class="var">id</span>: <span class="str">'fhes'</span>, <span class="var">level</span>: <span class="str">'must'</span>, <span class="var">title</span>: <span class="str">'FHES全息健康状态评估'</span> });
+  } <span class="kw">else</span> <span class="kw">if</span> (<span class="fn">countLowCoverage</span>(<span class="var">scores</span>.<span class="var">coverageRates</span>) &gt;= <span class="num">3</span>) {
+    <span class="var">plan</span>.<span class="var">tierUrgent</span>.<span class="fn">push</span>({ <span class="var">id</span>: <span class="str">'fhes'</span>, <span class="var">level</span>: <span class="str">'strong'</span> });
+  } <span class="kw">else</span> {
+    <span class="var">plan</span>.<span class="var">tierUrgent</span>.<span class="fn">push</span>({ <span class="var">id</span>: <span class="str">'fhes'</span>, <span class="var">level</span>: <span class="str">'gentle'</span> });
+  }
+
+  <span class="cmt">// 疼痛锚点</span>
+  <span class="kw">if</span> (<span class="var">scores</span>.<span class="var">anchors</span>.<span class="fn">some</span>(<span class="var">a</span> =&gt; <span class="var">a</span>.<span class="var">value</span> &gt; <span class="num">0</span>)) {
+    <span class="var">plan</span>.<span class="var">tierUrgent</span>.<span class="fn">push</span>({ <span class="var">id</span>: <span class="str">'pain'</span>, <span class="var">level</span>: <span class="str">'must'</span>, <span class="var">title</span>: <span class="str">'疼痛信号评估'</span> });
+  }
+
+  <span class="cmt">// ===== 第二层：建议深入 — 身体系统分组 =====</span>
+  <span class="kw">const</span> <span class="var">groups</span> = {};
+  <span class="kw">if</span> (<span class="var">scores</span>.<span class="var">poScores</span>.<span class="var">shigou</span> &lt; <span class="num">50</span>) <span class="fn">addToGroup</span>(<span class="var">groups</span>, <span class="str">'sleep'</span>, <span class="str">'sleep'</span>, <span class="str">'睡眠专项'</span>, <span class="num">19</span>);
+  <span class="kw">if</span> (<span class="var">scores</span>.<span class="var">poScores</span>.<span class="var">choufei</span> &lt; <span class="num">50</span>) <span class="fn">addToGroup</span>(<span class="var">groups</span>, <span class="str">'fatigue'</span>, <span class="str">'fatigue'</span>, <span class="str">'疲劳专项'</span>, <span class="num">14</span>);
+  <span class="cmt">// ... (其余系统同V2逻辑，此处省略)</span>
+
+  <span class="cmt">// 去重：同一分组ID中，若子自查已在第一层触发，从第二层移除</span>
+  <span class="var">plan</span>.<span class="var">tierRecommended</span> = <span class="fn">deduplicateGroups</span>(<span class="var">groups</span>, <span class="var">plan</span>.<span class="var">tierUrgent</span>);
+
+  <span class="cmt">// ===== 第三层：可选延伸 =====</span>
+  <span class="var">plan</span>.<span class="var">tierOptional</span> = <span class="fn">matchProductsV3</span>(<span class="var">scores</span>, <span class="var">plan</span>);
+
+  <span class="kw">return</span> <span class="var">plan</span>;
+}
+  </div>
+
+  <div class="section-sub">8.2 全维快速版 → FHES专项映射函数（★V3.0新增）</div>
+
+  <div class="code-block">
+<span class="cmt">/**</span>
+<span class="cmt"> * 全维快速版结果 → FHES专项推荐</span>
+<span class="cmt"> * @param {Object} quanweiScores - {身心和谐:3.2, 活力指数:2.5, ...}</span>
+<span class="cmt"> * @returns {Object} {recommendations[], triggerQuanweiFull:boolean}</span>
+<span class="cmt"> */</span>
+<span class="kw">function</span> <span class="fn">quanweiToFhesMapping</span>(<span class="var">quanweiScores</span>) {
+  <span class="kw">const</span> <span class="var">MAPPING</span> = {
+    <span class="str">'身心和谐'</span>: { <span class="var">fhes</span>: <span class="str">'情绪专项'</span>, <span class="var">threshold</span>: <span class="num">3.0</span> },
+    <span class="str">'活力指数'</span>: { <span class="var">fhes</span>: [<span class="str">'睡眠专项'</span>, <span class="str">'疲劳专项'</span>], <span class="var">threshold</span>: <span class="num">3.0</span> },
+    <span class="str">'自我成长'</span>: { <span class="var">fhes</span>: [<span class="str">'认知专项'</span>, <span class="str">'压力专项'</span>], <span class="var">threshold</span>: <span class="num">3.0</span> },
+    <span class="str">'生活丰盈度'</span>: { <span class="var">fhes</span>: <span class="str">'生活维度专项'</span>, <span class="var">threshold</span>: <span class="num">3.0</span> },
+    <span class="str">'洞察判断力'</span>: { <span class="var">fhes</span>: <span class="str">'认知专项'</span>, <span class="var">threshold</span>: <span class="num">3.0</span> },
+    <span class="str">'社会影响力'</span>: { <span class="var">fhes</span>: [<span class="str">'社交专项'</span>, <span class="str">'认知专项'</span>], <span class="var">threshold</span>: <span class="num">3.0</span> },
+  };
+
+  <span class="kw">const</span> <span class="var">result</span> = {
+    <span class="var">recommendations</span>: [],
+    <span class="var">triggerQuanweiFull</span>: <span class="num">false</span>,
+    <span class="var">triggerConsultant</span>: <span class="num">false</span>,
+  };
+
+  <span class="kw">let</span> <span class="var">belowThreshold</span> = <span class="num">0</span>;
+  <span class="kw">let</span> <span class="var">hasCritical</span> = <span class="num">false</span>;
+
+  <span class="fn">Object</span>.<span class="fn">entries</span>(<span class="var">quanweiScores</span>).<span class="fn">forEach</span>(([<span class="var">idx</span>, <span class="var">score</span>]) =&gt; {
+    <span class="kw">const</span> <span class="var">map</span> = <span class="var">MAPPING</span>[<span class="var">idx</span>];
+    <span class="kw">if</span> (!<span class="var">map</span>) <span class="kw">return</span>;
+
+    <span class="kw">if</span> (<span class="var">score</span> &lt; <span class="var">map</span>.<span class="var">threshold</span>) {
+      <span class="var">belowThreshold</span>++;
+      <span class="kw">const</span> <span class="var">fhesItems</span> = <span class="fn">Array</span>.<span class="fn">isArray</span>(<span class="var">map</span>.<span class="var">fhes</span>) ? <span class="var">map</span>.<span class="var">fhes</span> : [<span class="var">map</span>.<span class="var">fhes</span>];
+      <span class="var">fhesItems</span>.<span class="fn">forEach</span>(<span class="var">item</span> =&gt; {
+        <span class="var">result</span>.<span class="var">recommendations</span>.<span class="fn">push</span>({ <span class="var">index</span>: <span class="var">idx</span>, <span class="var">score</span>, <span class="var">fhesSpecial</span>: <span class="var">item</span> });
+      });
+    }
+
+    <span class="kw">if</span> (<span class="var">score</span> &lt; <span class="num">2.0</span>) <span class="var">hasCritical</span> = <span class="num">true</span>;
+  });
+
+  <span class="cmt">// 3+维度待提升 → 推全维整体版</span>
+  <span class="kw">if</span> (<span class="var">belowThreshold</span> &gt;= <span class="num">3</span>) {
+    <span class="var">result</span>.<span class="var">triggerQuanweiFull</span> = <span class="num">true</span>;
+  }
+
+  <span class="cmt">// 极端低分 → 顾问介入</span>
+  <span class="kw">if</span> (<span class="var">hasCritical</span>) {
+    <span class="var">result</span>.<span class="var">triggerConsultant</span> = <span class="num">true</span>;
+  }
+
+  <span class="kw">return</span> <span class="var">result</span>;
+}
+  </div>
+
+  <div class="section-sub">8.3 数据预填充（探微+全维 → FHES前置调查）</div>
+
+  <div class="code-block">
+<span class="cmt">/**</span>
+<span class="cmt"> * 将探微和全维快速版的结果预填充到FHES前置调查表</span>
+<span class="cmt"> * 目的：减少用户在FHES中的重复填写</span>
+<span class="cmt"> */</span>
+<span class="kw">function</span> <span class="fn">prefillFhesFromTwinEntries</span>(<span class="var">tanweiResult</span>, <span class="var">quanweiResult</span>) {
+  <span class="kw">const</span> <span class="var">prefill</span> = {};
+
+  <span class="cmt">// 探微 → FHES 映射（保持V2逻辑）</span>
+  <span class="kw">if</span> (<span class="var">tanweiResult</span>) {
+    <span class="var">prefill</span>.<span class="var">sleep</span> = <span class="fn">mapPoScore</span>(<span class="var">tanweiResult</span>.<span class="var">poScores</span>.<span class="var">shigou</span>);
+    <span class="var">prefill</span>.<span class="var">fatigue</span> = <span class="fn">mapPoScore</span>(<span class="var">tanweiResult</span>.<span class="var">poScores</span>.<span class="var">choufei</span>);
+    <span class="var">prefill</span>.<span class="var">emotion</span> = <span class="fn">mapHunScore</span>(<span class="var">tanweiResult</span>.<span class="var">hunScores</span>.<span class="var">shuangling</span>);
+    <span class="cmt">// ... (其余V2逻辑)</span>
+  }
+
+  <span class="cmt">// ★V3.0新增：全维快速版 → FHES 映射</span>
+  <span class="kw">if</span> (<span class="var">quanweiResult</span>) {
+    <span class="cmt">// 全维的生活化指数数据填充到FHES对应的生活维度</span>
+    <span class="kw">const</span> <span class="var">quanweiToFhesMap</span> = {
+      <span class="str">'活力指数'</span>: [<span class="str">'energyLevel'</span>, <span class="str">'sleepQuality'</span>],
+      <span class="str">'身心和谐'</span>: [<span class="str">'emotionalState'</span>, <span class="str">'relationshipQuality'</span>],
+      <span class="str">'生活丰盈度'</span>: [<span class="str">'financialWellness'</span>, <span class="str">'assetAwareness'</span>],
+      <span class="str">'洞察判断力'</span>: [<span class="str">'cognitiveClarity'</span>, <span class="str">'decisionQuality'</span>],
+      <span class="str">'社会影响力'</span>: [<span class="str">'socialConnection'</span>, <span class="str">'contributionSense'</span>],
+      <span class="str">'自我成长'</span>: [<span class="str">'selfReflection'</span>, <span class="str">'growthMindset'</span>],
+    };
+
+    <span class="fn">Object</span>.<span class="fn">entries</span>(<span class="var">quanweiResult</span>).<span class="fn">forEach</span>(([<span class="var">idx</span>, <span class="var">score</span>]) =&gt; {
+      <span class="kw">const</span> <span class="var">fhesFields</span> = <span class="var">quanweiToFhesMap</span>[<span class="var">idx</span>];
+      <span class="kw">if</span> (<span class="var">fhesFields</span>) {
+        <span class="var">fhesFields</span>.<span class="fn">forEach</span>(<span class="var">field</span> =&gt; {
+          <span class="var">prefill</span>[<span class="var">field</span>] = { <span class="var">source</span>: <span class="str">'全维快速版'</span>, <span class="var">rawScore</span>: <span class="var">score</span>, <span class="var">healthScore</span>: <span class="num">6</span> - <span class="var">score</span> };
+        });
+      }
+    });
+  }
+
+  <span class="kw">return</span> <span class="var">prefill</span>;
+}
+  </div>
+</div>
+
+<!-- Footer -->
+<div style="text-align:center; padding:30px 0 48px; color:var(--c-muted); font-size:12px; border-top:1px solid var(--c-border); margin-top:40px;">
+  FHES询易宝 · 探微自查结果推送逻辑设计 V3.0 · 全维融合版 · 2026年8月<br>
+  核心改进：全维快速版从"后续上线预留"提升为"核心首发节点"，形成探微(深度)+全维(广度)双入口体系
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,226 @@
+%% FHES V3.0 双视角应用模型 — 类图（对齐架构底稿 §2.1 八层表 + §3 字段级契约）
+%% 来源：docs/FHES评估模型V3.0_架构设计_实施底稿_V1.0_2026-11-30.md
+classDiagram
+    class L0_Baseline {
+        <<层0 基准层>>
+        Person
+        Family
+        ResourceTerritory
+        ResourceStatus
+    }
+
+    class L1_SemanticModel {
+        <<层1 业务语义模型·工具层>>
+        FIVE_LAYERS
+        SIX_ROOTS
+        GATE_SIX_DIMS
+        CHAIN6
+        LEI
+        TEN_VALUES
+        getFhesDimAbn() readonly
+    }
+
+    class L2_RawAlgorithms {
+        <<层2 原始算法层·零改动>>
+        layerScore()
+        liugenScore()
+        computeLEI()
+        gateScore()
+        getFhesDimAbn()
+        finishTanwei()
+    }
+
+    class L3_Normalizer {
+        <<层3 归一转换·闸门A>>
+        normalizeEvalProfile(snap)
+        health_0_100
+        null_means_no_data
+    }
+
+    class L4_GateB {
+        <<层4 双视角分叉·闸门B>>
+        gateB(view, callerUid, ownerUid)
+        customerView_filtered
+        consultantView_raw
+        b3CallerOwns() relay_readonly
+        setOwnsChecker(fn)
+    }
+
+    class L5_Delta {
+        <<层5 赋能度量层·V3.0-3 接口预留>>
+        PEI
+        FEI
+        delta
+        delta_equals_0_for_now
+    }
+
+    class L6_ResourceIndex {
+        <<层6 资源索引层>>
+        ResourceMap
+        fiveResources
+        threeStates
+        statusIsSemanticTranslation
+    }
+
+    class L7_Application {
+        <<层7 应用层·V3.0 新增>>
+        ActionCard
+        GapCard
+        VerifyMethods
+        ServiceSuggestion
+    }
+
+    class EvalSnap {
+        +number v
+        +string mid
+        +NormalizedProfile normalized
+        +RawSlots raw
+        +string algoVer
+        +number ts
+        +readEvalSnap(mid) EvalSnap
+    }
+
+    class RawSlots {
+        +lei
+        +gate
+        +dimAbn
+        +layer
+        +liugen
+        +tanwei
+    }
+
+    class NormalizedProfile {
+        +LeiNorm lei
+        +GateNorm gate
+        +Chain6Norm chain6
+        +LayerNorm layer
+        +LiugenNorm liugen
+        +TanweiNorm tanwei
+    }
+
+    class LeiNorm {
+        +number health
+        +boolean noData
+    }
+    class GateNorm {
+        +number health
+        +map dims
+        +boolean noData
+    }
+    class Chain6Norm {
+        +map dims
+        +boolean noData
+    }
+    class LayerNorm {
+        +number health
+        +map dims
+        +boolean noData
+    }
+    class LiugenNorm {
+        +number health
+        +map dims
+        +boolean noData
+    }
+    class TanweiNorm {
+        +map indices
+        +map hunpo
+        +boolean noData
+    }
+
+    class FHES_V30 {
+        <<window.FHES_V30 外置件>>
+        +deriveResourceMap(snap, normalized) ResourceMap
+        +deriveActionCard(rm, snap, normalized, mid) ActionCard
+        +deriveGapCard(rm, snap, normalized, ownerUid, callerUid) GapCard
+        +deriveVerifyMethods(gapResource, surveyRows) string[]
+        +gateB(view, callerUid, ownerUid) boolean
+        +setOwnsChecker(fn) void
+        +renderActionCard(mid) string
+        +renderVerifyMethods(mid) string
+        +renderGapCard(s, ownerUid) string
+        +__patched string[]
+    }
+
+    class ResourceMap {
+        +ResourceState intrinsic
+        +ResourceState relational
+        +ResourceState material
+        +ResourceState digital
+        +ResourceState spiritual
+    }
+
+    class ResourceState {
+        +string status
+        +number delta
+        +string source
+    }
+
+    class ActionCard {
+        +string targetResource
+        +string[] verifyMethod
+        +string weeklyAction
+        +string category
+        +string visibility
+    }
+
+    class GapCard {
+        +object gapResource
+        +RawTrace rawTrace
+        +string[] recommendScene
+        +string regulation
+        +string[] serviceAction
+        +string visibility
+    }
+
+    class RawTrace {
+        +object[] chain
+        +object layer
+        +object index
+        +object[] rawValue
+    }
+
+    class SurveyDictionary {
+        <<静态数据字典·零采集>>
+        +SURVEY_ROWS
+        +SURVEY_BOUNDS
+        +fiveColumnsOnly
+        +readonly
+    }
+
+    class ReportCarriers {
+        <<三类载体·出口数不变>>
+        +renderQuizSelfReport()
+        +rptPersonalReportHtml()
+        +renderTanweiResult()
+        +renderWendaoResult()
+        +renderWeiyishengResult()
+        +buildClientReport()
+    }
+
+    L0_Baseline <|-- L1_SemanticModel
+    L1_SemanticModel <|-- L2_RawAlgorithms
+    L2_RawAlgorithms --> L3_Normalizer : raw 六槽
+    L3_Normalizer --> EvalSnap : normalized + raw
+    EvalSnap *-- RawSlots
+    EvalSnap *-- NormalizedProfile
+    NormalizedProfile *-- LeiNorm
+    NormalizedProfile *-- GateNorm
+    NormalizedProfile *-- Chain6Norm
+    NormalizedProfile *-- LayerNorm
+    NormalizedProfile *-- LiugenNorm
+    NormalizedProfile *-- TanweiNorm
+    L3_Normalizer --> L6_ResourceIndex : 0-100 health
+    L6_ResourceIndex --> L7_Application : resourceMap
+    FHES_V30 ..> L6_ResourceIndex : deriveResourceMap
+    FHES_V30 ..> L7_Application : deriveActionCard / deriveGapCard
+    FHES_V30 ..> L4_GateB : gateB
+    L4_GateB ..> L1_SemanticModel : b3CallerOwns readonly
+    L5_Delta ..> ResourceState : delta=0 占位
+    SurveyDictionary ..> L7_Application : verifyMethod / weeklyAction / regulation
+    ResourceMap *-- ResourceState
+    L7_Application *-- ActionCard
+    L7_Application *-- GapCard
+    GapCard *-- RawTrace
+    ActionCard --> ReportCarriers : customer view
+    GapCard --> ReportCarriers : consultant view only
+    FHES_V30 ..> ReportCarriers : DOMContentLoaded 非侵入包裹

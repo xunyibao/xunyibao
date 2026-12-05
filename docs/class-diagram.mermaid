@@ -1,0 +1,79 @@
+classDiagram
+    class FamilyStore {
+        +int v = 2
+        +string activeId
+        +FamilyGroup[] groups
+        +object tombstones
+    }
+    class FamilyGroup {
+        +string id
+        +GroupMeta group
+        +Member[] members
+        +LogEntry[] logs
+        +ReportRecord[] history
+        +ReportRecord[] reportsHistory
+        +Removed[] removed
+        +long updatedAt
+    }
+    class Member {
+        +string id
+        +string name
+        +string relation
+        +string gender
+        +int age
+        +string role
+        +bool isMinor
+        +string phone
+        +long updatedAt
+        +TrainingTask[] trainingTasks
+    }
+    class TrainingTask {
+        +string id
+        +string memberId
+        +string title
+        +string desc
+        +string goal
+        +string freq
+        +long startAt
+        +long dueAt
+        +string status
+        +string createdBy
+        +long createdAt
+        +long updatedAt
+    }
+    class Checkin {
+        +string id
+        +string taskId
+        +string memberId
+        +string at
+        +string note
+        +bool done
+    }
+    class LogEntry {
+        +string at
+        +string type
+        +string text
+    }
+    class ReportRecord {
+        +string id
+        +string cycle
+        +string memberId
+        +string at
+        +object snapshot
+        +string summary
+        +AdvisorInterpretation advisorInterpretation
+    }
+    class AdvisorInterpretation {
+        +string text
+        +string[] highlights
+        +string by
+        +long at
+    }
+    FamilyStore "1" *-- "0..*" FamilyGroup : groups
+    FamilyGroup "1" *-- "1..*" Member : members
+    FamilyGroup "1" *-- "0..*" LogEntry : logs
+    FamilyGroup "1" *-- "0..*" ReportRecord : history
+    FamilyGroup "1" *-- "0..*" ReportRecord : reportsHistory
+    Member "1" *-- "0..*" TrainingTask : trainingTasks
+    FamilyGroup "1" *-- "0..*" Checkin : checkins
+    ReportRecord "1" *-- "0..1" AdvisorInterpretation : advisorInterpretation

@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+    participant U as 用户(创业者)
+    participant C as 客户端 fhes-workspace.html
+    participant CL as cl.database (云)
+    participant L as localStorage (wb_fhes_fbin_bank)
+    participant W as 顾问端 fhes-consultant-platform.html
+    participant API as /api/submit (云端写)
+
+    %% ===== 流一：客户端深度测评（E1 云优先 + 本地兜底，E4 纯洞察） =====
+    Note over U,C: 流一 · B01 双模式入口（普通 8 题 / 深度 136 题）
+    U->>C: 点击「深度创业测评」→ startBSheet('solo_deep', skuId, {deep:true})
+    C->>L: loadFbinBankCached() 先读本地缓存
+    alt 本地无缓存
+        C->>CL: fetchFbinBankCloud() → from('fhes_fbin_deep_bank').select().order('bank_version',desc).limit(1)
+        CL-->>C: bank 记录(map)
+        C->>L: 写入 wb_fhes_fbin_bank + bank_version(E3)
+    else 本地有缓存
+        L-->>C: bank（离线兜底，C0 不内联）
+    end
+    C-->>U: 渲染 136 题（sh.qs.forEach，t:'t' 文本 / 否则 radio）
+    U->>C: 逐题作答（r:1 缺答拦截）
+    U->>C: 提交 → submitBSheet('solo_deep', skuId, {deep:true})
+    C->>C: 收集 ans；opts.deep 分支
+    C->>C: spec.sheets['solo_deep']={ts,ans,deepEntrepreneur:true}  %% E4：不写 solopreneur/businessPain
+    C->>C: specKey(mid)+save(k,spec) 落库
+    C->>C: deepSubScores(mid) → qScore 复刻 L6974 → 15 子维均值
+    C->>C: clientFbinDeepEvidence(mid) → 15子维→5组→4维雷达+财富+派生energy_reserve
+    Note over C: D1 深度视图（E2）：renderL3FbinViewDeep 并列 ⑤·深度（renderL3FbinView 不动）
+    Note over C: D2 平衡红线（E6）：普通 energy_reserve 缺失时回退深度值（不覆盖基线）
+
+    %% ===== 流二：顾问端题库管理（唯一写方 + 版本互锁） =====
+    Note over W,API: 流二 · 顾问端下载/人工更新 + 种子 ingress（C 节 / DP9 / DP10）
+    W->>API: advisorOnlyGate() 校验顾问权限
+    W->>CL: 读 fhes_fbin_deep_bank（currentBankVersion）
+    CL-->>W: bank 当前版
+    W-->>W: fbinBankRender(bank) 查看 136 题 + subs 映射
+    W->>U: fbinBankExport(bank) → JSON 下载 + 可复制文本(□分隔)
+    Note over W,U: 顾问人工编辑（或读 assets/fbin_deep_bank.seed.json 初始 ingress）
+    U->>W: fbinBankImport(fileOrText) 文件上传 / 粘贴文本
+    W->>W: 结构校验(15子维/权重和≈1.0/136题qi完备) + 受限词自检(A6)
+    W->>W: bank_version = currentVersion + 1（E3 整数单调）
+    W->>API: apiPost('/api/submit/fhes_fbin_deep_bank', {id,kind:'fbin_deep_bank',map,ver:nextVer,at})  %% 复刻 B8 L1268
+    API-->>CL: 写入云表（整数 ver 仲裁）
+    API-->>W: 成功 → 提示「已下发云端，客户端下次拉取取最新版」
+    Note over C,CL: 客户端下次 fetchFbinBankCloud 拉取新 bank_version（E3 提示更新）

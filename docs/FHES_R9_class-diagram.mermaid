@@ -1,0 +1,51 @@
+classDiagram
+    class L2State {
+        +string _l2Tier = "l2TierOverview"
+        +string _l2RptTab = "family"
+    }
+    class FamConsensus {
+        +famConsensusInnerHtml(fm) string
+        +renderFamConsensus(fm) void
+    }
+    class L2Workbench {
+        +renderL2FamilyWorkbench() string
+        +l2MemberPanelHtml(fm) string
+        +l2OverviewHtml(fm) string
+        +l2TaskCenterHtml(fm) string
+        +l2ConsensusHtml(fm) string
+        +l2ReportSectionHtml(fm) string
+        +l2ProxyHtml(fm) string
+    }
+    class PersonalConvergence {
+        +applyR2Convergence() void
+        +switchHomeSub(sub) void
+    }
+    class ReportRouting {
+        +rptTabsHtml() string
+        +renderHomeReport() string
+        +renderHealthProfileOverview() string
+    }
+    class Nav {
+        +switchHomeTier(sub, tier) void
+    }
+    class RoleGate {
+        +canShowLevel(level) boolean
+    }
+    class Primitives {
+        <<reused, zero-change>>
+        +rptFamilyReportHtml() string
+        +famIndex(fm)
+        +rptFamilyCoverage(fm)
+        +rptMembersRings(html)
+        +rptFamilyCommon(fm)
+        +rptFamilyHeatHtml(fm)
+        +jianjiFamilyBannerHtml()
+        +gateLoad(id)
+    }
+    L2Workbench ..> FamConsensus : l2ConsensusHtml 调用 famConsensusInnerHtml
+    L2Workbench ..> Primitives : l2ReportSectionHtml 内联 rptFamilyReportHtml
+    L2Workbench ..> Nav : switchHomeTier('l2', tier)
+    PersonalConvergence ..> RoleGate : 闸门 canShowLevel('L2')
+    PersonalConvergence ..> FamConsensus : renderFamConsensus 仍写隐藏 #famConsensusBox
+    ReportRouting ..> L2Workbench : 家庭报告 tab 跳转 l2TierReport
+    L2State <.. L2Workbench : 读写 _l2Tier/_l2RptTab

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>探微三魂七魄与19项健康异常特征对应关系表</title>
+<style>
+  :root{
+    --ink:#2C3E2D; --ink-2:#4A5D4B; --paper:#F7F4EC; --card:#FFFFFF;
+    --line:#E3DCCB; --green:#2F6B4F; --green-bg:#E8F0E9;
+    --gold:#B98A2F; --gold-bg:#F6EFDD;
+    --red:#B34A3B; --red-bg:#F7E7E2;
+    --blue:#3A5A8C; --blue-bg:#E9EFF7;
+    --purple:#6B4E8E; --purple-bg:#F0EAF5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--paper); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei",sans-serif; line-height:1.7; padding:40px 20px 80px;}
+  .wrap{max-width:1080px; margin:0 auto;}
+  /* 头部 */
+  .hero{background:linear-gradient(135deg,#2F6B4F 0%,#3E7D5E 60%,#4C8F6E 100%); border-radius:20px; padding:42px 44px; color:#fff; margin-bottom:28px; position:relative; overflow:hidden;}
+  .hero::after{content:""; position:absolute; right:-60px; top:-60px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.08);}
+  .hero .tag{display:inline-block; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); padding:4px 14px; border-radius:99px; font-size:13px; letter-spacing:2px; margin-bottom:16px;}
+  .hero h1{font-size:32px; font-weight:800; letter-spacing:1px; margin-bottom:10px;}
+  .hero p{font-size:15px; color:rgba(255,255,255,.92); max-width:720px;}
+  .hero .meta{margin-top:18px; font-size:13px; color:rgba(255,255,255,.75); display:flex; gap:22px; flex-wrap:wrap;}
+  /* 概览卡片 */
+  .ov-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:32px;}
+  .ov-card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; text-align:center;}
+  .ov-card .num{font-size:30px; font-weight:800; color:var(--green);}
+  .ov-card .lb{font-size:13px; color:var(--ink-2); margin-top:2px;}
+  /* 区块 */
+  .sec{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:26px 28px; margin-bottom:24px;}
+  .sec-head{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
+  .sec-head .ic{width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px;}
+  .sec-head h2{font-size:20px; font-weight:800;}
+  .sec-head .sub{font-size:13px; color:var(--ink-2);}
+  .sec-desc{font-size:13.5px; color:var(--ink-2); margin:4px 0 18px 54px;}
+  /* 表格 */
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th{background:var(--green-bg); color:var(--green); font-weight:700; text-align:left; padding:10px 12px; border:1px solid var(--line); white-space:nowrap;}
+  td{border:1px solid var(--line); padding:10px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#FAF8F1;}
+  .c3{font-weight:700; white-space:nowrap;}
+  .cnt{display:inline-block; background:var(--green-bg); color:var(--green); border-radius:99px; padding:0 10px; font-size:12px; font-weight:700; white-space:nowrap;}
+  .chip{display:inline-block; border-radius:6px; padding:1px 8px; font-size:12px; margin:1px 3px 1px 0; white-space:nowrap;}
+  .chip.core{background:var(--red-bg); color:var(--red);}
+  .chip.sup{background:var(--blue-bg); color:var(--blue);}
+  .sig{font-size:12.5px; color:var(--ink-2); line-height:1.6;}
+  .warn{font-size:12px; color:var(--gold); background:var(--gold-bg); border-radius:6px; padding:0 6px; white-space:nowrap;}
+  /* 覆盖矩阵 */
+  .mx{font-size:12.5px;}
+  .mx td,.mx th{padding:8px 10px; text-align:center; white-space:nowrap;}
+  .mx td:first-child,.mx th:first-child{text-align:left;}
+  .ok{color:var(--green); font-weight:700;}
+  .no{color:#B8B0A0; font-weight:700;}
+  .note{font-size:12.5px; color:var(--ink-2); background:var(--gold-bg); border-radius:10px; padding:12px 16px; margin-top:14px; line-height:1.8;}
+  .foot{margin-top:26px; text-align:center; font-size:12px; color:#A89E8C;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 头部 -->
+  <div class="hero">
+    <div class="tag">探微 · 身心根基扫描 · 内部口径</div>
+    <h1>三魂七魄 ↔ 19项健康异常特征 对应关系表</h1>
+    <p>探微自查 149 题（拆分版题库）按 <b>22 个三级维度</b>归组，映射到健康自查 19 项（13 核心 + 6 补充）。当探微某题自评 ≥3 分命中推送时，可据此回查「健康自查」中对应项目，判断两项测试结果是否一致。</p>
+    <div class="meta">
+      <span>数据源：《探微_自查数据库_拆分版.xlsx》149 题（t1~t149）</span>
+      <span>口径：《FHES双体系融合评分标准 V2.0》</span>
+      <span>版本：V1.0 · 2026-08-13</span>
+    </div>
+  </div>
+
+  <!-- 概览 -->
+  <div class="ov-grid">
+    <div class="ov-card"><div class="num">149</div><div class="lb">探微总题数</div></div>
+    <div class="ov-card"><div class="num">22</div><div class="lb">三级维度（level3）</div></div>
+    <div class="ov-card"><div class="num">16/19</div><div class="lb">覆盖健康自查项</div></div>
+    <div class="ov-card"><div class="num">3</div><div class="lb">未覆盖（S16/S18/S19）</div></div>
+  </div>
+
+  <!-- 一、三魂 -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="ic" style="background:var(--blue-bg);">🧭</div>
+      <div>
+        <h2>一、三魂 · 元神清明度</h2>
+        <div class="sub">客户端合规名：内在感知与思维状态 · 本源维度</div>
+      </div>
+    </div>
+    <div class="sec-desc">共 <b>64 题</b>，覆盖 9 个三级维度。反映精神、认知、动机、自我与意义层面的状态，主要对应 19 项中偏<b>精神/心理</b>的项目。</div>
+    <table>
+      <tr><th style="width:120px;">探微三级维度（level3）</th><th style="width:70px;">题量</th><th>对应 19 项健康异常特征</th><th>探微信号（≥3分命中）</th></tr>
+      <tr>
+        <td class="c3">胎光 · 生命活力意志</td><td><span class="cnt">6 题</span></td>
+        <td><span class="chip core">S03 精力透支 🔋</span><span class="chip core">S12 动力缺失 📉</span></td>
+        <td class="sig">生命活力下降、意志消沉、晨起乏力感 —— 对应精力透支与动力缺失</td>
+      </tr>
+      <tr>
+        <td class="c3">爽灵 · 智慧直觉</td><td><span class="cnt">8 题</span></td>
+        <td><span class="chip core">S10 认知模糊 🧠</span></td>
+        <td class="sig">思维迟钝、直觉失灵、决策困难 —— 对应认知模糊</td>
+      </tr>
+      <tr>
+        <td class="c3">幽精 · 本能平衡度</td><td><span class="cnt">7 题</span></td>
+        <td><span class="chip core">S02 情绪波动 🌊</span><span class="chip sup">S14 饮食偏嗜 🍬</span><span class="chip sup">S15 成瘾倾向 🎮</span></td>
+        <td class="sig">本能欲望失衡、情绪化进食、依赖倾向 —— 对应情绪波动与饮食/成瘾</td>
+      </tr>
+      <tr>
+        <td class="c3">识神干扰度（反向）</td><td><span class="cnt">8 题</span></td>
+        <td><span class="chip core">S10 认知模糊 🧠</span><span class="chip core">S01 睡眠异常 😴</span></td>
+        <td class="sig">思维杂念多、睡前反刍、注意力涣散 —— 对应认知模糊与睡眠异常</td>
+      </tr>
+      <tr>
+        <td class="c3">静心入定能力</td><td><span class="cnt">7 题</span></td>
+        <td><span class="chip core">S02 情绪波动 🌊</span><span class="chip core">S10 认知模糊 🧠</span></td>
+        <td class="sig">难以平静、烦躁易怒、心神不宁 —— 对应情绪波动与认知模糊</td>
+      </tr>
+      <tr>
+        <td class="c3">内在指引感知度</td><td><span class="cnt">8 题</span></td>
+        <td><span class="chip core">S13 意义感缺失 🌫️</span></td>
+        <td class="sig">内在方向感弱、价值感模糊 —— 对应意义感缺失</td>
+      </tr>
+      <tr>
+        <td class="c3">灵性体验频率</td><td><span class="cnt">7 题</span></td>
+        <td><span class="chip core">S13 意义感缺失 🌫️</span></td>
+        <td class="sig">缺乏心流/高峰体验、生活平淡无感 —— 对应意义感缺失</td>
+      </tr>
+      <tr>
+        <td class="c3">精元管理意识</td><td><span class="cnt">7 题</span></td>
+        <td><span class="chip core">S03 精力透支 🔋</span></td>
+        <td class="sig">精力管理失控、透支式消耗 —— 对应精力透支</td>
+      </tr>
+      <tr>
+        <td class="c3">收束题 · 自我评价</td><td><span class="cnt">6 题</span></td>
+        <td><span class="chip core">S12 动力缺失 📉</span><span class="chip core">S13 意义感缺失 🌫️</span></td>
+        <td class="sig">自我评价偏低、行动力减退 —— 对应动力缺失与意义感缺失</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- 二、七魄 -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="ic" style="background:var(--green-bg);">⚡</div>
+      <div>
+        <h2>二、七魄 · 身心投射</h2>
+        <div class="sub">客户端合规名：身体系统功能画像 · 身体维度</div>
+      </div>
+    </div>
+    <div class="sec-desc">共 <b>55 题</b>，覆盖 7 个三级维度（对应七魄系统）。反映各身体系统的功能状态，主要对应 19 项中偏<b>身体/生理</b>的项目。</div>
+    <table>
+      <tr><th style="width:120px;">探微三级维度（level3）</th><th style="width:70px;">题量</th><th>对应 19 项健康异常特征</th><th>探微信号（≥3分命中）</th></tr>
+      <tr>
+        <td class="c3">尸狗魄 · 睡眠警觉系统</td><td><span class="cnt">8 题</span></td>
+        <td><span class="chip core">S01 睡眠异常 😴</span></td>
+        <td class="sig">入睡困难、易醒多梦、睡眠警觉过高 —— 对应睡眠异常</td>
+      </tr>
+      <tr>
+        <td class="c3">伏矢魄 · 消化转化系统</td><td><span class="cnt">8 题</span></td>
+        <td><span class="chip core">S04 消化不适 🍽️</span></td>
+        <td class="sig">腹胀、胃部不适、吸收转化弱 —— 对应消化不适</td>
+      </tr>
+      <tr>
+        <td class="c3">雀阴魄 · 生殖能量系统</td><td><span class="cnt">7 题</span></td>
+        <td><span class="chip core">S08 代谢异常 ⚖️</span></td>
+        <td class="sig">精力恢复慢、生殖/内分泌能量失衡 —— 对应代谢异常</td>
+      </tr>
+      <tr>
+        <td class="c3">吞贼魄 · 免疫清除系统</td><td><span class="cnt">8 题</span></td>
+        <td><span class="chip core">S09 免疫低下 🛡️</span></td>
+        <td class="sig">易感冒、恢复缓慢、防御力弱 —— 对应免疫低下</td>
+      </tr>
+      <tr>
+        <td class="c3">非毒魄 · 散结化解系统</td><td><span class="cnt">8 题</span></td>
+        <td><span class="chip core">S05 疼痛不适 💢</span></td>
+        <td class="sig">局部酸胀、结节感、慢性疼痛 —— 对应疼痛不适（疼痛锚点）</td>
+      </tr>
+      <tr>
+        <td class="c3">除秽魄 · 净化代谢系统</td><td><span class="cnt">8 题</span></td>
+        <td><span class="chip core">S08 代谢异常 ⚖️</span><span class="chip core">S07 皮肤问题 🧴</span></td>
+        <td class="sig">代谢废物堆积、皮肤暗沉/出痘 —— 对应代谢异常与皮肤问题</td>
+      </tr>
+      <tr>
+        <td class="c3">臭肺魄 · 呼吸节律系统</td><td><span class="cnt">8 题</span></td>
+        <td><span class="chip core">S06 呼吸异常 🫁</span></td>
+        <td class="sig">呼吸浅促、胸闷气短、节律不调 —— 对应呼吸异常</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- 三、关系家庭家族事业链 -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="ic" style="background:var(--purple-bg);">🕸️</div>
+      <div>
+        <h2>三、关系 / 家庭 / 家族 / 事业链</h2>
+        <div class="sub">社会与环境维度（行为/环境类）</div>
+      </div>
+    </div>
+    <div class="sec-desc">共 <b>30 题</b>（六链各 5 题），覆盖 6 个三级维度。反映社会支持、压力与意义来源，主要对应 19 项中的<b>社会/压力/情绪</b>类项目。</div>
+    <table>
+      <tr><th style="width:120px;">探微三级维度（level3）</th><th style="width:70px;">题量</th><th>对应 19 项健康异常特征</th><th>探微信号（≥3分命中）</th></tr>
+      <tr>
+        <td class="c3">核心支持者评估</td><td><span class="cnt">5 题</span></td>
+        <td><span class="chip core">S11 社交回避 🚪</span></td>
+        <td class="sig">缺乏可依靠的核心关系、疏离独处 —— 对应社交回避</td>
+      </tr>
+      <tr>
+        <td class="c3">消耗性关系识别</td><td><span class="cnt">5 题</span></td>
+        <td><span class="chip core">S02 情绪波动 🌊</span><span class="chip core">S11 社交回避 🚪</span></td>
+        <td class="sig">关系中内耗严重、被迫社交 —— 对应情绪波动与社交回避</td>
+      </tr>
+      <tr>
+        <td class="c3">核心家庭状态</td><td><span class="cnt">5 题</span></td>
+        <td><span class="chip core">S02 情绪波动 🌊</span><span class="chip sup">S17 工作压力 💼</span></td>
+        <td class="sig">家庭氛围紧绷、责任压力传导 —— 对应情绪波动与工作压力</td>
+      </tr>
+      <tr>
+        <td class="c3">家族位置确认</td><td><span class="cnt">5 题</span></td>
+        <td><span class="chip core">S13 意义感缺失 🌫️</span></td>
+        <td class="sig">家族归属感弱、身份定位模糊 —— 对应意义感缺失</td>
+      </tr>
+      <tr>
+        <td class="c3">职业定位清晰度</td><td><span class="cnt">5 题</span></td>
+        <td><span class="chip core">S12 动力缺失 📉</span><span class="chip sup">S17 工作压力 💼</span></td>
+        <td class="sig">职业方向迷茫、工作倦怠 —— 对应动力缺失与工作压力</td>
+      </tr>
+      <tr>
+        <td class="c3">工作能量收支</td><td><span class="cnt">5 题</span></td>
+        <td><span class="chip sup">S17 工作压力 💼</span><span class="chip core">S03 精力透支 🔋</span></td>
+        <td class="sig">工作耗能大于回血、持续透支 —— 对应工作压力与精力透支</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- 四、覆盖矩阵 -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="ic" style="background:var(--gold-bg);">🗺️</div>
+      <div>
+        <h2>四、19 项覆盖矩阵</h2>
+        <div class="sub">探微题库 ↔ 健康自查 19 项对应覆盖情况</div>
+      </div>
+    </div>
+    <table class="mx">
+      <tr><th>编号</th><th>健康自查 19 项</th><th>性质</th><th>探微覆盖</th><th>关联探微三级维度</th></tr>
+      <tr><td>S01</td><td>睡眠异常 😴</td><td>核心</td><td class="ok">✔</td><td>尸狗魄 · 睡眠警觉系统 / 识神干扰度</td></tr>
+      <tr><td>S02</td><td>情绪波动 🌊</td><td>核心</td><td class="ok">✔</td><td>幽精 · 本能平衡度 / 静心入定 / 消耗性关系 / 核心家庭状态</td></tr>
+      <tr><td>S03</td><td>精力透支 🔋</td><td>核心</td><td class="ok">✔</td><td>胎光 · 生命活力意志 / 精元管理意识 / 工作能量收支</td></tr>
+      <tr><td>S04</td><td>消化不适 🍽️</td><td>核心</td><td class="ok">✔</td><td>伏矢魄 · 消化转化系统</td></tr>
+      <tr><td>S05</td><td>疼痛不适 💢</td><td>核心</td><td class="ok">✔</td><td>非毒魄 · 散结化解系统</td></tr>
+      <tr><td>S06</td><td>呼吸异常 🫁</td><td>核心</td><td class="ok">✔</td><td>臭肺魄 · 呼吸节律系统</td></tr>
+      <tr><td>S07</td><td>皮肤问题 🧴</td><td>核心</td><td class="ok">✔</td><td>除秽魄 · 净化代谢系统</td></tr>
+      <tr><td>S08</td><td>代谢异常 ⚖️</td><td>核心</td><td class="ok">✔</td><td>雀阴魄 · 生殖能量系统 / 除秽魄 · 净化代谢系统</td></tr>
+      <tr><td>S09</td><td>免疫低下 🛡️</td><td>核心</td><td class="ok">✔</td><td>吞贼魄 · 免疫清除系统</td></tr>
+      <tr><td>S10</td><td>认知模糊 🧠</td><td>核心</td><td class="ok">✔</td><td>爽灵 · 智慧直觉 / 识神干扰度 / 静心入定</td></tr>
+      <tr><td>S11</td><td>社交回避 🚪</td><td>核心</td><td class="ok">✔</td><td>核心支持者评估 / 消耗性关系识别</td></tr>
+      <tr><td>S12</td><td>动力缺失 📉</td><td>核心</td><td class="ok">✔</td><td>胎光 · 生命活力意志 / 收束题 · 自我评价 / 职业定位清晰度</td></tr>
+      <tr><td>S13</td><td>意义感缺失 🌫️</td><td>核心</td><td class="ok">✔</td><td>内在指引感知度 / 灵性体验频率 / 收束题 / 家族位置确认</td></tr>
+      <tr><td>S14</td><td>饮食偏嗜 🍬</td><td>补充</td><td class="ok">✔</td><td>幽精 · 本能平衡度</td></tr>
+      <tr><td>S15</td><td>成瘾倾向 🎮</td><td>补充</td><td class="ok">✔</td><td>幽精 · 本能平衡度</td></tr>
+      <tr><td>S16</td><td>环境适应 🏔️</td><td>补充</td><td class="no">✘ 未覆盖</td><td>—（探微题库无对应维度）</td></tr>
+      <tr><td>S17</td><td>工作压力 💼</td><td>补充</td><td class="ok">✔</td><td>核心家庭状态 / 职业定位清晰度 / 工作能量收支</td></tr>
+      <tr><td>S18</td><td>季节敏感 🍂</td><td>补充</td><td class="no">✘ 未覆盖</td><td>—（探微题库无对应维度）</td></tr>
+      <tr><td>S19</td><td>运动不足 🏃</td><td>补充</td><td class="no">✘ 未覆盖</td><td>—（探微题库无对应维度）</td></tr>
+    </table>
+    <div class="note">
+      📌 <b>说明</b>：① 红色徽章 = 13 项核心特征，蓝色徽章 = 6 项补充特征；② 未覆盖的 S16 环境适应 / S18 季节敏感 / S19 运动不足 在探微题库（拆分版）中无对应三级维度，回查逻辑会自动跳过，不影响推送；③ 对应关系已在代码中以 <code>TANWEI_19_MAP</code> 落地（22 个 level3 全映射），供结果页「关联健康自查」区块驱动回查。
+    </div>
+  </div>
+
+  <div class="foot">探微 · 身心根基扫描 — 三魂七魄与19项对应关系表 V1.0 · 生成于 2026-08-13</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FHES双体系融合评分标准 V2.0</title>
+<style>
+:root { --bg: #FAF8F5; --card: #fff; --text: #333; --t2: #666; --b: #E0E0E0; --r: 10px; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Microsoft YaHei","PingFang SC",sans-serif; background: var(--bg); color: var(--text); line-height: 1.85; font-size: 14px; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+.hero { text-align: center; padding: 40px 24px; background: linear-gradient(135deg,#2D8B6F,#3A7BD5); color: #fff; border-radius: var(--r); margin-bottom: 28px; }
+.hero h1 { font-size: 28px; margin-bottom: 8px; }
+.hero .meta { font-size: 13px; opacity: .85; }
+.section { background: var(--card); border-radius: var(--r); box-shadow: 0 2px 12px rgba(0,0,0,.06); padding: 28px 30px; margin-bottom: 22px; }
+.section h2 { font-size: 20px; border-bottom: 3px solid; padding-bottom: 10px; margin-bottom: 20px; }
+h2.cg { color: #2D8B6F; border-color: #2D8B6F; }
+h2.cb { color: #3A7BD5; border-color: #3A7BD5; }
+h2.cp { color: #7C3AED; border-color: #7C3AED; }
+h2.co { color: #E65100; border-color: #E65100; }
+h2.cr { color: #C62828; border-color: #C62828; }
+h3 { font-size: 16px; color: #444; margin: 22px 0 12px; padding-left: 8px; border-left: 3px solid #2D8B6F; }
+h4 { font-size: 14px; color: #555; margin: 16px 0 8px; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+th { background: #2D8B6F; color: #fff; padding: 10px 12px; text-align: center; font-weight: 600; }
+td { padding: 9px 12px; border: 1px solid var(--b); vertical-align: top; }
+tr:nth-child(even) td { background: #FAFCFA; }
+.info-box { padding: 14px 18px; border-radius: 8px; margin: 14px 0; font-size: 13px; }
+.i-green { background: #E8F5E9; border-left: 4px solid #2D8B6F; }
+.i-blue { background: #E3F2FD; border-left: 4px solid #3A7BD5; }
+.i-orange { background: #FFF3E0; border-left: 4px solid #E65100; }
+.i-red { background: #FCE4EC; border-left: 4px solid #C62828; }
+.i-purple { background: #F3E5F5; border-left: 4px solid #7C3AED; }
+.code { font-family: "Consolas","Courier New",monospace; background: #F5F5F5; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+.formula-block { background: #F5F7FA; border: 1px dashed #ccc; border-radius: 8px; padding: 16px 20px; margin: 12px 0; font-size: 13px; }
+.formula-block .title { font-weight: bold; color: #2D8B6F; margin-bottom: 8px; }
+.rank-badge { display: inline-block; padding: 4px 12px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.card { border: 1px solid var(--b); border-radius: 8px; padding: 16px; }
+.card .ct { font-weight: bold; font-size: 14px; margin-bottom: 6px; }
+.na { color: #999; font-style: italic; }
+.em { color: #C62828; font-weight: 600; }
+@media print { .container { max-width: 100%; } .section { break-inside: avoid; border: 1px solid #ccc; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ===== 封面 ===== -->
+<div class="hero">
+    <h1>FHES双体系融合评分标准 V2.0</h1>
+    <div class="meta">询祐阁 · FHES家庭健康赋能系统 · 内部机密文档</div>
+    <div class="meta">与《评分体系审查报告》完全对齐 · 2026-08-11 终版</div>
+</div>
+
+<!-- ===== 一、评分体系总览 ===== -->
+<div class="section">
+<h2 class="cg">一、评分体系总览</h2>
+
+<h3>1.1 双轨道架构</h3>
+<div class="grid-2">
+    <div class="card" style="border-top: 3px solid #2D8B6F;">
+        <div class="ct" style="color:#2D8B6F;">轨道A：生活化指数评分（客户端可见）</div>
+        <p style="font-size:13px;color:var(--t2);">
+            六大生活化指数 0-100分制<br>
+            → 映射4级段位（满格/充足/预警/失衡）<br>
+            → 客户看到：指数得分+段位+解释话术<br>
+            → <b>总分段位（5级）</b>用于整体画像
+        </p>
+    </div>
+    <div class="card" style="border-top: 3px solid #3A7BD5;">
+        <div class="ct" style="color:#3A7BD5;">轨道B：六维本源评分（顾问端可见）</div>
+        <p style="font-size:13px;color:var(--t2);">
+            六大本源维度 × 46子维度 0-100%制<br>
+            → 映射为区间颜色（健康/关注/预警/危险）<br>
+            → 顾问看到：本源维度分+风险信号+调节建议<br>
+            → <b>交叉验证矩阵</b>用于根因定位
+        </p>
+    </div>
+</div>
+
+<h3>1.2 评分原则</h3>
+<div class="info-box i-green">
+<strong>核心原则：</strong>
+<ol style="margin: 8px 0 0 18px;">
+    <li><b>0-100统一量纲：</b>所有评分最终归一化到0-100分，保证跨维度可比</li>
+    <li><b>双轨独立计算、交叉验证：</b>生活化指数从问卷计算，六维本源从底层数据汇总，两者独立但通过本源链映射交叉验证</li>
+    <li><b>分级展示：</b>客户端只看到指数段位+解释话术（非诊断性），顾问端看到完整六维数据和风险信号</li>
+    <li><b>动态权重：</b>总分段位根据人生阶段（筑基/破局/融通）采用不同权重组合</li>
+    <li><b>风险触发：</b>任一指数 &lt;50分（失衡）自动触发转介提示</li>
+</ol>
+</div>
+</div>
+
+<!-- ===== 二、生活化指数评分体系（轨道A） ===== -->
+<div class="section">
+<h2 class="cg">二、轨道A — 生活化指数评分体系（客户端可见）</h2>
+
+<h3>2.1 六大生活化指数评分结构</h3>
+<p style="font-size:13px;color:var(--t2);margin-bottom:12px;">每个指数总分100分，由若干子类别加权合成。以下与《评分体系审查报告》完全对齐。</p>
+
+<table>
+<tr><th style="width:6%;">序号</th><th style="width:14%;">生活化指数</th><th style="width:40%;">评分结构（子类别 → 权重占比）</th><th style="width:20%;">映射本源链</th><th style="width:20%;">4级段位区间</th></tr>
+
+<tr>
+<td style="text-align:center;">1</td>
+<td style="font-weight:bold;color:#2D8B6F;">身心和谐</td>
+<td>基础分(自我和谐) 40分 + 关系分(关系和谐) 30分 + 生态分(生态和谐) 30分 = <b>100分</b></td>
+<td>生命本源链 / 家庭链 / 关键关系链</td>
+<td style="font-size:12px;">
+    <span class="rank-badge" style="background:#2D8B6F;">85-100 满格</span><br>
+    <span class="rank-badge" style="background:#66BB6A;">70-84 充足</span><br>
+    <span class="rank-badge" style="background:#FFB74D;">50-69 预警</span><br>
+    <span class="rank-badge" style="background:#E86A6A;">&lt;50 失衡</span>
+</td>
+</tr>
+
+<tr>
+<td style="text-align:center;">2</td>
+<td style="font-weight:bold;color:#E8A040;">活力指数</td>
+<td>温度基线 25分 + 基础电量 25分 + 收支平衡 25分 + 恢复弹性 25分 = <b>100分</b></td>
+<td>身体能量链 / 生命本源链</td>
+<td style="font-size:12px;">
+    <span class="rank-badge" style="background:#2D8B6F;">85-100 满格</span><br>
+    <span class="rank-badge" style="background:#66BB6A;">70-84 充足</span><br>
+    <span class="rank-badge" style="background:#FFB74D;">50-69 低电</span><br>
+    <span class="rank-badge" style="background:#E86A6A;">&lt;50 耗尽</span>
+</td>
+</tr>
+
+<tr>
+<td style="text-align:center;">3</td>
+<td style="font-weight:bold;color:#3A7BD5;">自我成长</td>
+<td>反思力 30分 + 行动力 40分 + 进化力 30分 = <b>100分</b></td>
+<td>生命本源链 / 事业链</td>
+<td style="font-size:12px;">
+    <span class="rank-badge" style="background:#2D8B6F;">85-100 满格</span><br>
+    <span class="rank-badge" style="background:#66BB6A;">70-84 充足</span><br>
+    <span class="rank-badge" style="background:#FFB74D;">50-69 预警</span><br>
+    <span class="rank-badge" style="background:#E86A6A;">&lt;50 停滞</span>
+</td>
+</tr>
+
+<tr>
+<td style="text-align:center;">4</td>
+<td style="font-weight:bold;color:#D4A843;">生活丰盈度</td>
+<td>资产存量 40分 + 资产流量 40分 + 财富心智 20分 = <b>100分</b></td>
+<td>事业链 / 家族链 / 关键关系链</td>
+<td style="font-size:12px;">
+    <span class="rank-badge" style="background:#2D8B6F;">85-100 满格</span><br>
+    <span class="rank-badge" style="background:#66BB6A;">70-84 充足</span><br>
+    <span class="rank-badge" style="background:#FFB74D;">50-69 预警</span><br>
+    <span class="rank-badge" style="background:#E86A6A;">&lt;50 匮乏</span>
+</td>
+</tr>
+
+<tr>
+<td style="text-align:center;">5</td>
+<td style="font-weight:bold;color:#8E44AD;">洞察判断力</td>
+<td>感知力 40分 + 理解力 30分 + 行动力 30分 = <b>100分</b></td>
+<td>事业链 / 关键关系链</td>
+<td style="font-size:12px;">
+    <span class="rank-badge" style="background:#2D8B6F;">85-100 满格</span><br>
+    <span class="rank-badge" style="background:#66BB6A;">70-84 充足</span><br>
+    <span class="rank-badge" style="background:#FFB74D;">50-69 预警</span><br>
+    <span class="rank-badge" style="background:#E86A6A;">&lt;50 失焦</span>
+</td>
+</tr>
+
+<tr>
+<td style="text-align:center;">6</td>
+<td style="font-weight:bold;color:#E86A6A;">社会影响力</td>
+<td>价值分 40分 + 链接分 30分 + 贡献分 30分 = <b>100分</b></td>
+<td>事业链 / 关键关系链 / 家族链</td>
+<td style="font-size:12px;">
+    <span class="rank-badge" style="background:#2D8B6F;">85-100 满格</span><br>
+    <span class="rank-badge" style="background:#66BB6A;">70-84 充足</span><br>
+    <span class="rank-badge" style="background:#FFB74D;">50-69 预警</span><br>
+    <span class="rank-badge" style="background:#E86A6A;">&lt;50 边缘</span>
+</td>
+</tr>
+</table>
+
+<div class="info-box i-blue">
+<strong>与审查报告对齐说明：</strong>4级段位区间为 85-100 / 70-84 / 50-69 / &lt;50，与《评分体系审查报告》第235行"六大维度段位区间全部一致"完全对齐。
+</div>
+
+<h3>2.2 评分公式（三步法）</h3>
+
+<div class="formula-block">
+<div class="title">Step 1 — 题目级：原始分标准化</div>
+<code>单项标准化得分 = (原始分 - 量表最小值) / (量表最大值 - 量表最小值) &times; 100</code>
+<p style="margin-top:6px;font-size:12px;color:var(--t2);">
+示例：5级Likert量表（1-5分），某题得分为4 → (4-1)/(5-1)&times;100 = 75分<br>
+示例：10级量表（0-10分），某题得分为7 → (7-0)/(10-0)&times;100 = 70分
+</p>
+</div>
+
+<div class="formula-block">
+<div class="title">Step 2 — 子类别级：加权汇总</div>
+<code>子类别得分 = (&Sigma; 该子类别下各题标准化得分) / 题目数</code><br>
+<code>子类别贡献分 = 子类别得分 &times; 该子类别在指数内权重</code>
+<p style="margin-top:6px;font-size:12px;color:var(--t2);">
+示例：活力指数-温度基线(权重25%)内含5题，各题标准化得分均值为80 → 贡献分 = 80&times;0.25 = 20
+</p>
+</div>
+
+<div class="formula-block">
+<div class="title">Step 3 — 指数级：子类别贡献分加总</div>
+<code>生活化指数总分 = &Sigma;(各子类别贡献分)</code><br>
+<code>指数段位 = 根据总分查找对应4级段位区间</code>
+<p style="margin-top:6px;font-size:12px;color:var(--t2);">
+示例：活力指数 = 温度基线(20) + 基础电量(18) + 收支平衡(15) + 恢复弹性(22) = 75分 → <b>充足状态</b>
+</p>
+</div>
+
+<h3>2.3 总分段位（5级）</h3>
+<p style="font-size:13px;color:var(--t2);margin-bottom:10px;">六大指数按动态权重加权后得到总分段位。5级区间与《评分体系审查报告》第262行完全对齐。</p>
+
+<table>
+<tr><th>段位名称</th><th>图标</th><th>分数区间</th><th>颜色</th><th>适用解读</th><th>推荐行动</th></tr>
+<tr><td><b>化境</b></td><td>👑</td><td>90-100</td><td style="color:#D4A843;">金</td><td>各方面达到高度和谐统一，具备内在稳定性和外部影响力</td><td>保持+分享+导师角色</td></tr>
+<tr><td><b>通透</b></td><td>💎</td><td>80-89</td><td style="color:#2D8B6F;">绿</td><td>多数维度处于健康状态，自我觉察清晰，生活基本顺畅</td><td>精细调优+目标升级</td></tr>
+<tr><td><b>觉醒</b></td><td>🧭</td><td>70-79</td><td style="color:#3A7BD5;">蓝</td><td>开始觉察问题但尚未系统解决，处于"知道但做不到"阶段</td><td>专项调查+定点突破</td></tr>
+<tr><td><b>探索</b></td><td>🔦</td><td>60-69</td><td style="color:#8E8E8E;">灰</td><td>存在明显短板，生活多个方面有困扰，需系统诊断</td><td>全维评估+顾问介入</td></tr>
+<tr><td><b>蛰伏</b></td><td>🌙</td><td>&lt;60</td><td style="color:#E86A6A;">红</td><td>多项指标严重失衡，生活功能显著受损，需紧急干预</td><td>深度干预+转介评估</td></tr>
+</table>
+</div>
+
+<!-- ===== 三、三大动态权重模型 ===== -->
+<div class="section">
+<h2 class="co">三、三大动态权重模型（总分段位计算）</h2>
+<p style="font-size:13px;color:var(--t2);margin-bottom:14px;">与《评分体系审查报告》第261-303行完全对齐。根据客户人生阶段选择对应权重模型。</p>
+
+<table>
+<tr><th style="width:10%;">模型</th><th style="width:18%;">适用人群</th><th style="width:10%;">身心和谐</th><th style="width:10%;">活力指数</th><th style="width:10%;">自我成长</th><th style="width:10%;">生活丰盈度</th><th style="width:10%;">洞察判断力</th><th style="width:10%;">社会影响力</th><th style="width:12%;">合计</th></tr>
+<tr style="background:#E8F5E9;">
+    <td><b>筑基期</b></td>
+    <td>青年 / 初创 / 疲惫者<br><span style="font-size:11px;color:var(--t2);">核心任务：稳住基本盘</span></td>
+    <td style="text-align:center;">25%</td>
+    <td style="text-align:center;">25%</td>
+    <td style="text-align:center;">20%</td>
+    <td style="text-align:center;">10%</td>
+    <td style="text-align:center;">10%</td>
+    <td style="text-align:center;">10%</td>
+    <td style="text-align:center;"><b>100%</b></td>
+</tr>
+<tr style="background:#E3F2FD;">
+    <td><b>破局期</b></td>
+    <td>中年 / 转型 / 突破者<br><span style="font-size:11px;color:var(--t2);">核心任务：突出优势突围</span></td>
+    <td style="text-align:center;">5%*</td>
+    <td style="text-align:center;">10%</td>
+    <td style="text-align:center;">20%</td>
+    <td style="text-align:center;">15%</td>
+    <td style="text-align:center;">25%</td>
+    <td style="text-align:center;">25%</td>
+    <td style="text-align:center;"><b>100%</b></td>
+</tr>
+<tr style="background:#FFF8E1;">
+    <td><b>融通期</b></td>
+    <td>成熟 / 企业家 / 圆满者<br><span style="font-size:11px;color:var(--t2);">核心任务：全面升级平衡</span></td>
+    <td style="text-align:center;">20%</td>
+    <td style="text-align:center;">15%</td>
+    <td style="text-align:center;">15%</td>
+    <td style="text-align:center;">20%</td>
+    <td style="text-align:center;">10%</td>
+    <td style="text-align:center;">20%</td>
+    <td style="text-align:center;"><b>100%</b></td>
+</tr>
+</table>
+
+<div class="info-box i-orange">
+<strong>* 破局期权重下限规则（与审查报告第264行对齐）：</strong><br>
+破局期身心和谐权重 5%，但当身心和谐得分 &lt; 50 时，自动提升至 10%（从洞察判断力扣除5%）。确保短板维度不被忽视。
+</div>
+
+<div class="formula-block">
+<div class="title">总分段位计算公式</div>
+<code>总分段位 = &Sigma;(生活化指数i得分 &times; 权重模型[i]) </code><br>
+<code>总分段位名称 = 根据总分段位查找5级区间（化境/通透/觉醒/探索/蛰伏）</code>
+<p style="margin-top:6px;font-size:12px;color:var(--t2);">
+示例(筑基期)：身心和谐(72&times;0.25) + 活力(65&times;0.25) + 成长(58&times;0.20) + 丰盈(70&times;0.10) + 洞察(62&times;0.10) + 影响(55&times;0.10) = 64.55 → <b>探索段位</b>
+</p>
+</div>
+</div>
+
+<!-- ===== 四、六维本源评分体系（轨道B） ===== -->
+<div class="section">
+<h2 class="cb">四、轨道B — 六维本源评分体系（顾问端可见）</h2>
+
+<h3>4.1 六大本源维度与子维度结构</h3>
+<p style="font-size:13px;color:var(--t2);margin-bottom:12px;">六维本源映射：从生活化指数的每个子类别→反向映射到本源链→本源维度→子维度。</p>
+
+<table>
+<tr><th>本源维度</th><th>本源链</th><th>子维度数量</th><th>评估内容</th><th>区间颜色规则</th></tr>
+<tr>
+    <td style="font-weight:bold;">本源能量</td>
+    <td>生命本源链</td>
+    <td style="text-align:center;">9</td>
+    <td>自我认同 / 核心价值观 / 信念系统 / 生命意义 / 人生叙事 / 身心平衡 / 知行合一度 / 身心投射 / 天赋使命</td>
+    <td style="font-size:12px;">
+        <span class="rank-badge" style="background:#2D8B6F;">70-100% 健康</span><br>
+        <span class="rank-badge" style="background:#FFB74D;">40-69% 关注</span><br>
+        <span class="rank-badge" style="background:#E86A6A;">&lt;40% 危险</span>
+    </td>
+</tr>
+<tr>
+    <td style="font-weight:bold;">身体能量</td>
+    <td>身体能量链</td>
+    <td style="text-align:center;">7</td>
+    <td>生理机能 / 能量管理 / 状态预防 / 气血经络 / 饮食营养 / 运动康复 / 睡眠节律</td>
+    <td style="font-size:12px;">
+        <span class="rank-badge" style="background:#2D8B6F;">70-100% 健康</span><br>
+        <span class="rank-badge" style="background:#FFB74D;">40-69% 关注</span><br>
+        <span class="rank-badge" style="background:#E86A6A;">&lt;40% 危险</span>
+    </td>
+</tr>
+<tr>
+    <td style="font-weight:bold;">家庭能量</td>
+    <td>家庭链</td>
+    <td style="text-align:center;">8</td>
+    <td>情感流动 / 家庭决策 / 家庭角色 / 归属序位 / 亲密质量 / 原生家庭影响 / 家庭仪式 / 家庭冲突</td>
+    <td style="font-size:12px;">
+        <span class="rank-badge" style="background:#2D8B6F;">70-100% 健康</span><br>
+        <span class="rank-badge" style="background:#FFB74D;">40-69% 关注</span><br>
+        <span class="rank-badge" style="background:#E86A6A;">&lt;40% 危险</span>
+    </td>
+</tr>
+<tr>
+    <td style="font-weight:bold;">家族能量</td>
+    <td>家族链</td>
+    <td style="text-align:center;">7</td>
+    <td>家族历史 / 家风传承 / 代际传递 / 家族财商 / 家族创伤 / 家族资源 / 家族定位</td>
+    <td style="font-size:12px;">
+        <span class="rank-badge" style="background:#2D8B6F;">70-100% 健康</span><br>
+        <span class="rank-badge" style="background:#FFB74D;">40-69% 关注</span><br>
+        <span class="rank-badge" style="background:#E86A6A;">&lt;40% 危险</span>
+    </td>
+</tr>
+<tr>
+    <td style="font-weight:bold;">关键关系</td>
+    <td>关键关系链</td>
+    <td style="text-align:center;">8</td>
+    <td>关系密度 / 沟通模式 / 边界感 / 社交筛选 / 关系维护 / 资源杠杆 / 社交支持 / 机遇捕捉</td>
+    <td style="font-size:12px;">
+        <span class="rank-badge" style="background:#2D8B6F;">70-100% 健康</span><br>
+        <span class="rank-badge" style="background:#FFB74D;">40-69% 关注</span><br>
+        <span class="rank-badge" style="background:#E86A6A;">&lt;40% 危险</span>
+    </td>
+</tr>
+<tr>
+    <td style="font-weight:bold;">事业能量</td>
+    <td>事业链</td>
+    <td style="text-align:center;">7</td>
+    <td>赛道契合 / 价值实现 / 发展阻力 / 天赋使命 / IP孵化 / 财务规划 / 生态链接</td>
+    <td style="font-size:12px;">
+        <span class="rank-badge" style="background:#2D8B6F;">70-100% 健康</span><br>
+        <span class="rank-badge" style="background:#FFB74D;">40-69% 关注</span><br>
+        <span class="rank-badge" style="background:#E86A6A;">&lt;40% 危险</span>
+    </td>
+</tr>
+</table>
+
+<h3>4.2 六维本源评分公式</h3>
+<div class="formula-block">
+<div class="title">子维度得分</div>
+<code>子维度得分 = (&Sigma; 该子维度对应的"类别问题"条目分) / 对应条目数</code>
+<p style="margin-top:4px;font-size:12px;color:var(--t2);">
+说明：每个"类别问题"下有多条数据库条目，每条包含风险信号和调节方向。子维度分反映该维度健康度，<b>%值越高越健康</b>。
+</p>
+</div>
+
+<div class="formula-block">
+<div class="title">本源维度得分</div>
+<code>本源维度得分 = (&Sigma; 该维度下各子维度得分) / 子维度数量</code>
+</div>
+
+<h3>4.3 双体系交叉验证矩阵</h3>
+<p style="font-size:13px;color:var(--t2);margin-bottom:10px;">当生活化指数出现短板时，自动定位六维本源根因方向。此为顾问深度解读的核心工具。</p>
+
+<table>
+<tr><th style="width:15%;">生活化指数短板</th><th style="width:25%;">主要根因（六维本源）</th><th style="width:25%;">次要根因</th><th style="width:35%;">深度解读参考</th></tr>
+<tr>
+    <td><b>身心和谐 &lt;50</b></td>
+    <td class="em">本源能量、家庭能量</td>
+    <td>家族能量</td>
+    <td>最常见根因：①本源能量不足（核心价值观不清、自我认同低）或②家庭能量内耗（冷战/过度控制→情绪枯竭）。需同时排查原生家庭投射。</td>
+</tr>
+<tr>
+    <td><b>活力指数 &lt;50</b></td>
+    <td class="em">身体能量、事业能量</td>
+    <td>本源能量、家庭能量</td>
+    <td>活力低不一定是身体问题——最常见是①事业过度透支消耗身体 或②身体能量管理不善。结合三魂七魄"臭肺魄"（呼吸节律）和"吞贼魄"（消化吸收）深度解读。</td>
+</tr>
+<tr>
+    <td><b>自我成长 &lt;50</b></td>
+    <td class="em">本源能量、事业能量</td>
+    <td>关键关系</td>
+    <td>成长停滞通常根源于：①本源能量不清晰（不知往哪长）或②事业赛道不匹配（长错了方向）。结合"爽灵魂"（智慧与认知）和"幽精魂"（深层动机与方向）解读。</td>
+</tr>
+<tr>
+    <td><b>生活丰盈度 &lt;50</b></td>
+    <td class="em">本源能量、家族能量</td>
+    <td>家庭能量、关键关系</td>
+    <td>"感知不到幸福"往往不是生活真的不好，而是本源能量的自我认同和叙事整合出问题。家族财商和家族历史也需排查。</td>
+</tr>
+<tr>
+    <td><b>洞察判断力 &lt;50</b></td>
+    <td class="em">本源能量</td>
+    <td>关键关系、家族能量</td>
+    <td>洞察判断力差的根因几乎总是本源能量——核心价值观不清晰、信念系统僵化。与"胎光魂"（内在指引与生命活力）深度关联。</td>
+</tr>
+<tr>
+    <td><b>社会影响力 &lt;50</b></td>
+    <td class="em">关键关系、本源能量</td>
+    <td>事业能量、家族能量</td>
+    <td>影响力低通常根源于：①关键关系的边界感和沟通模式问题 或②自我认同不清晰导致的"不敢站出来"。</td>
+</tr>
+</table>
+</div>
+
+<!-- ===== 五、专项调查表评分规则 ===== -->
+<div class="section">
+<h2 class="cp">五、专项调查表评分规则</h2>
+<p style="font-size:13px;color:var(--t2);margin-bottom:12px;">新建的10个专项调查表在完成测试后，按以下规则纳入双体系评分。</p>
+
+<h3>5.1 调查表→生活化指数映射</h3>
+<table>
+<tr><th>调查表ID</th><th>名称</th><th>对应生活化指数</th><th>对应子类别</th><th>每题量表</th><th>贡献到指数的方式</th></tr>
+<tr><td>S01</td><td>四维度健康管理</td><td>活力指数</td><td>基础电量/收支平衡</td><td>1-5级Likert</td><td>各题标准化→子类别均分→加权贡献</td></tr>
+<tr><td>S07</td><td>情绪疏导·顾问现场</td><td>身心和谐</td><td>自我和谐/家庭和谐</td><td>顾问评估1-5分</td><td>顾问现场评分→手动录入→标准化</td></tr>
+<tr><td>S08</td><td>情绪疏导·售后</td><td>身心和谐</td><td>自我和谐/关系和谐</td><td>1-10分自评</td><td>自评标准化→子类别均分→加权贡献</td></tr>
+<tr><td>S11</td><td>家庭关系·顾问现场</td><td>身心和谐</td><td>家庭和谐/关系和谐</td><td>顾问评估1-5分</td><td>顾问评分→录入→标准化→加权</td></tr>
+<tr><td>S12</td><td>家庭关系·售后</td><td>身心和谐</td><td>家庭和谐/关系和谐</td><td>1-10分自评</td><td>复测基线对比→贡献变化量</td></tr>
+<tr><td>S15</td><td>事业规划·顾问现场</td><td>自我成长</td><td>行动力/进化力</td><td>顾问评估1-5分</td><td>顾问评分→标准化→加权贡献</td></tr>
+<tr><td>S16</td><td>事业规划·售后</td><td>自我成长</td><td>进化力</td><td>1-10分自评</td><td>复测对比→贡献变化量</td></tr>
+<tr><td>S19</td><td>人生规划·顾问现场</td><td>自我成长</td><td>反思力/进化力</td><td>顾问评估1-5分</td><td>顾问评分→标准化→加权贡献</td></tr>
+<tr><td>S20</td><td>人生规划·售后</td><td>自我成长</td><td>进化力/反思力</td><td>1-10分自评</td><td>复测对比→贡献变化量</td></tr>
+<tr><td>S24</td><td>内部顾问使用</td><td>社会影响力</td><td>价值分/链接分</td><td>顾问评估1-5分</td><td>内部质量评估→不直接贡献客户指数</td></tr>
+</table>
+
+<h3>5.2 售后层复测对比规则</h3>
+<div class="info-box i-purple">
+<strong>售后层调查表（S08/S12/S16/S20）的特殊规则：</strong>
+<ul style="margin: 8px 0 0 18px;">
+    <li>售后调查表<b>不直接参与初次评分</b>，而是与基线数据进行对比</li>
+    <li><b>正向变化：</b>得分提高&ge;10% → 该子类别贡献分获得+5%奖励</li>
+    <li><b>无变化：</b>得分波动在&plusmn;10%内 → 维持原评分，标记"需方案调整"</li>
+    <li><b>负向变化：</b>得分下降&ge;10% → 触发警告，该子类别贡献分-5%惩罚，顾问必须介入</li>
+</ul>
+</div>
+</div>
+
+<!-- ===== 六、风险触发与转介规则 ===== -->
+<div class="section">
+<h2 class="cr">六、风险触发与合规转介规则</h2>
+
+<h3>6.1 风险等级定义</h3>
+<table>
+<tr><th>风险等级</th><th>触发条件</th><th>客户端提示</th><th>顾问端动作</th></tr>
+<tr style="background:#E8F5E9;">
+    <td><span class="rank-badge" style="background:#2D8B6F;">安全</span></td>
+    <td>所有指数 &ge; 70分</td>
+    <td>您的各项指标处于健康范围</td>
+    <td>常规维护建议</td>
+</tr>
+<tr style="background:#FFF8E1;">
+    <td><span class="rank-badge" style="background:#FFB74D;">关注</span></td>
+    <td>任一指数在 50-69分</td>
+    <td>您在这一方面可能需要更多关注，建议进一步了解</td>
+    <td>推送对应专项调查表</td>
+</tr>
+<tr style="background:#FFEBEE;">
+    <td><span class="rank-badge" style="background:#E86A6A;">预警</span></td>
+    <td>任一指数 &lt; 50分</td>
+    <td>建议您寻求专业帮助，这可能需要更系统的评估</td>
+    <td>自动触发转介提示+推送深度调查表</td>
+</tr>
+<tr style="background:#FCE4EC;">
+    <td><span class="rank-badge" style="background:#C62828;">危险</span></td>
+    <td>满足以下任一：<br>①探微任维度&lt;40分(蛰伏)<br>②PHQ-9第9题阳性<br>③自伤/自杀意念检出<br>④FHES 3项以上重度异常</td>
+    <td>【心理援助热线 400-161-9995】我们强烈建议您联系专业机构。本评估仅供参考，不构成诊断。</td>
+    <td><b>必须转介</b>：心理援助热线+本地精神卫生机构+建议专业心理治疗。不可仅靠本系统顾问干预。</td>
+</tr>
+</table>
+
+<h3>6.2 合规声明（每份报告必须包含）</h3>
+<div class="info-box i-red">
+<strong>本评估仅供身心健康参考，不构成医学诊断、心理诊断或治疗建议。</strong><br>
+如您正在经历严重的情绪困扰、自伤意念或危机情况，请立即联系：<br>
+<b>全国心理援助热线：400-161-9995</b> ｜ <b>北京心理危机研究与干预中心：010-82951332</b><br>
+所有评估数据受《个人信息保护法》保护，仅用于为您提供个性化健康管理建议。
+</div>
+</div>
+
+<!-- ===== 七、附录：数据流转全景 ===== -->
+<div class="section">
+<h2 class="cg">七、附录：数据流转全景</h2>
+
+<div class="grid-2">
+    <div class="card" style="border-top:3px solid #2D8B6F;">
+        <div class="ct" style="color:#2D8B6F;">客户自查分（轨道A输出）</div>
+        <ul style="font-size:12px;color:var(--t2);padding-left:16px;margin-top:8px;">
+            <li>六大生活化指数得分（0-100）</li>
+            <li>各指数4级段位</li>
+            <li>总分段位（5级）</li>
+            <li>段位解释话术</li>
+            <li>短板维度提示</li>
+            <li>&lt;50分时：转介建议</li>
+        </ul>
+    </div>
+    <div class="card" style="border-top:3px solid #3A7BD5;">
+        <div class="ct" style="color:#3A7BD5;">顾问深度解读（轨道B输出）</div>
+        <ul style="font-size:12px;color:var(--t2);padding-left:16px;margin-top:8px;">
+            <li>六维本源维度得分（0-100%）</li>
+            <li>46子维度健康度分布</li>
+            <li>核心风险信号清单</li>
+            <li>靶向调节建议</li>
+            <li>客户自测验证方法</li>
+            <li>交叉验证根因分析</li>
+            <li>三魂七魄预警映射</li>
+        </ul>
+    </div>
+</div>
+
+<h3>7.1 从问卷到报告的数据流</h3>
+<div class="formula-block">
+<div class="title">完整数据流</div>
+<code>
+客户完成问卷（探微/FHES/全维/专项）<br>
+&rarr; 题目原始分<br>
+&rarr; [Step1] 标准化为0-100分<br>
+&rarr; [Step2] 按子类别归类取均值<br>
+&rarr; [Step3a-轨道A] 子类别分&times;权重 &rarr; 生活化指数总分 &rarr; 段位<br>
+&rarr; [Step3b-轨道B] 子类别分按本源链映射 &rarr; 六维本源维度分<br>
+&rarr; 生成客户报告（轨道A） + 顾问报告（轨道A+B）
+</code>
+</div>
+
+<h3>7.2 与系统原有标准的融合一致性声明</h3>
+<div class="info-box i-green">
+<strong>本评分标准与以下已有文档/系统完全对齐：</strong>
+<table style="margin-top:8px;">
+<tr><th>对齐项</th><th>来源文档</th><th>对齐状态</th></tr>
+<tr><td>六大指数评分结构(子类别权重)</td><td>评分体系审查报告 §2.2</td><td style="color:#2E7D32;">✅ 完全一致</td></tr>
+<tr><td>三大动态权重模型</td><td>评分体系审查报告 §三</td><td style="color:#2E7D32;">✅ 完全一致</td></tr>
+<tr><td>4级指数段位区间(85/70/50)</td><td>评分体系审查报告 L235</td><td style="color:#2E7D32;">✅ 完全一致</td></tr>
+<tr><td>5级总分段位区间</td><td>评分体系审查报告 L262</td><td style="color:#2E7D32;">✅ 完全一致</td></tr>
+<tr><td>权重下限规则</td><td>评分体系审查报告 L264</td><td style="color:#2E7D32;">✅ 完全一致</td></tr>
+<tr><td>六维本源46子维度结构</td><td>本源指数核心数据库_FHES合规版</td><td style="color:#2E7D32;">✅ 完全一致</td></tr>
+<tr><td>7列数据库字段格式</td><td>本源指数核心数据库_FHES合规版</td><td style="color:#2E7D32;">✅ 完全一致</td></tr>
+<tr><td>1113条本源数据库条目</td><td>本源指数核心数据库_FHES合规版</td><td style="color:#2E7D32;">✅ 完全一致</td></tr>
+<tr><td>专项调查表评分映射</td><td>本文档 §五</td><td style="color:#2E7D32;">✅ 新增（与双体系无缝集成）</td></tr>
+<tr><td>风险触发与转介规则</td><td>合规审核报告 + 探微报告设计方案</td><td style="color:#2E7D32;">✅ 完全一致</td></tr>
+</table>
+</div>
+</div>
+
+<div style="text-align:center;color:#999;font-size:12px;margin-top:30px;">
+询祐阁 · FHES家庭健康赋能系统 · 双体系融合评分标准 V2.0 · 2026-08-11<br>
+本文档为内部机密，含核心评分算法与商业策略，仅供团队内部使用。
+</div>
+
+</div>
+</body>
+</html>

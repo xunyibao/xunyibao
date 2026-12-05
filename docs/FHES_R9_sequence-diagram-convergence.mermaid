@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor U as 已开通R2用户(个人侧)
+    participant SS as switchHomeSub('main')
+    participant AC as applyR2Convergence()
+    participant G as canShowLevel('L2')
+    participant RD as renderDashboard()
+    participant Box as 8张家庭级只读卡(隐藏)
+
+    U->>SS: 点击「家庭看板」
+    SS->>RD: 渲染家庭看板(写 #fhi/#abnormalRank/#trendChart 等)
+    RD->>Box: getElementById 命中(隐藏节点仍可达)
+    Note over RD,Box: 隐藏≠删除 → 写入不可见容器，零 TypeError(D-11)
+    SS->>AC: 渲染末尾调用
+    AC->>G: 判定 true
+    AC->>Box: display:none 收起 8 张卡(B2)
+    AC->>AC: 显示 #r2ConvergeNote 归属说明卡(P0-10)
+    AC-->>U: 个人侧收敛视图(入口与写操作全保留)

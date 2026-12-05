@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant C as 顾问端 (V4.69.10)
+    participant BR as REST bridge submits
+    participant K as 客户端 (V4.99.14)
+    participant DOM as 产品域容器
+
+    Note over C: 产品主数据页编辑（pmSaveAll/pmToggle/pmAllVis/pmReset）
+    C->>C: pmSaveCloud(ov,{mode:'merge'}) → pmSave 本地缓存
+    C->>C: cloudReady() 守卫（未接入→alert 仅本机保留，终止）
+    C->>BR: GET /api/all（阶段一：读 cloudVer + 云端 map）
+    BR-->>C: submits['fhes_product_master'] {map,ver:5}
+    C->>C: mergeOv(cloudMap, 本地编辑) → merged; nextVer=6
+    C->>BR: POST /api/submit/fhes_product_master {map:merged,ver:6,at}
+    BR-->>C: 200（null/error → 判败：保存失败请重试）
+    C->>C: pm-msg「已保存并下发云端（版本 v6）」
+
+    Note over K: 路径A：globalSync 2.5s 轮询（db 透传，零新增请求）
+    K->>BR: GET /api/all（轮询本就在拉全量）
+    BR-->>K: submits['fhes_product_master'] {map,ver:6}
+    K->>K: applyProductMaster: 6 > applied(5) ⇒ 整体替换 FHES_PRODUCT_OVERRIDE
+    K->>K: localStorage 缓存 + fhes_product_master_ver=6
+    K->>DOM: productMasterRefresh（可见容器定向刷新）
+    DOM-->>K: 价格/状态文本更新（无需手动刷新）
+
+    Note over K: 路径B：产品页 lazy pull（冷启动/换设备）
+    K->>K: renderProducts/wendaoProductHtml → mergeProductMaster()（3s TTL 缓存吸收重复 GET）
+    K->>BR: GET /api/all（缓存未命中时）
+    BR-->>K: {map,ver:6}
+    K->>K: 6 > applied(0，清缓存后) ⇒ 应用 + 刷新
+
+    Note over C,K: pmReset：POST map:{} ver+1 ⇒ 客户端清稀疏层回退 FHES_SKU 代码默认

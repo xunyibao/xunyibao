@@ -1,0 +1,58 @@
+%% FHES V3.0 双视角应用模型 — 时序图（对齐架构底稿 §2.2 数据流图 + §5.3 分叉/汇合口径）
+%% 勘误：底稿中的 renderHunpoResult 不存在，专项结果三出口为 renderTanweiResult / renderWendaoResult / renderWeiyishengResult
+sequenceDiagram
+    autonumber
+    participant ALGO as 层2 算法（零改动）
+    participant SNAP as evalsnap（唯一真源）
+    participant A as 闸门A normalizeEvalProfile
+    participant V30 as window.FHES_V30 外置件
+    participant RM as 层6 deriveResourceMap
+    participant SURVEY as 静态数据字典 SURVEY_ROWS
+    participant B as 闸门B gateB + b3CallerOwns
+    participant AC as 层7 deriveActionCard（客户）
+    participant GC as 层7 deriveGapCard（顾问）
+    participant C1 as 客户载体（自查报告/专项结果）
+    participant C2 as 顾问载体（buildClientReport）
+    participant D as 层5 Δ（V3.0-3 预留）
+
+    ALGO->>SNAP: 六套算法产 raw 六槽
+    SNAP->>A: raw {lei,gate,dimAbn,layer,liugen,tanwei}
+    A-->>SNAP: normalized 0-100 health（null=无数据）
+    V30->>SNAP: readEvalSnap(mid)
+    SNAP-->>V30: {v,mid,normalized,raw,algoVer,ts}
+    V30->>RM: deriveResourceMap(snap, normalized)
+    RM-->>V30: 五类资源 {status,delta:0,source}
+    Note over RM: 只对 0-100 health 做语义翻译<br/>≥70 存量 / 50-69 流量 / <50 缺口<br/>null 跳过判无数据，不判缺口
+
+    rect rgb(236, 250, 246)
+    Note over B,AC: 客户视图（过滤后）
+    V30->>B: gateB('customer', ...)
+    B-->>AC: 恒放行；出口过滤 raw/总分/工具名/医疗词
+    V30->>SURVEY: 按资源类型匹配现存列
+    SURVEY-->>AC: 客户自测验证方法 / 客户化转写行动
+    AC-->>V30: actionCard {targetResource,verifyMethod,weeklyAction,category,visibility:'customer'}
+    V30->>C1: renderActionCard / renderVerifyMethods 片段
+    Note over C1: 挂 renderQuizSelfReport + 三专项结果函数<br/>不包裹 rptPersonalReportHtml，避免污染顾问视图
+    end
+
+    rect rgb(255, 250, 238)
+    Note over B,GC: 顾问视图（raw 溯源）
+    V30->>B: gateB('consultant', callerUid, ownerUid)
+    B->>B: String 归一自比；否则注入的 ownsChecker
+    alt 本人或绑定顾问
+        B-->>GC: 放行
+        V30->>SURVEY: 读取专业调节方向
+        SURVEY-->>GC: regulation（可含层级代号）
+        GC-->>V30: gapCard {gapResource,rawTrace,recommendScene,regulation,serviceAction,visibility:'consultant'}
+        V30->>C2: renderGapCard 插入 crSec4 之前
+    else 非本人且未绑定
+        B-->>GC: false
+        GC-->>V30: ''（整卡丢弃 + 门禁告警）
+    end
+    end
+
+    AC-->>D: 客户读 Δ（本轮 delta=0 占位）
+    GC-->>D: 顾问读 Δ（本轮 delta=0 占位）
+    D-->>AC: V3.0-3 部署后：缺口→流量→存量轨迹（客户叙事）
+    D-->>GC: V3.0-3 部署后：干预有效·服务可证明（顾问叙事）
+    Note over AC,GC: 同一份事实，两种叙事；出口数不变、无第四类报告、零新增采集

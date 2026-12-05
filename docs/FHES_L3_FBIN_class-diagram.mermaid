@@ -1,0 +1,92 @@
+classDiagram
+    %% ===== 数据模型（云端记录 + 本地缓存同源） =====
+    class FbinDeepBank {
+        +String id = 'fhes_fbin_deep_bank'
+        +int bank_version
+        +String name
+        +String desc
+        +FbinDim[] dims
+        +FbinSub[] subs
+        +QuizItem[] qs
+    }
+    class FbinDim {
+        +String k  %% gift/mission/niche/net/wealth
+        +String n  %% 天赋/使命/生态位/人脉/财富
+        +String cls = 'FBIN'
+        +float w   %% 权重，5 组等权合计=1.0
+    }
+    class FbinSub {
+        +String k   %% 15 子维键
+        +String n
+        +float w
+        +String cls %% 天赋/使命/生态位/人脉/财富
+        +String group %% 所属 FbinDim.k
+        +int[2] qi  %% 题序归属区间 [start,end]
+    }
+    class QuizItem {
+        +String q   %% 题干
+        +char t     %% 'c'单选 / 't'文本
+        +int r      %% 1必答 / 0选答
+        +String o   %% □ 分隔选项
+    }
+    FbinDeepBank "1" *-- "5" FbinDim : dims
+    FbinDeepBank "1" *-- "15" FbinSub : subs
+    FbinDeepBank "1" *-- "136" QuizItem : qs
+    FbinDim "1" o-- "3" FbinSub : group
+
+    %% ===== 客户端引擎 =====
+    class FbinScoringEngine {
+        +deepSubScores(mid) Map~String,Number~
+        +clientFbinDeepEvidence(mid) DeepEvidence
+        +loadFbinBankCached() FbinDeepBank
+        +fetchFbinBankCloud() Promise~FbinDeepBank~
+    }
+    class ClientDualMode {
+        +startBSheet(sid, skuId, opts)
+        +submitBSheet(sid, skuId, opts)
+        +memberSpec(mid) spec
+        +specKey(mid) String
+    }
+    class FbinDeepView {
+        +renderL3FbinViewDeep(mid) String
+        +fbinRadarHtml(dims) String
+    }
+    class BalanceRedline {
+        +renderL3BalanceAlert(ctx) String
+        -deepEnergyFallback()
+    }
+    FbinScoringEngine ..> FbinDeepBank : 读取(缓存/云)
+    ClientDualMode ..> FbinScoringEngine : 提交后计分
+    ClientDualMode ..> FbinDeepBank : 落库 spec.solo_deep
+    FbinDeepView ..> FbinScoringEngine : clientFbinDeepEvidence
+    BalanceRedline ..> FbinScoringEngine : 深度 energy_reserve 兜底
+
+    %% ===== 顾问端管理 =====
+    class ConsultantBankMgr {
+        +fbinBankRender(bank) String
+        +fbinBankExport(bank) Blob/Text
+        +fbinBankImport(fileOrText) Promise
+        +fbinBankVersionBump() int
+        -advisorOnlyGate() bool
+    }
+    class CloudBankSync {
+        +apiPost('/api/submit/fhes_fbin_deep_bank', rec)
+        +cl.database.from('fhes_fbin_deep_bank').select()
+    }
+    class SeedIngress {
+        +assets/fbin_deep_bank.seed.json
+        +initialImport()
+    }
+    ConsultantBankMgr ..> CloudBankSync : 写(唯一写方)
+    ConsultantBankMgr ..> FbinDeepBank : 编辑/校验
+    SeedIngress ..> ConsultantBankMgr : 一次性 ingress
+    CloudBankSync ..> FbinDeepBank : 持久化(ver 单调)
+    FbinScoringEngine ..> CloudBankSync : 客户端只读拉取
+
+    %% ===== 隔离边界（B6 同步域外） =====
+    class LocalBankCache {
+        +String key = 'wb_fhes_fbin_bank'
+        +String verKey = 'wb_fhes_fbin_bank_ver'
+    }
+    LocalBankCache ..> FbinScoringEngine : 兜底(非 _syncPrefix)
+    note for LocalBankCache "非 wb_fhes_u_<uid>_ 前缀 → 不进入 B6 同步域、不自动上传/仲裁（INV-2 隔离）"

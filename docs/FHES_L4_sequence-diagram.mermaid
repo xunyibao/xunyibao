@@ -1,0 +1,67 @@
+sequenceDiagram
+    %% L4 服务者操作台 —— 授权闭环 + SVC 台渲染调用流（真源实测锚点 V5.0.2）
+
+    actor User
+    participant Adv as 顾问端 consGrantAdvisor (新增)
+    participant Cloud as 云端 db.submits / api
+    participant Cli as 客户端 svcGrantPull (新增)
+    participant Mine as renderMine() 客户端 L4162
+    participant WB as renderSvcConsole() 新增
+    participant Mod as renderSvcIdentity/Delivery/Ledger/Compliance
+    participant Gate as 红线门 fhesMedicalRed/familyRed + fhesComplyGate
+
+    rect rgb(240,253,250)
+        Note over User,Adv: 阶段一 · 申请（客户端写申请态，⛔ 不写授权）
+        User->>Cli: G4 选「健康顾问 / 机构」(客户端 L10007)
+        Cli->>Cli: saveRoleIntent → ev.requestAdvisor=true (客户端 L10035)
+        Cli->>Cloud: apiPost /api/submit/fhes_advisor_request {requested:true, ver:N}
+        Cloud-->>Adv: 顾问端 consGrantQueue() 读申请队列
+    end
+
+    rect rgb(255,247,237)
+        Note over Adv,Cloud: 阶段二 · 人工放行（顾问端唯一写者）
+        Adv->>Adv: 放行前过 consCrisisOf(L7082)/consFamilyRed(L7130)
+        Adv->>Cloud: apiPost /api/submit/fhes_advisor_grant {map:{uid:{granted,by,at,ver}}}
+        Note right of Cloud: ver 递增；⛔ 客户端对本格只有 GET
+    end
+
+    rect rgb(240,249,255)
+        Note over Cli,Gate: 阶段三 · 客户端只读镜像 + 信任根切换
+        Cli->>Cloud: apiGet /api/all（复用既有轮询链，照抄产品主数据 L6514）
+        Cloud-->>Cli: db.submits['fhes_advisor_grant']
+        Cli->>Cli: svcGrantPull：ver > 缓存才更新 → localStorage 非 wb_fhes_ 前缀键
+        Cli->>Cli: recomputeUnlock L9960 → s.L4 = svcGrant().granted（派生，不可直写）
+        Note right of Cli: ⛔ canShowLevel('L4') 不再信任本地 s.L4/s.manual.L4
+    end
+
+    rect rgb(247,252,255)
+        Note over User,Mod: 阶段四 · SVC 台渲染（我的页挂载，沿 L3 范式 L10190）
+        User->>Mine: 进入「我的」页
+        Mine->>Mine: 挂载 #mineRoleIntentCard / #l2Workbench / #l3Workbench
+        Mine->>WB: 挂载 #svcWorkbench = renderSvcConsole()（T02 新增）
+        WB->>Gate: canShowLevel('L4')
+        alt 未授权
+            Gate-->>WB: false
+            WB-->>Mine: 返回空串（整块不渲染）
+        else 已授权
+            WB->>Mod: renderSvcIdentity() ① 执业身份与授权
+            WB->>Mod: renderSvcDelivery() ② 服务包与交付（只读镜像 + 脱敏聚合）
+            WB->>Mod: renderSvcLedger() ③ 自有履历（唯一可写面）
+            WB->>Mod: renderSvcCompliance() ④ 合规自检
+            Mod->>Gate: fhesMedicalRed / fhesFamilyRed
+            alt 红线态
+                Gate-->>Mod: 红线命中
+                Mod-->>WB: 仅关怀/转介，零付费引导
+            else 无红线
+                Gate-->>Mod: 正常
+                Mod-->>WB: 可排期与交付登记
+            end
+            WB-->>Mine: 完整 SVC 台 HTML
+        end
+    end
+
+    rect rgb(250,250,250)
+        Note over User,Adv: 阶段五 · 撤销（ver 递增，客户端不显示）
+        Adv->>Cloud: apiPost fhes_advisor_grant {granted:false, ver:N+1}
+        Cloud-->>Cli: 下一轮轮询拉到，svcGrant().granted=false
+    end

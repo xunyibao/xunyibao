@@ -1,0 +1,82 @@
+sequenceDiagram
+    autonumber
+    participant U as 顾问端浏览器
+    participant C as 客户端浏览器
+    participant SDK as WorkBuddyCloud SDK
+    participant AU as 平台 Auth (lrDReX)
+    participant DB as lrDReX REST (fhes_visits)
+    participant RL as fhes-relay-svc
+    participant KV as fhes_relay_store (lrDReX)
+    participant RLS as RLS Policy Guard
+    participant QA as JWT 探针 Harness
+    participant CAS as ConsAuthService
+
+    Note over U,KV: 初始化 / 会话恢复（现状代码，本轮不改）
+    U->>SDK: fhesCloudCons() -> createWorkBuddyCloud(publishableKey)
+    SDK->>SDK: auth = D(cfg, createCloudFetch(cfg, anonymousTokenProvider))
+    SDK->>SDK: database = et(cfg, createCloudFetch(cfg, ()=>auth.getAccessToken()))
+    U->>AU: consAcctBoot() -> auth.getSession()
+    AU-->>U: {data:{accessToken, refreshToken, expiresAt, user}}
+    U->>U: CONS_ACCT.uid = data.user.id
+    RL->>KV: boot() -> cloudLoad() -> rebuildFrom(store, events)
+    Note right of RL: 新增 fid_* 集合必须扩展 rebuildFrom 白名单(N-07)
+
+    Note over C,KV: G1 云端归户（推荐 relay 中转·同云权威）
+    C->>C: selfCloudData() 采集 wb_fhes_fid_<fid>_* + u_<uid>_*
+    C->>RL: POST /api/user/:id {selfData:{ts,data,kts}} ?sharecode=...
+    RL->>KV: pUpsert('users', uid, selfData) -> cloudUpsert
+    C->>RL: POST /api/fid/family {ref, fid, meta} (新增·幂等)
+    RL->>KV: pUpsert('fid_family', fid, meta)
+    C->>RL: POST /api/fid/member {ref, fid, mid, member}
+    RL->>KV: pUpsert('fid_member', fid::mid, member)
+    C->>RL: POST /api/fid/acl {ref, fid, matrix[]}
+    RL->>KV: pUpsert('fid_acl', fid::role::domain::action, entry)
+    C->>RL: POST /api/fid/share {ref, fid, shareCode}
+    RL->>KV: pUpsert('fid_share', shareCode, {fid})
+    RL-->>C: {ok:1, idempotent:false}
+
+    Note over U,DB: G3 顾问端 JWT 化 + snap 注入（S2）
+    U->>U: visitCreate(opt) / visitSetStatus / consVisitSaveNote
+    U->>U: consVisitCloudUpsert(v) -> _consVisitEnqueue(vid, task)
+    U->>CAS: awaitSession() -> getSession()
+    CAS->>SDK: auth.getSession() (ensure 自动 refresh)
+    SDK-->>CAS: {data:{accessToken, user:{id}}}
+    alt 无会话 / token 取不到 / 过期
+        CAS-->>U: null
+        U->>U: _consVisitPendingAdd(vid) + 明确提示（不降级 anon 写）
+    else 会话有效
+        U->>U: snap[0].advisor_id = session.user.id (JWT sub)
+        U->>U: snap[0].family_id = resolveFid(v.owner_id) (权威映射)
+        U->>SDK: db.upsert(snap)
+        SDK->>SDK: createCloudFetch: set x-wb-webapp-access-key + Authorization Bearer <JWT>
+        SDK->>DB: POST fhes_visits (authenticated)
+        DB->>RLS: 门1 GRANT(authenticated) / 门2 POLICY advisor_owner
+        RLS-->>DB: WITH CHECK advisor_id = auth.uid() 命中
+        DB-->>U: 201 / _consVisitPendingRemove(vid)
+    end
+
+    Note over U,KV: G2 回写 visitWriteBackToFamily（S2，零 6 副本）
+    U->>U: consVisitFinish(vid) 核销成功后触发
+    U->>U: visitWriteBackToFamily(vid)（当前空实现，补调用点）
+    U->>RL: POST /api/fid/visit-link {ref:'visit:'+visit_id, visit_id, fid, mid, note}
+    RL->>RL: 校验 advisor 归属 + consent_status 授权矩阵
+    RL->>KV: pUpsert('fid_visit_link', visit_id, link)
+    RL-->>U: {ok:1}
+    Note right of RL: 禁止写 fhes_relay_events / email_queue / notifications / productcodes
+
+    Note over QA,DB: 真实 JWT 探针（S5·主理人当轮授权）
+    QA->>AU: 取既有已登录会话 JWT_A / JWT_B（禁触发 OTP 短信）
+    QA->>DB: P0 own-write (advisor_id=uid_A, family_id=fid_A) Bearer JWT_A
+    DB-->>QA: 201 (own 通)
+    QA->>DB: P1 own-read ?family_id=eq.fid_A Bearer JWT_A
+    DB-->>QA: 200 含 own 行
+    QA->>DB: P2 foreign-write (advisor_id=uid_B) Bearer JWT_A
+    DB-->>QA: 42501 (WITH CHECK 恒 false·变异真红)
+    QA->>DB: P3 foreign-read Bearer JWT_B / family_id='' 旧行
+    DB-->>QA: 0 行或 42501（静默空须显式断言，防假绿）
+    QA->>DB: P4 anon 仅 publishableKey
+    DB-->>QA: 42501 (GRANT 门对照)
+    QA->>DB: DELETE ?visit_id=eq.fid_probe_* Bearer own JWT
+    DB-->>QA: 204 -> GET 复验 []（零残留）
+    QA->>RL: 前后只读快照 /api/health, /api/acq, /api/email_queue, /api/productcode/verify
+    RL-->>QA: 逐值相等（探针零污染）

@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FHES四自查联动 · 数据流向与输出说明 V2.1</title>
+<style>
+:root {
+    --primary: #2D8B6F; --secondary: #3A7BD5; --accent: #D4A843;
+    --consultant: #7C3AED;
+    --bg: #FAF8F5; --card-bg: #FFFFFF; --text: #333333;
+    --text-light: #666666; --border: #E0E0E0; --radius: 10px;
+    --red: #C62828; --orange: #E65100; --blue: #1565C0; --green: #2E7D32;
+    --tanwei: #2D8B6F; --fhes: #3A7BD5; --quick: #E8A040; --full: #D4A843;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; }
+.container { max-width:1100px; margin:0 auto; padding:24px 20px 80px; }
+
+/* Header */
+.doc-header {
+    text-align:center; padding:36px 24px;
+    background:linear-gradient(135deg, var(--primary), var(--secondary));
+    color:#fff; border-radius:var(--radius); margin-bottom:28px;
+}
+.doc-header h1 { font-size:26px; margin-bottom:6px; letter-spacing:1px; }
+.doc-header .meta { font-size:13px; opacity:0.85; }
+.doc-header .meta span { margin:0 10px; }
+.doc-header .version-badge { display:inline-block; background:rgba(255,255,255,0.2); padding:2px 12px; border-radius:12px; font-size:12px; margin-left:8px; }
+
+/* Changelog */
+.changelog { background:rgba(255,255,255,0.1); border-radius:8px; padding:12px 18px; margin-top:14px; text-align:left; font-size:12px; }
+.changelog-title { font-weight:bold; margin-bottom:6px; }
+.changelog-item { padding:2px 0; opacity:0.9; }
+
+/* Section */
+.section { background:var(--card-bg); border-radius:var(--radius); box-shadow:0 2px 12px rgba(0,0,0,0.06); padding:28px; margin-bottom:22px; }
+.section h2 { font-size:20px; color:var(--primary); border-bottom:3px solid var(--primary); padding-bottom:8px; margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+.section h3 { font-size:16px; color:var(--secondary); margin:20px 0 10px; }
+.section h4 { font-size:14px; color:var(--text-light); margin:14px 0 6px; font-weight:normal; text-transform:uppercase; letter-spacing:1px; }
+
+/* Tables */
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; }
+th { background:var(--primary); color:#fff; padding:10px 12px; text-align:center; font-weight:600; }
+td { padding:9px 12px; border:1px solid var(--border); vertical-align:top; }
+tr:nth-child(even) td { background:#FAFCFA; }
+tr:hover td { background:#F0F8F5; }
+.cell-highlight { background:#FFF3E0 !important; font-weight:bold; }
+
+/* Badge */
+.badge { display:inline-block; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+.badge-green { background:#E8F5E9; color:var(--green); }
+.badge-blue { background:#E3F2FD; color:var(--blue); }
+.badge-orange { background:#FFF3E0; color:var(--orange); }
+.badge-red { background:#FFEBEE; color:var(--red); }
+.badge-primary { background:rgba(45,139,111,0.1); color:var(--primary); }
+.badge-secondary { background:rgba(58,123,213,0.1); color:var(--secondary); }
+.badge-consultant { background:rgba(124,58,237,0.1); color:var(--consultant); }
+.badge-tanwei { background:rgba(45,139,111,0.1); color:var(--tanwei); }
+.badge-fhes { background:rgba(58,123,213,0.1); color:var(--fhes); }
+.badge-quick { background:rgba(232,160,64,0.1); color:var(--quick); }
+.badge-full { background:rgba(212,168,67,0.1); color:var(--full); }
+
+/* Flow chart */
+.flow-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; margin:16px 0; }
+.flow-step { background:linear-gradient(135deg, #F0F8F5, #E3F2FD); border-radius:var(--radius); padding:16px; text-align:center; border:2px solid var(--border); position:relative; }
+.flow-step .step-num { display:inline-block; width:28px; height:28px; background:var(--primary); color:#fff; border-radius:50%; line-height:28px; font-weight:bold; font-size:14px; margin-bottom:8px; }
+.flow-step .step-title { font-weight:bold; font-size:14px; margin-bottom:4px; color:var(--primary); }
+.flow-step .step-desc { font-size:12px; color:var(--text-light); }
+.flow-arrow { text-align:center; font-size:20px; color:var(--primary); padding:0 4px; align-self:center; }
+
+/* Assessment card */
+.assess-card { border-radius:var(--radius); padding:20px; margin:14px 0; border-left:4px solid; }
+.assess-card.tanwei { border-color:var(--tanwei); background:rgba(45,139,111,0.03); }
+.assess-card.fhes { border-color:var(--fhes); background:rgba(58,123,213,0.03); }
+.assess-card.quick { border-color:var(--quick); background:rgba(232,160,64,0.03); }
+.assess-card.full { border-color:var(--full); background:rgba(212,168,67,0.03); }
+.assess-card .ac-header { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.assess-card .ac-icon { font-size:24px; }
+.assess-card .ac-name { font-size:16px; font-weight:bold; }
+.assess-card .ac-role { font-size:12px; color:var(--text-light); margin-left:auto; }
+.assess-card .ac-purpose { font-size:13px; margin-bottom:8px; }
+.assess-card .ac-principle { font-size:12px; color:var(--text-light); padding:8px 12px; background:rgba(0,0,0,0.03); border-radius:6px; margin:8px 0; }
+.assess-card .ac-principle strong { color:var(--text); }
+
+/* Two Track Layout */
+.two-track { display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin:18px 0; }
+.track { border-radius:var(--radius); padding:18px; border:2px solid var(--border); }
+.track-a { border-color:var(--primary); background:rgba(45,139,111,0.03); }
+.track-b { border-color:var(--consultant); background:rgba(124,58,237,0.03); }
+.track .track-title { font-weight:bold; font-size:15px; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.track .track-title .icon { width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:12px; }
+.track-a .track-title .icon { background:var(--primary); }
+.track-b .track-title .icon { background:var(--consultant); }
+
+/* Cross Map */
+.cross-map { display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; font-size:12px; margin:12px 0; }
+.cross-map .cm-header { font-weight:bold; padding:8px 6px; text-align:center; background:var(--primary); color:#fff; border-radius:6px; }
+.cross-map .cm-col-header { font-weight:bold; padding:8px 6px; text-align:center; background:var(--secondary); color:#fff; border-radius:6px; }
+.cross-map .cm-cell { padding:6px; text-align:center; border-radius:6px; border:1px solid var(--border); }
+.cross-map .cm-match { background:#E8F5E9; color:var(--green); font-weight:bold; }
+.cross-map .cm-partial { background:#FFF8E1; color:var(--orange); }
+.cross-map .cm-none { background:#FFF; color:#CCC; }
+
+/* Info box */
+.info-box { padding:14px 18px; border-radius:8px; margin:14px 0; font-size:13px; }
+.info-warn { background:#FFF3E0; border-left:4px solid var(--orange); color:#8B6914; }
+.info-tip { background:#E3F2FD; border-left:4px solid var(--blue); color:#0D47A1; }
+.info-success { background:#E8F5E9; border-left:4px solid var(--green); color:#1B5E20; }
+.info-consultant { background:#F3E8FF; border-left:4px solid var(--consultant); color:#5B21B6; }
+.info-box strong { font-size:14px; display:block; margin-bottom:4px; }
+
+/* Divider */
+.divider { border:none; border-top:1px dashed var(--border); margin:22px 0; }
+
+/* TOC */
+.toc { list-style:none; padding:0; }
+.toc li { padding:6px 0; }
+.toc a { color:var(--secondary); text-decoration:none; font-size:14px; }
+.toc a:hover { text-decoration:underline; color:var(--primary); }
+
+/* Pending tag */
+.pending-tag { display:inline-block; background:#FFF3E0; color:#E65100; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; margin-left:6px; }
+
+/* Print styles */
+@media print {
+    .container { max-width:100%; }
+    .section { break-inside:avoid; box-shadow:none; border:1px solid #ccc; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <div class="doc-header">
+    <h1>FHES家庭健康赋能系统<br>四自查联动 · 数据流向与输出说明</h1>
+    <div class="meta">
+        <span>版本: V3.0</span><span class="version-badge">快速版V3题库同步</span>
+        · <span>日期: 2026-08-13</span> · <span>询祐阁内部技术文档</span>
+    </div>
+    <div class="changelog">
+        <div class="changelog-title">V3.0 更新内容（全维快速版 V3 题库 75 题 + FHES 19 项）</div>
+        <div class="changelog-item">• <strong>快速版题库升级 V3.0</strong>：题库 54 题（6大指数×9题/指数）→ <strong>75 题</strong>（6大指数×18组×4题/组=72题 + 家族能量3题）；初测随机抽取 18 题 → <strong>38 题</strong>（18组各抽2题=36题 + 家族能量3题池抽2题=2题）；时长 5-8min → <strong>8-12min</strong></div>
+        <div class="changelog-item">• 题库来源：<code>全维健康调查表_快速版_fhes_v3.html</code>（XUNYOU-QUICK-2026-V3.0，2026-08-12）；V2 的 54 题题库归档至 <code>历史版本_20260812/</code></div>
+        <div class="changelog-item">• <strong>FHES 定位更新</strong>：13+4项 → <strong>19项异常特征</strong>（13核心+6补充）；FHES 从"含于全维"中间环节调整为<strong>免费19项症状快测工具</strong>，与探微并列为双免费入口</div>
+        <div class="changelog-item">• 小程序端已完整接入：本地题库 <code>data/quick-questionnaire.js</code> + 本地评分引擎 <code>calcQuickResult()</code>（反向计分：健康分=100-((均分-1)/4×100)，筑基期权重，低分维度权重下限0.10），答题链路 / 结果页（六指数雷达+家族能量独立卡）/ 支付 ¥49（<code>quick_report</code>）全通</div>
+    </div>
+    <div class="changelog">
+        <div class="changelog-title">V2.2 更新内容（六维本源46子维度同步 + 段位体系统一）</div>
+        <div class="changelog-item">• <strong>六维本源子维度更新</strong>：从融合前版本(42→45)更新到<strong>三七身心功能融合修订版 46子维度</strong>，与《评分体系审查报告》和《FHES双体系融合评分标准 V2.0》完全对齐</div>
+        <div class="changelog-item">• 本源能量: 6→9子维 ; 身体能量: 8→7 ; 关键关系: 7→8 ; 家庭能量: 7→8 ; 家族能量: 7→7 ; 事业能量: 10→7 = <strong>46子维度</strong></div>
+        <div class="changelog-item">• <strong>段位体系统一</strong>：生活化指数统一使用4级段位(85-100满格/70-84充足/50-69预警/&lt;50失衡)，总分段位使用5级(90-100化境/80-89通透/70-79觉醒/60-69探索/&lt;60蛰伏)</div>
+    </div>
+    <div class="changelog">
+        <div class="changelog-title">V2.1 更新内容（全维快速版认知修正）</div>
+        <div class="changelog-item">• <strong>核心修正</strong>：全维快速版题库并非从整体版214题精简，而是以B列（第二级名称）为主骨架<strong>全新编写的54题独立题库</strong>（6大指数×9题/指数）</div>
+        <div class="changelog-item">• 题量修正：80题 → <strong>54题</strong>；初测随机抽取18题（6×3）；时长修正：15min → <strong>5-8min</strong></div>
+        <div class="changelog-item">• 新增<strong>智能触发逻辑</strong>：B类问题单项低分 OR 生活化指数大维度低分（≤69）→ 引导进入整体版</div>
+        <div class="changelog-item">• 新增<strong>自动屏蔽规则</strong>：进入整体版时，快速版中得分≥70的维度对应题目自动屏蔽，减少重复答题</div>
+        <div class="changelog-item">• B列第二级共21个项目（自我认同/夫妻居住氛围/气血与经络等），每个对应1-3道全新情境化自评题</div>
+        <div class="changelog-item">• 题库来源文件：<code>全维健康调查表_快速版_fhes_v3.html（V3.0）</code>（版本 XUNYOU-QUICK-2026-V1.0）</div>
+    </div>
+    <div class="changelog" style="margin-top:8px;">
+        <div class="changelog-title">V2.0 更新内容（历史）</div>
+        <div class="changelog-item">• 四自查定义全面对齐 <code>ASSESSMENT_TYPES</code>（探微+三魂七魄 / FHES 17项 / 全维快速版 ¥49 / 全维整体版 ¥199-980）</div>
+        <div class="changelog-item">• 新增双雷达体系架构：生活化指数（客户端）+ 六维本源（顾问端）</div>
+        <div class="changelog-item">• 原"14类→6指数交叉映射表"替换为 <code>CROSS_DIAGNOSIS_MATRIX</code> 交叉验证矩阵</div>
+        <div class="changelog-item">• 数据流转流程更新为四自查递进模型</div>
+        <div class="changelog-item">• 报告输出模板同步双雷达客户端/顾问端页面设计</div>
+        <div class="changelog-item">• 全文题量同步 <code>CD_DEDUPE_RULE</code>（C+D复合主键去重）：176题 → 214题</div>
+        <div class="changelog-item">• 六维题量分配同步：和58 / 活34 / 成25 / 丰55 / 洞12 / 社30</div>
+    </div>
+</div>
+
+<!-- ============ 1. 概览 ============ -->
+<div class="section">
+<h2>一、四核心自查总览</h2>
+<p style="font-size:14px;margin-bottom:14px;">询易宝小程序包含四个层层递进的核心自查，构成完整的"入口→记录→筛选→评估"闭环。四个自查的结果互相印证，形成交叉验证体系。</p>
+
+<table>
+    <tr>
+        <th style="width:7%;">序</th>
+        <th style="width:14%;">自查名称</th>
+        <th style="width:7%;">定价</th>
+        <th style="width:7%;">题量</th>
+        <th style="width:7%;">时长</th>
+        <th style="width:10%;">角色定位</th>
+        <th style="width:12%;">输出类型</th>
+        <th style="width:36%;">目的与深度原理</th>
+    </tr>
+    <tr>
+        <td style="text-align:center;"><span class="badge badge-tanwei">①</span></td>
+        <td><strong>探微·身心根基快速扫描</strong></td>
+        <td>¥9.90</td>
+        <td>27题</td>
+        <td>5min</td>
+        <td><span class="badge badge-green">入口自查</span></td>
+        <td><span class="badge badge-green">六维雷达图预览</span><br>+ 段位评级</td>
+        <td>
+            <strong>目的</strong>：快速得知客户的身心整体状况<br>
+            <strong>深度原理</strong>：三魂七魄工作原理 — 通过27道情境化题目，映射三魂（胎光/爽灵/幽精）与七魄（尸狗/伏矢/雀阴/吞贼/非毒/除秽/臭肺）的运作状态，快速识别身心根基的薄弱环节
+        </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;"><span class="badge badge-fhes">②</span></td>
+        <td><strong>FHES全息健康状态评估</strong></td>
+        <td>含于全维</td>
+        <td>17项</td>
+        <td>8min</td>
+        <td><span class="badge badge-blue">表象记录</span></td>
+        <td><span class="badge badge-blue">异常特征档案</span><br>+ 热力图</td>
+        <td>
+            <strong>目的</strong>：对客户当前存在的明显身心异常特征进行记录和轻度分析，形成客户现状的"异常特征档案"<br>
+            <strong>深度原理</strong>：13项核心异常特征 + 4项补充观察项，覆盖身/心/行三个层面。每项记录：发生频率/持续时间/严重程度/自我认知偏差
+        </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;"><span class="badge badge-quick">③</span></td>
+        <td><strong>全维快速版自查</strong></td>
+        <td>¥49</td>
+        <td>38题初测（题库75题）</td>
+        <td>8-12min</td>
+        <td><span class="badge badge-orange">桥梁自查</span></td>
+        <td><span class="badge badge-green">六维方向雷达图</span><br>+ B列低分标记<br>+ 智能屏蔽引导</td>
+        <td>
+            <strong>目的</strong>：以B列第二级名称为骨架的独立题库，快速筛查六大指数方向。当B类问题某项低分或大维度≤69分时，智能引导进入整体版，并自动屏蔽已确认无异常的维度题目<br>
+            <strong>深度原理</strong>：以FHES评估体系B列（第二级名称，18个二级项目）为主骨架全新编写，题库75题（6大指数×18组×4题/组=72题+家族能量3题），初测随机抽38题（18组各抽2题=36题+家族能量3题池抽2题=2题）。1-5分自评量表反向计分。题库来源：全维健康调查表_快速版_fhes_v3.html（V3.0）
+        </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;"><span class="badge badge-full">④</span></td>
+        <td><strong>全维整体版深度自查</strong></td>
+        <td>¥199-980</td>
+        <td>214题</td>
+        <td>35-40min</td>
+        <td><span class="badge badge-primary">终极自查</span></td>
+        <td><span class="badge badge-green">生活化指数</span> +<br><span class="badge badge-consultant">六维本源</span> +<br><span class="badge badge-orange">风险筛查</span></td>
+        <td>
+            <strong>目的</strong>：完整的六维本源评估体系，214题覆盖46个子维度，生成17页深度报告。含19类健康风险筛查和顾问交叉验证<br>
+            <strong>深度原理</strong>：六维本源评估（本源能量/身体能量/关键关系/家庭能量/家族能量/事业能量），每个维度7-9个子维度，通过加权计算得出维度得分和总评
+        </td>
+    </tr>
+</table>
+
+<h3>1.1 四自查递进关系</h3>
+<div style="display:flex;align-items:center;gap:8px;margin:16px 0;flex-wrap:wrap;">
+    <div class="flow-step" style="flex:1;min-width:180px;border-color:var(--tanwei);">
+        <div class="step-num" style="background:var(--tanwei);">①</div>
+        <div class="step-title" style="color:var(--tanwei);">探微自查</div>
+        <div class="step-desc">入口·¥9.90<br>快速扫描身心整体状况<br>三魂七魄原理·27题</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="flex:1;min-width:180px;border-color:var(--fhes);">
+        <div class="step-num" style="background:var(--fhes);">②</div>
+        <div class="step-title" style="color:var(--fhes);">FHES自查</div>
+        <div class="step-desc">免费19项症状快测<br>19项异常特征档案<br>与探微并列双免费入口</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="flex:1;min-width:180px;border-color:var(--quick);">
+        <div class="step-num" style="background:var(--quick);">③</div>
+        <div class="step-title" style="color:var(--quick);">全维快速版</div>
+        <div class="step-desc">桥梁·¥49<br>B列独立题库·38题初测<br>低分触发·智能屏蔽</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="flex:1;min-width:180px;border-color:var(--full);">
+        <div class="step-num" style="background:var(--full);">④</div>
+        <div class="step-title" style="color:var(--full);">全维整体版</div>
+        <div class="step-desc">终极·¥199-980<br>214题·46子维度<br>双雷达+交叉验证</div>
+    </div>
+</div>
+
+<div class="info-box info-tip">
+<strong>四自查关系核心说明</strong>
+<ol style="margin:6px 0 0 18px;">
+    <li><strong>探微自查</strong>：目的是<strong>快速得知客户的身心状况</strong>。深度原理是三魂七魄工作原理——通过27题映射三魂七魄的运作状态，以最低门槛（¥9.90）让用户快速了解自己，同时激发深度探索意愿。</li>
+    <li><strong>FHES自查</strong>：本身是<strong>十三（四）个客户明显身心异常特征的记录和分析</strong>，目的是对客户现状存在的表象问题进行轻度分析和记录。它为全维自查提供"问题清单"，避免遗漏明显症状。</li>
+    <li><strong>全维快速版</strong>：并非整体版的精简版，而是<strong>以B列第二级名称为骨架全新编写的独立题库</strong>（题库75题，6大指数×18组×4题/组+家族能量3题，初测随机抽38题）。当B类问题某项得分低，或生活化指数某大维度≤69分时，智能引导客户进入全维整体版。进入整体版时，<strong>自动屏蔽快速版中已确认无异常（≥70分）的维度对应题目</strong>，只保留低分维度的深度评估题目，减少重复答题负担。其核心价值不在于"精简"，而在于"以B列为锚点的全新筛查视角"。</li>
+    <li><strong>自查结果交叉验证</strong>：四个自查的结果会进行交叉验证，具体逻辑需逐一核对。<span class="pending-tag">待逐一核对</span></li>
+</ol>
+</div>
+</div>
+
+<!-- ============ 2. 数据流转 ============ -->
+<div class="section">
+<h2>二、小程序数据流转：从自查到报告</h2>
+
+<h3>2.1 总体四步流程</h3>
+<div style="display:flex;align-items:center;gap:10px;margin:16px 0;flex-wrap:wrap;">
+    <div class="flow-step" style="flex:1;min-width:200px;">
+        <div class="step-num">1</div>
+        <div class="step-title">自查答题</div>
+        <div class="step-desc">用户在小程序完成答题<br>探微27题 / FHES 19项<br>快速版38题 / 整体版214题<br>断点续答支持</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="flex:1;min-width:200px;">
+        <div class="step-num">2</div>
+        <div class="step-title">双轨数据计算</div>
+        <div class="step-desc">轨道A：生活化指数计算<br>→ 6维度0-100分 + 雷达图<br>轨道B：本源维度计算<br>→ 6本源46子维度 + 风险筛查<br><strong>（客户端仅见轨道A）</strong></div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="flex:1;min-width:200px;">
+        <div class="step-num">3</div>
+        <div class="step-title">交叉验证</div>
+        <div class="step-desc">生活化指数短板 →<br>六维本源根因映射<br>异常特征 → 本源子维度关联<br>风险筛查 → 指数预警<br><strong>（顾问端执行）</strong></div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="flex:1;min-width:200px;">
+        <div class="step-num">4</div>
+        <div class="step-title">报告输出</div>
+        <div class="step-desc">客户端：生活化指数报告<br>+ 短板链 + 自洽方法<br>顾问端：双雷达仪表盘<br>+ 交叉验证 + 产品匹配</div>
+    </div>
+</div>
+
+<h3>2.2 双轨数据架构（核心）</h3>
+<p style="font-size:14px;margin-bottom:10px;">询易宝的自查数据分为两个轨道并行处理。客户端仅展示轨道A（生活化指数），顾问端同时展示双轨数据并进行交叉验证。</p>
+
+<div class="two-track">
+    <div class="track track-a">
+        <div class="track-title"><span class="icon">A</span> 轨道A：生活化指数体系（客户端可见）</div>
+        <div style="font-size:13px;color:var(--text-light);margin-bottom:8px;">
+            适用自查：探微 · 全维快速版 · 全维整体版
+        </div>
+        <table>
+            <tr><td><strong>六个维度</strong></td><td>身心和谐 / 活力指数 / 自我成长 / 生活丰盈度 / 洞察判断力 / 社会影响力</td></tr>
+            <tr><td><strong>输出格式</strong></td><td>6顶点雷达图 + 各指数0-100分</td></tr>
+            <tr><td><strong>粒度</strong></td><td>探微=快照分（覆盖率5%~41%）<br>快速版=方向分（38题初测·题库75题）<br>整体版=精确分（214题全覆盖）</td></tr>
+            <tr><td><strong>段位</strong></td><td>满格(85-100) / 充足(70-84) / 预警(50-69) / 失衡(&lt;50)<br>总分段位5级：化境(90-100) / 通透(80-89) / 觉醒(70-79) / 探索(60-69) / 蛰伏(&lt;60)</td></tr>
+            <tr><td><strong>展示对象</strong></td><td><strong>客户端唯一展示</strong> — 用户看到的就是这6个生活化指数</td></tr>
+            <tr><td><strong>计算逻辑</strong></td><td>每题1-5自评 → 子维度均分 → 权重加权 → 归一化到0-100 → 雷达图</td></tr>
+        </table>
+    </div>
+    <div class="track track-b">
+        <div class="track-title"><span class="icon">B</span> 轨道B：六维本源评估体系（顾问端专用）</div>
+        <div style="font-size:13px;color:var(--text-light);margin-bottom:8px;">
+            适用自查：全维整体版（探微有部分映射）
+        </div>
+        <table>
+            <tr><td><strong>六个本源</strong></td><td>本源能量 / 身体能量 / 关键关系 / 家庭能量 / 家族能量 / 事业能量</td></tr>
+            <tr><td><strong>输出格式</strong></td><td>6顶点本源雷达图 + 46子维度拆解 + 根因定位</td></tr>
+            <tr><td><strong>粒度</strong></td><td>每个本源维度7-9个子维度<br>含权重/得分/评估条/顾问洞见</td></tr>
+            <tr><td><strong>子维度数</strong></td><td>本源能量(9) · 身体能量(7) · 关键关系(8) · 家庭能量(8) · 家族能量(7) · 事业能量(7) = <strong>46子维度</strong></td></tr>
+            <tr><td><strong>展示对象</strong></td><td><strong>仅顾问端展示</strong> — 用于深度评估和根因溯源</td></tr>
+            <tr><td><strong>计算逻辑</strong></td><td>题目映射到子维度 → 子维度加权 → 本源维度得分 → 根因分析 → 交叉验证</td></tr>
+        </table>
+    </div>
+</div>
+
+<h3>2.3 FHES异常特征与双轨的关联</h3>
+<div class="info-box info-tip">
+<strong>FHES自查的数据定位</strong>
+FHES自查的17项异常特征（13项核心 + 4项补充观察）不属于轨道A或轨道B的评分体系，而是一个<strong>独立的"问题清单"</strong>：
+<ul style="margin:6px 0 0 18px;">
+    <li><strong>对轨道A</strong>：异常特征可作为生活化指数低分的"症状佐证"。例如"睡眠异常"佐证活力指数低分。</li>
+    <li><strong>对轨道B</strong>：异常特征映射到六维本源的对应子维度。例如"情绪波动"映射到家庭能量→情感流动子维度。</li>
+    <li><strong>对顾问端</strong>：FHES异常特征在全维整体版的顾问评估仪表盘中作为"风险筛查"区域展示，与双雷达图并列。</li>
+</ul>
+<strong>FHES的13项核心异常</strong>：睡眠异常、情绪波动、精力透支、消化不适、疼痛不适、呼吸异常、皮肤问题、代谢异常、免疫低下、认知模糊、社交回避、动力缺失、意义感缺失<br>
+<strong>FHES的4项补充观察</strong>：饮食偏嗜、运动习惯、环境适应、季节敏感
+</div>
+</div>
+
+<!-- ============ 3. FHES的特殊性与交叉验证 ============ -->
+<div class="section">
+<h2>三、FHES自查的特殊性 —— 为什么它独立于六维评分</h2>
+
+<h3>3.1 数据结构差异</h3>
+<table>
+    <tr>
+        <th style="width:15%;">对比维度</th>
+        <th style="width:28%;">轨道A（生活化指数）</th>
+        <th style="width:28%;">轨道B（六维本源）</th>
+        <th style="width:29%;">FHES异常特征</th>
+    </tr>
+    <tr>
+        <td><strong>输出指标</strong></td>
+        <td>6大生活化指数<br>身心和谐 / 活力 / 成长 / 丰盈度 / 洞察 / 影响力</td>
+        <td>6大本源维度<br>本源能量 / 身体能量 / 关键关系 / 家庭能量 / 家族能量 / 事业能量</td>
+        <td>17项异常特征<br>13项核心(身/心/行) + 4项补充观察</td>
+    </tr>
+    <tr>
+        <td><strong>评分模型</strong></td>
+        <td>每题1-5自评 → 加权归一化<br>单层评分·0-100</td>
+        <td>题目→子维度→本源维度加权<br>双层评分·0-100</td>
+        <td>频率/持续/严重/认知偏差<br><strong>四维记录·非数值化</strong></td>
+    </tr>
+    <tr>
+        <td><strong>数据源</strong></td>
+        <td>单一题库（本源指数核心数据库）<br>探微27 / 快速版54（B列独立题库） / 整体版214</td>
+        <td>同一题库·不同映射<br>仅整体版完整覆盖46子维度</td>
+        <td><strong>独立调查模块</strong><br>17项特征的结构化问答</td>
+    </tr>
+    <tr>
+        <td><strong>输出语义</strong></td>
+        <td>"你的身心和谐指数为62分（觉醒段位）"<br>→ 描述<strong>状态</strong></td>
+        <td>"家庭能量偏低，冷战模式持续消耗核心能量"<br>→ 描述<strong>根因</strong></td>
+        <td>"睡眠异常：近3个月入睡困难，每周4-5次"<br>→ 描述<strong>症状</strong></td>
+    </tr>
+    <tr>
+        <td><strong>展示位置</strong></td>
+        <td>客户端·雷达图 + 维度卡片</td>
+        <td>顾问端·本源雷达图 + 子维度拆解</td>
+        <td>顾问端·风险筛查区（与双雷达并列）</td>
+    </tr>
+</table>
+
+<h3>3.2 三者的交叉验证逻辑</h3>
+<div class="info-box info-warn">
+<strong>交叉验证的核心理念</strong>
+FHES异常特征是"症状"，生活化指数是"状态描述"，六维本源是"根因定位"。三者构成"<strong>症状 → 状态 → 根因</strong>"的完整评估链。
+<ul style="margin:8px 0 0 18px;font-size:13px;">
+    <li><strong>FHES → 轨道A</strong>：睡眠异常 → 验证活力指数是否低分（症状佐证状态）</li>
+    <li><strong>轨道A → 轨道B</strong>：活力指数低 → 追溯到身体能量/事业能量根因（状态追溯根因）</li>
+    <li><strong>FHES → 轨道B</strong>：情绪波动 → 映射到家庭能量→情感流动子维度（症状定位根因）</li>
+    <li><strong>三重验证</strong>：FHES情绪波动 + 身心和谐低分 + 家庭能量根因低 → <strong>高置信度评估</strong></li>
+</ul>
+</div>
+
+<h3>3.3 交叉验证待核对项<span class="pending-tag">需逐一核对</span></h3>
+<table>
+    <tr>
+        <th style="width:5%;">#</th>
+        <th style="width:25%;">验证方向</th>
+        <th style="width:35%;">验证内容</th>
+        <th style="width:35%;">当前状态</th>
+    </tr>
+    <tr>
+        <td style="text-align:center;">1</td>
+        <td>FHES 17项 → 六维本源 46子维度</td>
+        <td>FHES每项异常特征需精确映射到六维本源的对应子维度，并验证映射准确性</td>
+        <td><span class="badge badge-orange">待核对</span> 需逐一建立映射表(46子维度)</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">2</td>
+        <td>快速版 38题初测（题库75题） → 整体版 214题</td>
+        <td>快速版B列第二级得分与整体版对应子维度的一致性验证；智能屏蔽规则准确性（≥70分维度屏蔽后整体版趋势是否一致）</td>
+        <td><span class="badge badge-orange">待核对</span> 需对比B列→子维度映射</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">3</td>
+        <td>探微 27题 → 六维本源 6维度</td>
+        <td>探微题目到六维本源维度的映射准确度，确保探微短板维度在全维中确实低分</td>
+        <td><span class="badge badge-orange">待核对</span> 需验证映射覆盖率</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">4</td>
+        <td>各自查异常阈值校准</td>
+        <td>探微段位阈值、快速版触发阈值（大维度≤69 / B列单项≤2分）、FHES严重度等级的跨自查一致性</td>
+        <td><span class="badge badge-orange">待核对</span> 需用样本数据校准</td>
+    </tr>
+</table>
+
+<h3>3.4 快速版→整体版智能触发与自动屏蔽机制<span class="badge badge-green" style="font-size:11px;">V2.1新增</span></h3>
+<p style="font-size:14px;margin-bottom:14px;">全维快速版的核心价值不只是"快速筛查"，更在于其<strong>智能跳转机制</strong>：低分维度精准触发整体版深度评估，高分维度自动屏蔽减少重复答题。</p>
+
+<div class="info-box info-success">
+<strong>智能触发条件（满足任一即触发）</strong>
+<ul style="margin:6px 0 0 18px;">
+    <li><strong>B列单项低分</strong>：某个第二级项目（如"自我认同""气血与经络"）对应的题目均分 ≤ 2分（5分制）→ 该维度需要深入评估</li>
+    <li><strong>大维度低分</strong>：生活化指数某大维度（如身心和谐、活力指数）总分 ≤ 69分（待提升/需关注段位）→ 建议进入整体版</li>
+</ul>
+</div>
+
+<div class="info-box info-tip">
+<strong>自动屏蔽规则</strong>
+<ul style="margin:6px 0 0 18px;">
+    <li><strong>屏蔽阈值</strong>：快速版中得分 ≥ 70分的维度（通透段位及以上）→ 整体版中该维度对应的题目自动屏蔽</li>
+    <li><strong>屏蔽粒度</strong>：按生活化指数维度屏蔽（6大维度为单位），非逐题屏蔽</li>
+    <li><strong>屏蔽 ≠ 删除</strong>：被屏蔽维度的题目在整体版中标记为"快速版已评估正常"，顾问可手动展开查看</li>
+    <li><strong>实际效果</strong>：假设用户6维度中3个≥70分、3个<70分 → 整体版实际答题量约从214题降至~110-130题，用时从35min降至~20min</li>
+</ul>
+</div>
+
+<table>
+    <tr>
+        <th style="width:12%;">快速版得分</th>
+        <th style="width:14%;">段位</th>
+        <th style="width:14%;">整体版处理</th>
+        <th style="width:30%;">触发动作</th>
+        <th style="width:30%;">用户感知</th>
+    </tr>
+    <tr>
+        <td>≥ 85分</td>
+        <td><span class="badge badge-primary">化境</span></td>
+        <td><strong>自动屏蔽</strong></td>
+        <td>该维度题目标记为"已评估正常"，整体版中跳过</td>
+        <td>无感知（不展示该维度题目）</td>
+    </tr>
+    <tr>
+        <td>70-84分</td>
+        <td><span class="badge badge-green">通透</span></td>
+        <td><strong>自动屏蔽</strong></td>
+        <td>同上</td>
+        <td>无感知</td>
+    </tr>
+    <tr>
+        <td>55-69分</td>
+        <td><span class="badge badge-blue">觉醒</span></td>
+        <td><strong>保留+引导</strong></td>
+        <td>维度题目保留在整体版中，报告页提示"建议深度评估"</td>
+        <td>看到引导卡片"该维度有待提升，建议进入深度自查"</td>
+    </tr>
+    <tr>
+        <td>40-54分</td>
+        <td><span class="badge badge-orange">探索</span></td>
+        <td><strong>保留+强引导</strong></td>
+        <td>维度题目保留，报告页强提示"该维度明显偏低"</td>
+        <td>看到高亮提醒"该维度得分偏低，强烈建议深度自查"</td>
+    </tr>
+    <tr>
+        <td>< 40分</td>
+        <td><span class="badge badge-red">蛰伏</span></td>
+        <td><strong>保留+强引导</strong></td>
+        <td>维度题目保留，报告页红色警告</td>
+        <td>看到红色警告"该维度急需关注，请尽快进行深度评估"</td>
+    </tr>
+</table>
+
+<div class="info-box info-consultant">
+<strong>技术实现要点</strong>
+<ul style="margin:6px 0 0 18px;font-size:13px;">
+    <li>快速版答题完成后，结果中携带 <code>shieldedDimensions</code> 数组（得分≥70的维度key列表）</li>
+    <li>跳转整体版时URL参数：<code>?type=full_complete&from=full_quick&shielded=harmony,vitality</code></li>
+    <li>整体版 quiz 页面根据 <code>shielded</code> 参数过滤题目，被屏蔽维度的题目不加入答题队列</li>
+    <li>顾问端可查看完整214题列表，被屏蔽题目以灰色折叠态展示，标注"快速版得分: XX分"</li>
+</ul>
+</div>
+</div>
+<div class="section">
+<h2>四、双轨并行 + 交叉验证 + 顾问合成</h2>
+
+<h3>4.1 方案总览</h3>
+<p style="font-size:14px;margin-bottom:14px;">核心思路：<strong>不在数据层强制合并，而在展示层分轨输出，在顾问端通过交叉验证矩阵进行双体系印证。</strong></p>
+
+<div style="background:#FAFCFA;border-radius:var(--radius);padding:20px;margin:16px 0;border:1px solid var(--border);">
+<div style="text-align:center;font-size:14px;font-weight:bold;color:var(--primary);margin-bottom:16px;">小程序端数据与报告流转架构</div>
+<table style="font-size:13px;">
+    <tr>
+        <th style="width:12%;">层级</th>
+        <th style="width:30%;">轨道A（生活化指数）</th>
+        <th style="width:30%;">轨道B（六维本源）</th>
+        <th style="width:14%;">FHES异常特征</th>
+        <th style="width:14%;">交汇点</th>
+    </tr>
+    <tr>
+        <td><strong>答题层</strong></td>
+        <td>探微27 / 快速版54（B列独立题库） / 整体版214<br>→ 每题1-5自评</td>
+        <td>整体版214题<br>→ 题目映射到46子维度</td>
+        <td>17项异常特征<br>→ 频率/持续/严重/认知</td>
+        <td style="font-size:12px;color:var(--text-light);text-align:center;">共用用户基础档案</td>
+    </tr>
+    <tr>
+        <td><strong>原始数据</strong></td>
+        <td>用户-题目-分值三元组<br>存储到 answers 表</td>
+        <td>同一答题数据·不同映射规则<br>子维度→本源维度</td>
+        <td>独立调查模块答案<br>异常特征记录表</td>
+        <td style="font-size:12px;color:var(--text-light);text-align:center;">统一user_id关联</td>
+    </tr>
+    <tr>
+        <td><strong>自动计算层</strong></td>
+        <td>子维度均分→权重加权→归一化<br>→ 6个指数分 (0-100)</td>
+        <td>子维度→本源维度加权→根因分析<br>→ 6个本源分 + 46子维度明细</td>
+        <td>特征量化→严重度评级<br>→ 17项异常热力图</td>
+        <td style="background:#E8F5E9;font-size:12px;text-align:center;font-weight:bold;color:var(--green);">
+            ⬇<br>交叉验证矩阵<br>（见4.2）
+        </td>
+    </tr>
+    <tr>
+        <td><strong>客户端展示</strong></td>
+        <td>六维雷达图 + 各指数段位<br>+ 短板链分析 + 自洽方法</td>
+        <td style="color:var(--text-light);text-align:center;">— 不展示 —</td>
+        <td style="color:var(--text-light);text-align:center;">— 不独立展示 —<br>(异常特征融入自洽建议)</td>
+        <td style="font-size:12px;color:var(--text-light);text-align:center;">客户端仅展示轨道A</td>
+    </tr>
+    <tr>
+        <td><strong>顾问端展示</strong></td>
+        <td colspan="3" style="text-align:center;background:#F3E8FF;">
+            <strong>双雷达仪表盘：</strong>Tab切换生活化指数雷达图 ↔ 六维本源雷达图<br>
+            + FHES异常特征热力图 + 交叉验证面板 + 产品匹配推荐
+        </td>
+        <td style="background:#F3E8FF;text-align:center;font-size:12px;font-weight:bold;color:var(--consultant);">
+            顾问合成<br>结论层
+        </td>
+    </tr>
+</table>
+</div>
+
+<h3>4.2 核心交叉验证矩阵（CROSS_DIAGNOSIS_MATRIX）</h3>
+<p style="font-size:13px;color:var(--text-light);margin-bottom:8px;">此矩阵定义：生活化指数短板 → 六维本源根因的映射关系。顾问以此为依据，在后台将两份雷达图交叉解读。数据来源：<code>utils/constants.js → CROSS_DIAGNOSIS_MATRIX</code></p>
+
+<table>
+    <tr>
+        <th style="width:12%;">生活化指数</th>
+        <th style="width:18%;">主要根因（本源）</th>
+        <th style="width:14%;">次要根因</th>
+        <th style="width:56%;">顾问洞见</th>
+    </tr>
+    <tr>
+        <td><strong>身心和谐</strong> ↓</td>
+        <td>本源能量<br>家庭能量</td>
+        <td>家族能量</td>
+        <td>身心和谐度低，最常见的根因是①本源能量不足（核心价值观不清、自我认同低）或②家庭能量内耗（冷战/过度控制导致情绪枯竭）<br><em>典型路径：家庭冷战持续 → 情绪耗竭 → 身心失和</em></td>
+    </tr>
+    <tr>
+        <td><strong>活力指数</strong> ↓</td>
+        <td>身体能量<br>事业能量</td>
+        <td>本源能量<br>家庭能量</td>
+        <td>活力低不一定是身体问题——最常见是①事业过度透支消耗身体 或②身体能量管理不善。如果身体能量链得分不低但活力低，根因在事业链<br><em>典型路径：事业透支 → 身体供电不足 → 活力下降</em></td>
+    </tr>
+    <tr>
+        <td><strong>自我成长</strong> ↓</td>
+        <td>本源能量<br>事业能量</td>
+        <td>关键关系</td>
+        <td>自我成长停滞通常根源于①本源能量不清晰（不知道要往哪长）或②事业赛道不匹配（长错了方向）。赛道错了，"努力"就成了"徒劳"<br><em>典型路径：使命不清 → 方向模糊 → 成长停滞</em></td>
+    </tr>
+    <tr>
+        <td><strong>生活丰盈度</strong> ↓</td>
+        <td>本源能量<br>家族能量</td>
+        <td>家庭能量<br>关键关系</td>
+        <td>"感知不到幸福"往往不是生活真的不好，而是①本源能量的自我认同和叙事整合出问题 或②家族能量的归属感缺失<br><em>典型路径：归属感缺失 → 孤独底色 → 丰盈度低</em></td>
+    </tr>
+    <tr>
+        <td><strong>洞察判断力</strong> ↓</td>
+        <td>本源能量</td>
+        <td>关键关系<br>家族能量</td>
+        <td>洞察判断力差的根因几乎总是本源能量——核心价值观不清晰、信念系统僵化、知行分离导致决策摇摆。其次是关键关系中沟通模式影响了判断力<br><em>典型路径：信念僵化 → 非黑即白 → 判断力下降</em></td>
+    </tr>
+    <tr>
+        <td><strong>社会影响力</strong> ↓</td>
+        <td>关键关系<br>本源能量</td>
+        <td>事业能量<br>家族能量</td>
+        <td>社会影响力低通常根源于①关键关系的边界感和沟通模式问题 或②本源能量的自我认同不清晰，导致在社交中"能量向外漏"<br><em>典型路径：边界不清 → 社交内耗 → 影响力消失</em></td>
+    </tr>
+</table>
+
+<div class="info-box info-consultant">
+<strong>交叉验证矩阵的使用方式</strong>
+此矩阵定义在 <code>CROSS_DIAGNOSIS_MATRIX</code> 中，每个生活化指数维度包含：<code>primaryRoots</code>（主要根因）、<code>secondaryRoots</code>（次要根因）、<code>insight</code>（顾问洞见文本）、<code>typicalCases</code>（典型路径数组）。顾问评估仪表盘自动渲染这些数据，在"交叉验证面板"区域展示。当用户某生活化指数低于60分时，系统自动标注对应的六维本源根因。
+</div>
+
+<h3>4.3 顾问后台双雷达仪表盘设计</h3>
+<p style="font-size:14px;margin-bottom:10px;">当用户完成了全维整体版（或探微+FHES组合）后，顾问后台展示如下综合评估页面（<code>subpackages/consultant/diagnosis</code>）：</p>
+
+<table>
+    <tr>
+        <th style="width:20%;">面板区域</th>
+        <th style="width:42%;">内容</th>
+        <th style="width:38%;">数据来源</th>
+    </tr>
+    <tr>
+        <td><strong>用户概览</strong></td>
+        <td>已完成自查列表、各自查时间、付费状态<br>总分段位（化境/通透/觉醒/探索/蛰伏）</td>
+        <td>users表 + answers表 + assessment_scores表</td>
+    </tr>
+    <tr>
+        <td><strong>双雷达图（Tab切换）</strong></td>
+        <td><strong>Tab 1</strong>：生活化指数雷达图（6维度·客户可见版本）<br><strong>Tab 2</strong>：六维本源雷达图（6本源·顾问专用）<br>标注"数据覆盖率"和自查来源版本</td>
+        <td>轨道A + 轨道B最新自查<br>整体版 > 快速版 > 探微</td>
+    </tr>
+    <tr>
+        <td><strong>交叉验证面板</strong></td>
+        <td>自动标注：生活化指数低分维度 → 六维本源根因映射<br>含顾问洞见文本和典型路径<br>示例："活力指数52（觉醒）← 身体能量低 + 事业能量透支"</td>
+        <td>CROSS_DIAGNOSIS_MATRIX<br>+ 双轨数据对比</td>
+    </tr>
+    <tr>
+        <td><strong>六维本源拆解</strong></td>
+        <td>每个本源维度展开7-9个子维度<br>含权重、得分、评估条<br>低分子维度红色高亮</td>
+        <td>ROOT_DIMENSIONS<br>+ 整体版答题数据</td>
+    </tr>
+    <tr>
+        <td><strong>FHES异常特征区</strong></td>
+        <td>17项异常特征热力图（按严重度着色）<br>每项标注：频率/持续/严重/认知偏差<br>与六维本源子维度的关联标记</td>
+        <td>FHES自查数据<br>+ 特征→子维度映射</td>
+    </tr>
+    <tr>
+        <td><strong>健康风险筛查</strong></td>
+        <td>19类风险色块矩阵（绿/黄/橙/红）<br>仅展示命中的风险类别<br>含指标值/参考值/异常标记</td>
+        <td>全维整体版风险筛查模块<br>RISK_CATEGORIES</td>
+    </tr>
+    <tr>
+        <td><strong>产品匹配推荐</strong></td>
+        <td>基于双体系得分自动匹配产品<br>强匹配/中匹配分级<br>含匹配理由和优先级</td>
+        <td>PRODUCTS + 短板识别规则</td>
+    </tr>
+</table>
+</div>
+
+<!-- ============ 5. 输出流程 ============ -->
+<div class="section">
+<h2>五、报告输出流程详解</h2>
+
+<h3>5.1 客户端报告输出（用户在小程序看到的）</h3>
+
+<div class="two-track">
+    <div class="track track-a">
+        <div class="track-title"><span class="icon">A</span> 生活化指数报告模板</div>
+        <table style="font-size:12px;">
+            <tr><td><strong>顶部</strong></td><td>生命全息总分 + 总分段位 + 一句话解读<br>渐变背景 + 段位徽章</td></tr>
+            <tr><td><strong>中部</strong></td><td>六维雷达图（Canvas 2D 渲染）<br>顶点标注分数 + 动画绘制</td></tr>
+            <tr><td><strong>维度详情</strong></td><td>6个指数卡片（分数+段位+简要文字）<br>含分项摘要条形图和趋势标签</td></tr>
+            <tr><td><strong>短板链分析</strong></td><td>低分维度串成因果链条<br>示例："洞察不足 → 成长方向迷失 → 学习动力下降"</td></tr>
+            <tr><td><strong>付费解锁区</strong></td><td>🔒 模糊预览 + ¥9.90/¥199 解锁<br>跳转汇啊完成支付</td></tr>
+            <tr><td><strong>底部-1</strong></td><td>自洽方法（针对偏低指数）<br>可自行操作的日常调整方法</td></tr>
+            <tr><td><strong>底部-2</strong></td><td>自我检查方法（可自行监测的指标）<br>自己就能追踪进展的方式</td></tr>
+            <tr><td><strong>尾部</strong></td><td>防焦虑声明 + 深度自查引导<br>分享海报按钮 + 再测按钮</td></tr>
+        </table>
+    </div>
+    <div class="track track-b" style="border-color:var(--orange);background:rgba(230,81,0,0.03);">
+        <div class="track-title"><span class="icon" style="background:var(--orange);">!</span> FHES异常特征报告模板</div>
+        <table style="font-size:12px;">
+            <tr><td><strong>顶部</strong></td><td>异常特征概览："本次记录17项身心异常特征"</td></tr>
+            <tr><td><strong>中部</strong></td><td>17项特征热力图（按严重度着色）<br>红色=严重 / 橙色=中等 / 黄色=轻度 / 绿色=无异常</td></tr>
+            <tr><td><strong>下部</strong></td><td>仅展示中/重度异常特征卡片<br>含频率/持续时间/严重度/自我认知偏差</td></tr>
+            <tr><td><strong>底部-1</strong></td><td>自洽方法（针对中/重度异常）<br>可自行操作的调整方式</td></tr>
+            <tr><td><strong>底部-2</strong></td><td>自我检查方法（可自行监测的指标）<br>简单的自测方式</td></tr>
+            <tr><td><strong>尾部</strong></td><td>安全声明（心理援助热线400-161-9995）<br>专业转介说明 + 进一步评估引导</td></tr>
+        </table>
+        <div style="font-size:12px;color:var(--text-light);margin-top:8px;padding:8px;background:rgba(0,0,0,0.03);border-radius:6px;">
+            <strong>注意</strong>：FHES报告不独立收费，包含在全维自查中。FHES的异常特征在客户端以"症状提醒"形式融入生活化指数报告，详细分析仅在顾问端展示。
+        </div>
+    </div>
+</div>
+
+<h3>5.2 顾问端报告输出（顾问后台看到的）</h3>
+<p style="font-size:13px;">顾问端额外显示（<code>subpackages/consultant/diagnosis</code>）：</p>
+<ul style="margin:8px 0 0 18px;font-size:13px;line-height:2;">
+    <li><strong>双雷达图Tab切换</strong>：生活化指数雷达图 ↔ 六维本源雷达图，共享同一页面区域</li>
+    <li><strong>交叉验证面板</strong>：自动高亮"生活化指数低分 ←→ 六维本源根因"的映射关系，含顾问洞见和典型路径</li>
+    <li><strong>六维本源46子维度拆解</strong>：每个本源维度可展开7-9个子维度，含权重/得分/评估条/低分高亮</li>
+    <li><strong>FHES异常特征热力图</strong>：17项异常特征按严重度着色，标注与六维本源子维度的关联</li>
+    <li><strong>健康风险筛查结果</strong>：19类风险中命中的类别，含指标值/参考值/异常标记</li>
+    <li><strong>产品匹配推荐</strong>：基于双体系得分自动匹配产品（强匹配/中匹配），含匹配理由</li>
+    <li><strong>历史对比</strong>：与客户之前的自查结果进行趋势对比（月度复测）</li>
+</ul>
+
+<h3>5.3 与三步引流变现体系的对接</h3>
+<table>
+    <tr>
+        <th style="width:18%;">自查输出</th>
+        <th style="width:27%;">触发的服务引导</th>
+        <th style="width:27%;">转化路径</th>
+        <th style="width:28%;">价格区间</th>
+    </tr>
+    <tr>
+        <td>探微报告<br>(¥9.90)</td>
+        <td>六维快照分 + 段位评级<br>"深度画像需完整版"引导</td>
+        <td>→ FHES异常记录 → 全维快速版</td>
+        <td>¥49 → ¥199-980</td>
+    </tr>
+    <tr>
+        <td>FHES异常档案<br>(含于全维)</td>
+        <td>异常特征记录 + 风险预警<br>"定位根因需全维自查"引导</td>
+        <td>→ 全维快速版 或 全维整体版</td>
+        <td>¥49 / ¥199-980</td>
+    </tr>
+    <tr>
+        <td>全维快速版报告<br>(¥49)</td>
+        <td>方向分析 + B列二级项目得分明细<br>大维度≤69分或B列单项≤2分自动建议深度自查</td>
+        <td>→ 全维整体版（自动屏蔽≥70分维度）</td>
+        <td>¥199-980</td>
+    </tr>
+    <tr>
+        <td>全维整体版报告<br>(¥199-980)</td>
+        <td>完整双雷达画像 + 交叉验证<br>方案匹配 + 顾问解读</td>
+        <td>→ 问道私享会 / 专项干预 / 微壹生年度</td>
+        <td>¥990-9,800</td>
+    </tr>
+</table>
+
+<div class="info-box info-success">
+<strong>促单逻辑统一</strong>
+不论客户从哪个自查入口进入，每一份报告都会在底部引导"更深入的下一阶自查"。四个自查形成自然升级路径：
+<br>探微(¥9.90) → FHES(含于全维) → 全维快速版(¥49) → 全维整体版(¥199-980) → 付费服务(¥990-9,800)
+<br>客户可以在任何一阶停下，但每份报告都已给了自洽方法和自我检查方法——即使不继续，也已拿到可操作的价值。
+</div>
+</div>
+
+<!-- ============ 6. FAQ ============ -->
+<div class="section">
+<h2>六、FAQ：四自查联动的关键决策</h2>
+
+<table>
+    <tr>
+        <th style="width:8%;">#</th>
+        <th style="width:32%;">问题</th>
+        <th style="width:60%;">决策与理由</th>
+    </tr>
+    <tr>
+        <td style="text-align:center;">Q1</td>
+        <td>能否把FHES的17项异常特征直接换算为6大生活化指数的分数？</td>
+        <td><strong>不推荐。</strong>FHES异常特征是"症状记录"（频率/持续/严重/认知偏差），生活化指数是"状态评分"（0-100）。两者是不同维度的数据。正确做法是：保持独立输出，在顾问端通过交叉映射进行人工+半自动的综合解读。</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">Q2</td>
+        <td>客户端展示生活化指数还是六维本源？</td>
+        <td><strong>仅展示生活化指数。</strong>六维本源体系（本源能量/身体能量/关键关系/家庭能量/家族能量/事业能量）是顾问内部评估工具，涉及深层心理和家庭隐私，不适合直接展示给客户。客户看到的是更生活化的六维指数（身心和谐/活力/成长/丰盈度/洞察/影响力）。</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">Q3</td>
+        <td>如果用户同时做了探微和FHES，客户端展示什么？</td>
+        <td><strong>展示生活化指数报告 + 异常特征提醒。</strong>小程序首页显示六维指数报告，FHES的异常特征以"症状提醒"卡片形式融入报告底部。FHES的详细分析和热力图仅在顾问端展示。</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">Q4</td>
+        <td>探微的三魂七魄原理如何在数据中体现？</td>
+        <td><strong>三魂七魄是题目设计原理，不是独立输出维度。</strong>27道探微题目基于三魂（胎光/爽灵/幽精）和七魄（尸狗/伏矢/雀阴/吞贼/非毒/除秽/臭肺）的运作状态设计，但输出仍然是6大生活化指数的"快照分"。三魂七魄的映射关系在顾问端作为深度解读参考。</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">Q5</td>
+        <td>全维快速版的38题初测和整体版的214题是什么关系？低分后如何智能跳转？</td>
+        <td><strong>快速版是全新独立题库，不是整体版的精简版。</strong>快速版以FHES评估体系B列（第二级名称，共18个二级项目）为主骨架全新编写，题库75题（6大指数×18组×4题/组+家族能量3题），初测随机抽取38题（18组各抽2题+家族能量3题池抽2题）。<br><br>
+        <strong>智能触发逻辑</strong>：当B类问题某项得分低（5分制≤2分），或生活化指数某大维度≤69分时，系统引导客户进入全维整体版。<br><br>
+        <strong>自动屏蔽规则</strong>：进入整体版时，快速版中得分≥70分的维度对应的题目自动屏蔽（标记为"快速版已评估正常"），只保留低分维度的深度评估题目。屏蔽不等于删除——顾问可手动展开查看。这样既减少了重复答题负担，又确保了低分维度的深度覆盖。<br><br>
+        <strong>B列21个第二级项目</strong>：自我认同 / 夫妻居住氛围 / 情感流动 / 边界感 / 关系密度 / 生态与系统链接（身心和谐6项）；气血与经络 / 生理机能 / 能量管理 / 身心平衡（活力指数4项）；知行合一度 / 信念系统 / 人生叙事整合（自我成长3项）；财务规划与风险管理 / 资源杠杆率 / 价值实现路径 / 财务规划（生活丰盈度4项）；机遇捕捉 / 生态与系统链接 / 信念系统（洞察判断力3项）；赛道契合度 / 价值实现路径 / 关系密度 / 资源杠杆率 / 社交筛选机制 / 价值创造与IP孵化 / 生态与系统链接（社会影响力7项，部分跨指数复用）</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">Q6</td>
+        <td>交叉验证矩阵是自动的还是手动的？</td>
+        <td><strong>半自动。</strong>系统自动标注所有"生活化指数低分 + 对应六维本源根因"的交叉点（基于<code>CROSS_DIAGNOSIS_MATRIX</code>），但解读和方案匹配需顾问人工确认。矩阵是参考工具，不是自动化算法——它提醒顾问关注哪些交叉点，而非自动生成合并分数。</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">Q7</td>
+        <td>小程序的前端数据库表需要怎么设计？</td>
+        <td><strong>建议关键表结构：</strong><br>
+        <code>assessments</code>：自查记录（type枚举：tanwei/fhes/full_quick/full_complete, user_id, created_at）<br>
+        <code>assessment_answers</code>：答题明细（assessment_id, question_id, score）<br>
+        <code>assessment_scores</code>：评分缓存（assessment_id, score_type, score_value）<br>
+        其中score_type区分：<br>
+        • 生活化指数：'harmony' / 'vitality' / 'growth' / 'abundance' / 'insight' / 'influence'<br>
+        • 六维本源：'core_energy' / 'body_energy' / 'key_relationships' / 'family_energy' / 'clan_energy' / 'career_energy'<br>
+        • FHES异常：'fhes_sleep' / 'fhes_emotion' / 'fhes_pain' / ...<br>
+        • 风险筛查：'risk_cardio' / 'risk_metabolic' / ...<br>
+        四套评分存在同一张表但用不同score_type前缀区分。</td>
+    </tr>
+    <tr>
+        <td style="text-align:center;">Q8</td>
+        <td>最重要的设计原则是什么？</td>
+        <td><strong>"双体系印证，不强制合并；分层展示，不混淆客户。"</strong><br>
+        ① 客户端：生活化指数报告为主，FHES异常以症状提醒融入<br>
+        ② 顾问端：双雷达Tab切换 + 交叉验证 + FHES热力图 + 产品匹配<br>
+        ③ 四自查递进：探微(入口) → FHES(记录) → 快速版(B列独立筛查+智能跳转) → 整体版(评估)<br>
+        ④ 交叉验证需逐一核对，当前矩阵已建立生活化指数↔六维本源映射，FHES↔子维度映射待补充</td>
+    </tr>
+</table>
+</div>
+
+<!-- ============ 7. 附录 ============ -->
+<div class="section">
+<h2>附录：四核心自查核心数据结构速查</h2>
+
+<h3>A. 探微自查（27题 · ¥9.90）</h3>
+<table>
+    <tr><th style="width:15%;">评分体系</th><th style="width:25%;">输出维度</th><th style="width:20%;">深度原理</th><th style="width:20%;">归一化</th><th style="width:20%;">展示对象</th></tr>
+    <tr>
+        <td>体系一·六维本源（部分映射）</td>
+        <td>本源能量（13题）<br>身体能量（11题）</td>
+        <td>三魂：胎光/爽灵/幽精<br>七魄：尸狗/伏矢/雀阴/吞贼/非毒/除秽/臭肺</td>
+        <td>(总分-min)/range×100</td>
+        <td>仅顾问端</td>
+    </tr>
+    <tr>
+        <td>体系二·生活化指数（快照）</td>
+        <td>6大指数部分快照<br>覆盖率5%~41%</td>
+        <td>27题情境化设计<br>映射三魂七魄运作状态</td>
+        <td>各指数独立归一化</td>
+        <td><strong>客户端唯一展示</strong></td>
+    </tr>
+</table>
+
+<h3>B. FHES自查（17项 · 含于全维）</h3>
+<table>
+    <tr><th style="width:12%;">分类</th><th style="width:20%;">项目数</th><th style="width:40%;">特征列表</th><th style="width:28%;">记录维度</th></tr>
+    <tr>
+        <td><strong>核心异常</strong></td>
+        <td>13项</td>
+        <td>睡眠异常 / 情绪波动 / 精力透支 / 消化不适 / 疼痛不适 / 呼吸异常 / 皮肤问题 / 代谢异常 / 免疫低下 / 认知模糊 / 社交回避 / 动力缺失 / 意义感缺失</td>
+        <td>发生频率<br>持续时间<br>严重程度<br>自我认知偏差</td>
+    </tr>
+    <tr>
+        <td><strong>补充观察</strong></td>
+        <td>4项</td>
+        <td>饮食偏嗜 / 运动习惯 / 环境适应 / 季节敏感</td>
+        <td>同上</td>
+    </tr>
+</table>
+
+<h3>C. 全维快速版（38题初测 · ¥49）— B列独立题库（75题）</h3>
+<table>
+    <tr><th style="width:20%;">属性</th><th style="width:80%;">说明</th></tr>
+    <tr><td><strong>题库性质</strong></td><td><strong>全新独立题库</strong>，非整体版精简。以FHES评估体系B列（第二级名称）为主骨架全新编写</td></tr>
+    <tr><td><strong>题量</strong></td><td>题库75题（6大指数 × 18组 × 4题/组 + 家族能量3题）；初测随机抽取38题（18组 × 抽2题 + 家族能量3题池抽2题）</td></tr>
+    <tr><td><strong>版本号</strong></td><td>XUNYOU-QUICK-2026-V1.0</td></tr>
+    <tr><td><strong>评分标准</strong></td><td>1-5分自评量表：1=完全不符合，2=不太符合，3=一般，4=比较符合，5=完全符合（反向计分：得分越低=风险越高）</td></tr>
+    <tr><td><strong>B列骨架</strong></td><td>21个第二级项目：自我认同/夫妻居住氛围/情感流动/边界感/关系密度/生态与系统链接/气血与经络/生理机能/能量管理/身心平衡/知行合一度/信念系统/人生叙事整合/财务规划与风险管理/资源杠杆率/价值实现路径/财务规划/机遇捕捉/赛道契合度/社交筛选机制/价值创造与IP孵化</td></tr>
+    <tr><td><strong>输出</strong></td><td>六维方向雷达图 + B列二级项目得分明细 + 低分项智能标记 + 整体版智能引导（含屏蔽参数）</td></tr>
+    <tr><td><strong>智能触发</strong></td><td>B列单项均分 ≤ 2分（5分制）→ 触发该维度深入<br>生活化指数大维度 ≤ 69分 → 触发整体版建议</td></tr>
+    <tr><td><strong>自动屏蔽</strong></td><td>进入整体版时，快速版得分 ≥ 70分的维度对应题目自动屏蔽<br>屏蔽粒度：按生活化指数维度<br>屏蔽 ≠ 删除：顾问可手动展开查看</td></tr>
+    <tr><td><strong>与探微区别</strong></td><td>探微基于三魂七魄原理设计27题；快速版基于B列第二级名称设计75题题库（初测38题），筛查视角和题库完全不同</td></tr>
+    <tr><td><strong>与整体版区别</strong></td><td>快速版=独立B列题库75题、初测38题（8-12min）；整体版=本源指数核心数据库214题（25-35min）。两者非子集关系，而是互补关系——快速版负责"以B列为锚点的快速筛查"，整体版负责"全量子维度深度评估"</td></tr>
+    <tr><td><strong>题库来源</strong></td><td><code>全维健康调查表_快速版_fhes_v3.html（V3.0）</code></td></tr>
+</table>
+
+<h3>D. 全维整体版（214题 · ¥199-980）</h3>
+<table>
+    <tr><th style="width:20%;">属性</th><th style="width:80%;">说明</th></tr>
+    <tr><td><strong>题量</strong></td><td>214题（覆盖本源指数核心数据库全量→去重后实际使用214题）</td></tr>
+    <tr><td><strong>双体系并行</strong></td><td>轨道A：生活化指数（客户端6指数）<br>轨道B：六维本源（顾问端6本源·46子维度）</td></tr>
+    <tr><td><strong>六维本源维度</strong></td><td>本源能量(31题·9子维) / 身体能量(53题·7子维) / 关键关系(42题·8子维) / 家庭能量(33题·8子维) / 家族能量(33题·7子维) / 事业能量(60题·7子维)</td></tr>
+    <tr><td><strong>输出</strong></td><td>生活化指数雷达图 + 六维本源雷达图 + 46子维度拆解 + 19类健康风险筛查 + 交叉验证面板 + 产品匹配 + 17页电子报告</td></tr>
+    <tr><td><strong>版本层级</strong></td><td>基础版 ¥199：含完整报告 + 风险筛查<br>顾问版 ¥980：含15min顾问解读 + 双雷达评估</td></tr>
+    <tr><td><strong>数据覆盖率</strong></td><td>100% — 所有46子维度完整覆盖</td></tr>
+    <tr><td><strong>交叉验证</strong></td><td>与探微/FHES/快速版的三重交叉验证，含CROSS_DIAGNOSIS_MATRIX自动标注</td></tr>
+</table>
+
+<hr class="divider">
+
+<h3>E. 六维本源46子维度速查</h3>
+<table>
+    <tr><th style="width:14%;">本源维度</th><th style="width:8%;">题量</th><th style="width:8%;">子维数</th><th style="width:70%;">子维度列表（含权重）</th></tr>
+    <tr>
+        <td><strong>本源能量</strong></td>
+        <td>31</td>
+        <td>9</td>
+        <td>自我认同(15%) · 核心价值观(15%) · 信念系统(15%) · 生命意义(10%) · 人生叙事(10%) · 身心平衡(10%) · 知行合一度(10%) · 身心投射(8%) · 天赋使命(7%)</td>
+    </tr>
+    <tr>
+        <td><strong>身体能量</strong></td>
+        <td>53</td>
+        <td>7</td>
+        <td>生理机能(20%) · 能量管理(15%) · 状态预防(15%) · 气血经络(15%) · 饮食营养(15%) · 运动康复(10%) · 睡眠节律(10%)</td>
+    </tr>
+    <tr>
+        <td><strong>关键关系</strong></td>
+        <td>42</td>
+        <td>8</td>
+        <td>关系密度(15%) · 沟通模式(15%) · 边界感(15%) · 社交筛选(12%) · 关系维护(12%) · 资源杠杆(12%) · 社交支持(10%) · 机遇捕捉(9%)</td>
+    </tr>
+    <tr>
+        <td><strong>家庭能量</strong></td>
+        <td>33</td>
+        <td>8</td>
+        <td>情感流动(18%) · 家庭决策(15%) · 家庭角色(15%) · 归属序位(12%) · 亲密质量(12%) · 原生家庭影响(10%) · 家庭仪式(10%) · 家庭冲突(8%)</td>
+    </tr>
+    <tr>
+        <td><strong>家族能量</strong></td>
+        <td>33</td>
+        <td>7</td>
+        <td>家族历史(20%) · 家风传承(17%) · 代际传递(17%) · 家族财商(14%) · 家族创伤(12%) · 家族资源(10%) · 家族定位(10%)</td>
+    </tr>
+    <tr>
+        <td><strong>事业能量</strong></td>
+        <td>60</td>
+        <td>7</td>
+        <td>赛道契合(20%) · 价值实现(18%) · 发展阻力(15%) · 天赋使命(15%) · IP孵化(12%) · 财务规划(10%) · 生态链接(10%)</td>
+    </tr>
+</table>
+
+<hr class="divider">
+
+<div class="info-box info-tip">
+<strong>文档维护说明</strong><br>
+本文件是FHES四自查联动体系的顶层设计文档（V2.0），与以下文件保持同步：
+<ul style="margin:6px 0 0 18px;font-size:13px;">
+    <li><strong>代码层</strong>：<code>xunyibao-miniprogram/utils/constants.js</code> — <code>ASSESSMENT_TYPES</code>、<code>ROOT_DIMENSIONS</code>、<code>CROSS_DIAGNOSIS_MATRIX</code></li>
+    <li><strong>架构文档</strong>：<code>xunyibao-architecture-overview.html</code> v1.2.0 — 四核心自查体系章节</li>
+    <li><strong>报价文档</strong>：<code>询祐阁整体报价体系_正式版.docx</code> V1.1 — 四核心自查定价</li>
+    <li><strong>顾问页面</strong>：<code>subpackages/consultant/diagnosis/</code> — 双雷达评估仪表盘</li>
+</ul>
+涉及题库数据更新时，对应的Excel文件应同步更新版本号。评分算法的修改需更新此文档中相应的公式描述。交叉验证逻辑（第3.3节待核对项）需逐一核对后更新。
+</div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+classDiagram
+    class ProductMasterRecord {
+        +string id = 'fhes_product_master'
+        +string kind = 'product_master'
+        +object map
+        +int ver
+        +long at
+    }
+    class PmSaveCloud {
+        +save(ov, opts) void
+        -mergeOv(cloudMap, localEdit) object
+    }
+    class PmWritePoints {
+        +pmSaveAll() void
+        +pmToggle(id,on) void
+        +pmAllVis(v) void
+        +pmReset() void
+    }
+    class MergeProductMaster {
+        +merge(db) void
+        -apply(db) void
+    }
+    class Arbitrator {
+        +shouldApply(cloudVer, applied) boolean
+    }
+    class ProductMasterRefresh {
+        +refresh() void
+    }
+    class SkuView {
+        +fhesSkuView(id) object
+        +fhesSkuVisible(id) boolean
+    }
+    class CloudBridge {
+        +apiGet(path) Promise
+        +apiPost(path,obj) Promise
+        +cloudReady() boolean
+    }
+    PmWritePoints --> PmSaveCloud : 四处收口
+    PmSaveCloud --> ProductMasterRecord : 读-改-写
+    PmSaveCloud --> CloudBridge : GET+POST
+    MergeProductMaster --> ProductMasterRecord : 读
+    MergeProductMaster --> Arbitrator : ver 仲裁
+    MergeProductMaster --> ProductMasterRefresh : 应用后触发
+    ProductMasterRefresh --> SkuView : 重渲染读数
+    CloudBridge <.. ProductMasterRecord : submits KV

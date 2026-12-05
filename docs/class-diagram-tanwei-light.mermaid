@@ -1,0 +1,124 @@
+classDiagram
+    class QuizState {
+        +String type = 'tanwei'
+        +String mode = 'light|classic'
+        +Q[] list
+        +Map~qid,1..5~ answers
+        +int current
+        +String memberId
+        +String zoneCursor
+        +int qIdx
+        +String view = 'overview|zone'
+        +String focusZone 记忆返回落点
+        +derived litSet() 已点亮集合
+    }
+
+    class TW_LIGHT_ZONES {
+        <<const 6区 锚点>>
+        +String key
+        +String name 头部·意等
+        +float cx, cy 校准后锚点
+        +float rx, ry 灯群半径
+        +String[] l3 归组
+        +ZOOMBOX zoomBox 归一化 w=h 正方形
+    }
+    class ZOOMBOX {
+        <<struct>>
+        +float x
+        +float y
+        +float w
+        +float h 恒等于 w
+    }
+
+    class TWZoneMap {
+        <<const>>
+        +TW_ZONE_OF_L3 20项l3到区
+        +_twZoneOf(q) 区key
+        +_twZoneQuestions(zk) 6题
+        +_twLitCount() int
+        +_twZoneLitCount(zk) int
+        +_twNormScore(q,raw) 1..5
+    }
+
+    class TWViewStack {
+        <<R1 新增 视图栈/导航>>
+        +renderTanweiLight() 入口
+        +_twMapOverview() 全身总览
+        +_twZoneView(zk) 点区放大
+        +_twZoneTap(zk) 总览→聚焦
+        +_twBackToOverview() 聚焦→总览
+        +_twBreadcrumbHtml() 面包屑
+        +_twFocusTo(sel) 焦点管理
+        +_twRemember(zk) remembered position
+    }
+
+    class TWOverview {
+        <<总览 视觉层>>
+        +_twOverviewSvg() SVG 720×1051
+        +_twLampGroupHtml() 36视觉灯 pointer-events:none
+        +_twZoneTagHtml() 6枚rounded-rect标牌
+        +_twLeaderLineHtml() 引线(锚点→标牌)
+        +_twOverviewLampState() 亮灭态同步
+    }
+
+    class TWZoneFocus {
+        <<聚焦 交互层>>
+        +_twZoomSvg(zk) zoomBox 裁剪放大
+        +_twZoneLampsHtml(zk) 6盏可点灯 ≥48px
+        +_twLampTap(qid)
+        +_twRipple(zk) 区完成波纹
+        +_twZoneNext() 未点亮灯自动步进
+    }
+
+    class TWPanel {
+        <<bottom-sheet>>
+        +_twPanelHtml(qid) 题干+5档
+        +_twPick(v) 选档
+        +_twPanelNext() 自动滑向下一题
+    }
+
+    class ViewPref {
+        +_twPrefKey()
+        +_twViewPref() mode
+        +_twSetView(mode) classic↔light
+    }
+    class LegacyQuiz {
+        +renderQuizQuestion() classic路径
+        +selectAnswer()
+        +quizNext() quizPrev()
+    }
+    class ResumeStore {
+        +saveQuizResume() 增mode字段
+        +resumeQuiz() light分支→总览
+        +clearQuizResume()
+    }
+    class FinishTanwei {
+        <<零改动>>
+        +finishQuiz()
+        +finishTanwei()
+        +save(tanweiKey, tw)
+        +renderTanweiResult(tw)
+    }
+    class AssetPipeline {
+        <<build期>>
+        +BODYMAP_URI 占位
+        +meta.json out=[720,1051]
+        +_build.js 注入与体积守卫
+    }
+
+    TWViewStack --> TWOverview : 渲染总览
+    TWViewStack --> TWZoneFocus : 渲染聚焦
+    TWViewStack --> TWPanel : 开合面板
+    TWViewStack ..> ViewPref : 偏好读写
+    TWOverview ..> TW_LIGHT_ZONES : 读锚点+zoomBox
+    TWZoneFocus ..> TW_LIGHT_ZONES : 读锚点+zoomBox
+    TW_LIGHT_ZONES *-- ZOOMBOX
+    TWOverview ..> TWZoneMap : 36灯态
+    TWZoneFocus ..> TWZoneMap : 区映射与灯态
+    TWPanel ..> TWZoneMap : _twNormScore
+    TWViewStack --> QuizState : 读写answers/view/focusZone
+    LegacyQuiz ..> QuizState : classic共用
+    TWZoneFocus ..> FinishTanwei : 36/36触发finishQuiz()
+    ResumeStore --> QuizState : 持久化/恢复
+    QuizState ..> FinishTanwei : 提交链路读answers+list
+    AssetPipeline ..> TWOverview : 供BODYMAP_URI

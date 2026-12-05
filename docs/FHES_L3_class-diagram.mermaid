@@ -1,0 +1,78 @@
+classDiagram
+    %% L3 创业者工作台 增量设计 —— 函数组合与复用关系（真源实测锚点 V5.0.1）
+
+    class L3Workbench {
+        +renderL3EntrepreneurWorkbench() String
+        +renderL3Home(w, s) String
+        +renderL3RiskTree(ctx) String
+        +renderL3B01Journey(mid) String
+        +renderL3WealthDetail(w) String
+        +renderL3FbinView(mid) String  %% P2-1 桩 待 D1
+        +renderL3BalanceAlert(ctx) String  %% P2-2 桩 待 D2
+    }
+
+    class MineMount {
+        +renderMine()  %% L4162
+        +mountL3Workbench()  %% DP1 插 L4195 后
+    }
+
+    class StateEngine {
+        +fhesLevelState()  %% L9920
+        +canShowLevel(L)  %% L9954
+        +evalLevel3(ev)  %% L9945
+        +recomputeUnlock()  %% L9946
+        +evStore()  %% L9934
+        +roleSkuAllowed(id)  %% L10041
+        +ROLE_SKU_MIN  %% L10040
+    }
+
+    class DualAxisPrimitives {
+        +renderDualAxis(mid)  %% L7040
+        +renderWealthCard(w)  %% L6911
+        +renderSolopreneurCard(s)  %% L6979
+        +renderRiskBlock(ctx)  %% L7017
+        +computeWealth(ev)  %% L6900
+        +clientWealthEvidence(mid)  %% L6890
+        +computeSolopreneur(ev)  %% L6968
+        +clientSolopreneurEvidence(mid)  %% L6962
+    }
+
+    class B01Primitives {
+        +bSheetById(id)  %% L6779
+        +startBSheet(sid, skuId)  %% L6780
+        +submitBSheet(sid, skuId)  %% L6808
+        +B_SHEETS  %% L6766
+    }
+
+    class RiskPrimitives {
+        +RISK_RULES  %% L6995 R001-R008
+        +evalRiskRules(ctx)  %% L7006
+        +DUAL_AXIS_TPL  %% L7008
+        +tierShort(name)  %% L7016
+    }
+
+    class SkuPrimitives {
+        +fhesSkuVisible(id)  %% L6490
+        +fhesSkuView(id)  %% L6491
+        +FHES_SKU  %% L6393 B01 L6441
+    }
+
+    class RedLineGate {
+        +fhesMedicalRed(mid)  %% L4294
+        +fhesFamilyRed(mid)  %% L4305
+        +careRxHtml(keys)  %% L11316
+        +fhesComplyGate(skus, ctx)  %% L4259
+    }
+
+    %% 组合关系
+    MineMount ..> L3Workbench : 挂载 #l3Workbench
+    L3Workbench ..> StateEngine : 自门禁 if(!fhesLevelState().L3)return ''
+    L3Workbench ..> DualAxisPrimitives : 双轴并列 / 风险树
+    L3Workbench ..> B01Primitives : B01 旅程三态
+    L3Workbench ..> RiskPrimitives : 风险推演 / 行动建议
+    L3Workbench ..> SkuPrimitives : 价格/可见性/聚合
+    L3Workbench ..> RedLineGate : 红线 careOnly 把关
+
+    note for L3Workbench "零新增孤立状态键：所有数据读自\nevStore / spec.sheets / loadCheckin()"
+    note for StateEngine "ROLE_SKU_MIN 维持 {B01:L3}（D3 不改）"
+    note for MineMount "复刻 L2 挂载：#l2Workbench 之后注入（D4 无独立 tab）"
