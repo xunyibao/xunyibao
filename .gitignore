@@ -1,0 +1,53 @@
+# browser session / credentials
+auth.json
+auth2.json
+*_tokens.js
+_dbg_keys.js
+.env
+.env.*
+relay_llm_key
+relay_llm_model
+relay_llm_url
+relay_patch_secret
+relay_read_token_required
+pay/
+顾问账户
+
+# relay runtime data (NEVER commit)
+*.db
+*.db-*
+*.sqlite*
+relay-data.db*
+**/data.json
+**/data.json.bak*
+users*.json
+
+# work copies / QA artifacts
+node_modules/
+_work_*/
+_work/
+_qa_*/
+__qa_*/
+_bak_*/
+_BAK_*/
+_TRASH*/
+*.bak*
+*.bak_*
+*_pretrim*
+_BK_*
+_smoke*
+_q__smoke*
+_mut*
+logs/
+output/
+scratch/
+deliverables/
+.playwright-cli/
+.slidep/
+.workbuddy/
+__pycache__/
+*.pyc
+
+# archives / third-party screenshots
+*.zip
+**/Screenshot_*mofang_app.jpg
