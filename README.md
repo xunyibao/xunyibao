@@ -1,3 +1,5 @@
+> 【仓库定位声明（2026-12-05 追加，只加不删正文）】本仓库定位=可运行源码包 + 资料库。`runtime-web/` 为线上客户端最小可运行集（34 项权威链：主源 `fhes-workspace.html` + HTML 当前引用的 12 个外置件，详见 `runtime-web/_REFERENCE_CHAIN.md`）；其余目录为历史资料，陈旧/legacy 项见 `LEGACY_INDEX.md`，原 README 的 19/17 项口径为历史记录，见 `README.legacy.md`；S17 join-key 缺陷（`POST_SHEETS[17].id=workpressure` vs `stress`）待单独授权的动码轮次修复，本轮不改任何运行时文件字节。
+
 # 询易宝小程序 · 数据包
 
 > **数据包版本：** V3.0（2026-08-22 · 最小化交付版）
