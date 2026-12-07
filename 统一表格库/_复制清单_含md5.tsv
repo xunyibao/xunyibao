@@ -71,3 +71,4 @@
 00_库根	参考	00_总览\FHES资料总索引.xlsx	【底表参考】FHES资料总索引_原版.xlsx	438a3f0209fe0dfbe87c491a6da82db2
 02_题库自查	现行	客户端真身 family.html（GATE_DIMS/GATE_Q）+ fhes-rx-shelf.js（WEK_ITEMS 仅核对未收录）	02_题库自查/家道六维_家庭地基评估题库_V1.0_20261207.xlsx	d340f71f533ab2bab03548851a6d8800
 01_模型描述	现行	客户端真身 family.html + fhes-data.28a5157fbb2c.js + fhes-rx-shelf.7c4e1a9b3f2d.js（EB_PARTS/EB_PARTS_EXTRA/EB_BODY/EB_EMO/EB_ATTR_*）	01_模型描述/快查身心觉察_现行口径题库_V1.0_20261207.xlsx	398b04e7c4c0e60fcc250d79dc776f32
+01_模型描述	现行	客户端真身 index.html（167afc48，BC_ITEM_CODE/QW_TO_SPEC(_TRUTH)/CHAIN6/HUNPO_34_MAP/ENERGY_LAYERS/EB_LAYERS/EB_ATTR_LAYERS/GATE_DIMS）	01_模型描述/FHES模型出口覆盖与口径统一_V1.0_20261207.xlsx	7352a2528fe95a1c962b3465bf99b896
