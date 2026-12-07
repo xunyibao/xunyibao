@@ -260,6 +260,20 @@
 .g2-note{font-size:12px;color:var(--g2mut);line-height:1.7;margin-top:16px;border-top:1px dashed var(--g2line);padding-top:12px}
 @media(max-width:520px){.g2-stage{transform:none}}
 </style>
+
+<style id="l3Style">
+.l3-nav-wrap{display:flex;gap:4px;width:100%}
+.l3-nav-btn{flex:1;min-height:44px;border:none;border-radius:10px;background:transparent;color:var(--text-light);font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px}
+.l3-nav-btn.on{color:var(--color-brand-deep);font-weight:700;background:rgba(53,184,166,.10)}
+.l3-nav-btn .l3-ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.l3-more-panel{position:absolute;z-index:120;left:8px;right:8px;bottom:64px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 28px rgba(23,42,34,.16);padding:8px;display:none}
+.tab-nav .l3-more-panel{bottom:auto;top:58px}
+.l3-more-panel.open{display:block}
+.l3-more-item{display:block;width:100%;text-align:left;border:none;background:transparent;color:var(--text);font-size:14px;padding:11px 12px;border-radius:9px;cursor:pointer}
+.l3-more-item:hover{background:rgba(53,184,166,.10)}
+.l3-more-hd{font-size:12px;color:var(--text-light);padding:6px 12px 4px}
+@media(min-width:700px){.l3-more-panel{left:auto;right:8px;width:240px}}
+</style>
 <div class="tab-content active" id="tab-dashboard">
 <div id="g1Root" class="g1-root"></div>
 <div id="g2Root" class="g2-root" style="display:none"></div>
@@ -24902,9 +24916,9 @@ function g1BodyHtml(){
   var svg='<svg viewBox="0 0 720 1051" role="group" aria-label="人体觉察图（'+(side==='back'?'背面':'正面')+'）">'
         +'<image x="0" y="0" width="720" height="1051" href="'+g1Safe(uri)+'" preserveAspectRatio="xMidYMid meet"/>'+dots+'</svg>';
   var tabs='<div class="g1-tabs">'
-    +'<button class="g1-tab '+(g1State.group==='liugen'?'on':'')+'" onclick="window.__g1.group(\'liugen\')">六根</button>'
-    +'<button class="g1-tab '+(g1State.group==='five'?'on':'')+'" onclick="window.__g1.group(\'five\')">五层</button>'
-    +'<button class="g1-tab '+(g1State.group==='items'?'on':'')+'" onclick="window.__g1.group(\'items\')">34项</button></div>';
+    +'<button class="g1-tab '+(g1State.l3g==='liugen'||!g1State.l3g?'on':'')+'" onclick="window.__g1.l3Group(\'liugen\')">六根觉察</button>'
+    +'<button class="g1-tab '+(g1State.l3g==='spec34'?'on':'')+'" onclick="window.__g1.l3Group(\'spec34\')">34 项自查</button>'
+    +'<button class="g1-tab '+(g1State.l3g==='tanwei'?'on':'')+'" onclick="window.__g1.l3Group(\'tanwei\')">探微·问道</button></div>';
   var dims=g1DimPanel();
   return '<div class="g1-hero">'
    +'<div class="g1-top"><button class="g1-btn" onclick="window.__g1.home()">← 首页</button>'
@@ -25195,6 +25209,95 @@ function g2ReportHtml(){
 var api={enter:g2Enter,home:g2Home,full:g2Full,pick:pick,member:member,answer:answer,skip:skip,back:back,report:report,exportState:function(){try{return JSON.parse(JSON.stringify(g2State))}catch(e){return null}},esc:g2Esc};
 window.__g2=api;
 try{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',g2Boot);else g2Boot()}catch(e){}
+})();
+
+/* ===== FHES-L3 · UI 二次归一（人形图三合一 + 导航收敛）=====
+   纯增量：不覆盖任何既有函数；三组分流复用现有 switchTab；零写正式档案。 */
+(function(){
+var L3_NS='FHES-L3';
+var l3State={l3g:'liugen',moreOpen:false};
+
+function l3Safe(s){try{return rptEscH(s)}catch(e){return String(s==null?'':s)}}
+function l3GetG1(){try{return window.__g1||null}catch(e){return null}}
+
+/* ---- 人形图三合一：分组切换 ---- */
+function l3Group(g){
+  if(!g)return;
+  var g1=l3GetG1();
+  if(g==='liugen'){
+    l3State.l3g='liugen';
+    if(g1&&g1.group){try{g1.group('liugen')}catch(e){}}
+    if(g1&&g1.body){try{g1.render()}catch(e){}}
+    return;
+  }
+  if(g==='spec34'){
+    l3State.l3g='spec34';
+    try{if(typeof jdSub!=='undefined')jdSub=1}catch(e){}
+    try{switchTab('jiadao')}catch(e){}
+    try{if(typeof renderJiadao==='function')renderJiadao()}catch(e){}
+    return;
+  }
+  if(g==='tanwei'){
+    l3State.l3g='tanwei';
+    try{switchTab('tanwei')}catch(e){}
+    return;
+  }
+}
+
+/* ---- 导航收敛：3 主入口 + 更多 ---- */
+var L3_MORE=[
+  {label:'快查 · 34 项',tab:'jiadao'},
+  {label:'探微 · 三阶段',tab:'tanwei'},
+  {label:'能量站',tab:'products'},
+  {label:'创业者',tab:'l3wb'},
+  {label:'完整功能（家主页）',tab:'dashboard'}
+];
+function l3Self(){try{switchTab('dashboard')}catch(e){}
+  try{var g2=document.getElementById('g2Root');if(g2)g2.style.display='none'}catch(e){}
+  try{var g1=document.getElementById('g1Root');if(g1)g1.style.display=''}catch(e){}
+  try{var api=l3GetG1();if(api&&api.home)api.home()}catch(e){}
+  l3State.moreOpen=false;l3NavRender();
+}
+function l3Family(){try{switchTab('dashboard')}catch(e){}
+  try{if(window.__g2&&window.__g2.enter)window.__g2.enter()}catch(e){}
+  l3State.moreOpen=false;l3NavRender();
+}
+function l3MoreToggle(){l3State.moreOpen=!l3State.moreOpen;l3NavRender()}
+function l3MoreGo(tab){l3State.moreOpen=false;try{switchTab(tab)}catch(e){}l3NavRender()}
+
+function l3NavHtml(){
+  var h='<div class="l3-nav-wrap">'
+   +'<button class="l3-nav-btn" data-l3="self" onclick="window.__l3.self()"><svg class="l3-ic" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg>为自己看看</button>'
+   +'<button class="l3-nav-btn" data-l3="family" onclick="window.__l3.family()"><svg class="l3-ic" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>为家人看看</button>'
+   +'<button class="l3-nav-btn'+(l3State.moreOpen?' on':'')+'" data-l3="more" onclick="window.__l3.moreToggle()"><svg class="l3-ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>更多</button>'
+   +'<div class="l3-more-panel'+(l3State.moreOpen?' open':'')+'"><div class="l3-more-hd">更多入口</div>';
+  for(var i=0;i<L3_MORE.length;i++){
+    h+='<button class="l3-more-item" onclick="window.__l3.moreGo(\''+L3_MORE[i].tab+'\')">'+l3Safe(L3_MORE[i].label)+'</button>';
+  }
+  return h+'</div></div>';
+}
+function l3NavRender(){
+  var ids=['tabNav','bottomNav'];
+  for(var k=0;k<ids.length;k++){
+    var nav=document.getElementById(ids[k]);if(!nav)continue;
+    var old=nav.querySelector('.l3-nav-wrap');
+    if(old)old.outerHTML=l3NavHtml();
+    else nav.insertAdjacentHTML('afterbegin',l3NavHtml());
+    var btns=nav.querySelectorAll('.tab-btn,.bn-item');
+    for(var j=0;j<btns.length;j++){btns[j].style.display='none'}
+  }
+}
+function l3Boot(){try{l3NavRender()}catch(e){}}
+
+var api={group:l3Group,self:l3Self,family:l3Family,moreToggle:l3MoreToggle,moreGo:l3MoreGo,
+  exportState:function(){try{return JSON.parse(JSON.stringify(l3State))}catch(e){return null}},esc:l3Safe};
+window.__l3=api;
+/* 扩展 g1 API：注入 l3Group（不动原 api 其他成员） */
+try{var g1=l3GetG1();if(g1)g1.l3Group=l3Group}catch(e){}
+try{
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',l3Boot);
+  else l3Boot();
+}catch(e){}
 })();
 _responsiveCardifyBoot();
 </script>
