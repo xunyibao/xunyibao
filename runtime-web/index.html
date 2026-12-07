@@ -182,7 +182,88 @@
 
 <style>.home-detail-drawer{margin-bottom:11px;border:1px solid var(--border);border-radius:18px;background:#fff;box-shadow:0 2px 10px rgba(20,50,45,.05);overflow:hidden}.home-detail-drawer>summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:800;color:#0E1B19;font-size:15px;display:flex;align-items:center;justify-content:space-between}.home-detail-drawer>summary::-webkit-details-marker{display:none}.home-detail-drawer .hdd-chev{color:var(--text-light);font-weight:400;transition:transform .2s}.home-detail-drawer[open] .hdd-chev{transform:rotate(180deg)}.home-detail-drawer>.card{border:none;box-shadow:none;border-radius:0;margin-bottom:0;border-top:1px solid var(--border)}</style>
 <!-- Tab: Dashboard（V3.9.37 家·主页：已合并「我的」，并新增报告子页；V3.9.100 该子页由「自查报告」改建为「顾问报告」） -->
+
+<style id="g1Style">
+.g1-root{--g1b:#0E7C71;--g1ink:#0E1B19;--g1mut:#64748B;--g1line:#E2E8F0;--g1bg:#F6FAF9;--g1warn:#C2410C;--g1ok:#15803D;font-family:inherit;color:var(--g1ink)}
+.g1-root *{box-sizing:border-box}
+.g1-hero{min-height:78vh;padding:26px 18px 40px;background:linear-gradient(180deg,#F2FAF8 0%,#F6FAF9 60%,#fff 100%);border-radius:18px;border:1px solid var(--g1line)}
+.g1-h1{font-size:24px;font-weight:800;margin:6px 0 4px;letter-spacing:.5px}
+.g1-sub{font-size:14px;color:var(--g1mut);margin-bottom:24px;line-height:1.7}
+.g1-cards{display:flex;gap:16px;flex-wrap:wrap}
+.g1-card{flex:1;min-width:230px;background:#fff;border:1px solid var(--g1line);border-radius:16px;padding:26px 22px;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:0 4px 18px rgba(14,124,113,.08)}
+.g1-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(14,124,113,.16)}
+.g1-card .g1-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#E6F5F1;margin-bottom:14px}
+.g1-card h3{font-size:18px;margin:0 0 8px}
+.g1-card p{font-size:13px;color:var(--g1mut);margin:0;line-height:1.7}
+.g1-link{margin-top:20px;font-size:13px;color:var(--g1b);cursor:pointer;text-decoration:underline}
+.g1-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.g1-btn{border:1px solid var(--g1line);background:#fff;color:var(--g1ink);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer}
+.g1-btn.primary{background:var(--g1b);color:#fff;border-color:var(--g1b)}
+.g1-btn[disabled]{opacity:.5;cursor:not-allowed}
+.g1-tabs{display:flex;gap:8px;margin-bottom:12px}
+.g1-tab{border:1px solid var(--g1line);background:#fff;border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--g1mut)}
+.g1-tab.on{background:var(--g1b);color:#fff;border-color:var(--g1b)}
+.g1-stage{position:relative;max-width:360px;margin:0 auto;padding:10px;border-radius:18px;background:#F8F7F6;box-shadow:8px 16px 28px rgba(14,60,54,.20),0 0 0 1px rgba(14,124,113,.10);transform:perspective(900px) rotateY(2.2deg)}
+.g1-stage svg{display:block;width:100%;border-radius:12px}
+.g1-dot{cursor:pointer;transition:opacity .2s;animation:g1pulse 2.4s ease-in-out infinite}
+.g1-dot.done{fill:#15803D!important;animation:none}
+.g1-dot.warn{fill:#C2410C!important;animation:none}
+@keyframes g1pulse{0%,100%{opacity:.72}50%{opacity:1}}
+.g1-legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--g1mut);margin-top:10px;flex-wrap:wrap}
+.g1-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.g1-panel{margin-top:16px;background:#fff;border:1px solid var(--g1line);border-radius:14px;padding:16px}
+.g1-dims{display:flex;flex-wrap:wrap;gap:8px}
+.g1-dim{border:1px solid var(--g1line);border-radius:9px;padding:8px 11px;font-size:13px;background:#F8FAF9}
+.g1-qcard{max-width:560px;margin:8px auto 0;background:#fff;border:1px solid var(--g1line);border-radius:16px;padding:26px 22px;box-shadow:0 8px 24px rgba(14,60,54,.07)}
+.g1-qtext{font-size:17px;line-height:1.7;margin:10px 0 20px}
+.g1-opts{display:flex;flex-direction:column;gap:10px}
+.g1-opt{border:1px solid var(--g1line);border-radius:10px;padding:12px 14px;font-size:14px;cursor:pointer;background:#fff;text-align:left}
+.g1-opt:hover{border-color:var(--g1b);background:#F0FAF7}
+.g1-sec{font-size:15px;font-weight:700;margin:18px 0 8px}
+.g1-item{border:1px solid var(--g1line);border-radius:12px;padding:14px;margin-bottom:10px;line-height:1.7;font-size:14px}
+.g1-note{font-size:12px;color:var(--g1mut);line-height:1.7;margin-top:16px;border-top:1px dashed var(--g1line);padding-top:12px}
+@media(max-width:520px){.g1-stage{transform:none}}
+</style>
+
+<style id="g2Style">
+.g2-root{--g2b:#0E7C71;--g2ink:#0E1B19;--g2mut:#64748B;--g2line:#E2E8F0;font-family:inherit;color:var(--g2ink)}
+.g2-root *{box-sizing:border-box}
+.g2-hero{min-height:78vh;padding:26px 18px 40px;background:linear-gradient(180deg,#F2FAF8 0%,#F6FAF9 60%,#fff 100%);border-radius:18px;border:1px solid var(--g2line)}
+.g2-h1{font-size:24px;font-weight:800;margin:6px 0 4px}
+.g2-sub{font-size:14px;color:var(--g2mut);margin-bottom:20px;line-height:1.7}
+.g2-top{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.g2-btn{border:1px solid var(--g2line);background:#fff;color:var(--g2ink);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer}
+.g2-btn.primary{background:var(--g2b);color:#fff;border-color:var(--g2b)}
+.g2-stage{position:relative;max-width:560px;margin:0 auto;padding:8px;border-radius:18px;background:#F8F7F6;box-shadow:8px 16px 28px rgba(14,60,54,.20),0 0 0 1px rgba(14,124,113,.10);transform:perspective(900px) rotateY(2.2deg)}
+.g2-stage svg{display:block;width:100%;border-radius:12px}
+.g2-room{cursor:pointer}
+.g2-dot{animation:g2pulse 2.4s ease-in-out infinite}
+.g2-room.done .g2-dot,.g2-room.doing .g2-dot{animation:none}
+@keyframes g2pulse{0%,100%{opacity:.6}50%{opacity:1}}
+.g2-legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--g2mut);margin-top:10px;flex-wrap:wrap}
+.g2-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.g2-panel{margin-top:16px;background:#fff;border:1px solid var(--g2line);border-radius:14px;padding:16px}
+.g2-sec{font-size:15px;font-weight:700;margin:18px 0 8px}
+.g2-item{border:1px solid var(--g2line);border-radius:12px;padding:14px;margin-bottom:10px;line-height:1.7;font-size:14px;background:#fff}
+.g2-qcard{max-width:560px;margin:8px auto 0;background:#fff;border:1px solid var(--g2line);border-radius:16px;padding:26px 22px;box-shadow:0 8px 24px rgba(14,60,54,.07)}
+.g2-qtext{font-size:17px;line-height:1.7;margin:12px 0 20px}
+.g2-opts{display:flex;flex-direction:column;gap:10px}
+.g2-opt{border:1px solid var(--g2line);border-radius:10px;padding:12px 14px;font-size:14px;cursor:pointer;background:#fff;text-align:left}
+.g2-opt:hover{border-color:var(--g2b);background:#F0FAF7}
+.g2-sel{border:1px solid var(--g2line);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;color:var(--g2ink)}
+.g2-bars{display:flex;flex-direction:column;gap:8px}
+.g2-bar{display:flex;align-items:center;gap:10px;font-size:13px}
+.g2-bar>span:first-child{width:56px}
+.g2-bar>span:last-child{width:52px;text-align:right;color:var(--g2mut)}
+.g2-track{flex:1;height:10px;background:#E2E8F0;border-radius:6px;overflow:hidden}
+.g2-fill{height:100%;background:linear-gradient(90deg,#0E7C71,#5EEAD4)}
+.g2-note{font-size:12px;color:var(--g2mut);line-height:1.7;margin-top:16px;border-top:1px dashed var(--g2line);padding-top:12px}
+@media(max-width:520px){.g2-stage{transform:none}}
+</style>
 <div class="tab-content active" id="tab-dashboard">
+<div id="g1Root" class="g1-root"></div>
+<div id="g2Root" class="g2-root" style="display:none"></div>
+
   <div class="pg-head"><h1>家 · 主页</h1><p>家庭生活状态看板 · 成员档案 · 顾问报告</p></div>
   <div class="home-subnav" id="homeSubNav">
     <!-- V4.63.10 架构合并（简略大方）：子页 6+2→4。V4.4 起「家庭详细 | 家庭看板」对调顺序保留；
@@ -3778,7 +3859,7 @@ function needTestCardHtml(){
   return h;
 }
 function showFirstGuide(force){
-  var chips=[{t:'😴 睡不好',pk:'sleep',tab:'tanwei',sub:'作息 · 能量场'},{t:'👶 孩子情绪低落',pk:'child',tab:'jiadao',sub:'家道 · 亲子'},{t:'💔 夫妻冷战',pk:'couple',tab:'jiadao',sub:'家道 · 关系'},{t:'🏠 家里乱',pk:'home',tab:'jiadao',sub:'家道 · 空间'},{t:'🌪️ 身心不舒',pk:'mind',tab:'tanwei',sub:'身心 · 三魂七魄'}];
+  var chips=[{t:'🌙 睡得香不香',pk:'sleep',tab:'tanwei',sub:'入睡快慢 · 深浅 · 梦多'},{t:'🧒 孩子状态好不好',pk:'child',tab:'jiadao',sub:'亲子相处 · 情绪起伏'},{t:'🤝 相处顺不顺',pk:'couple',tab:'jiadao',sub:'人际往来 · 亲近疏远'},{t:'🏡 家里顺不顺',pk:'home',tab:'jiadao',sub:'居家空间 · 相处氛围'},{t:'🌿 身心舒不舒服',pk:'mind',tab:'tanwei',sub:'日常感受 · 紧绷松弛'}];
   var html='<div style="text-align:center">'
     +'<div style="font-size:12px;letter-spacing:2px;color:#1F7A5C;font-weight:700">询健康之道，祐生命之光</div>'
     +'<h3 style="margin:6px 0 2px;font-size:19px;color:#1f2937">欢迎使用询易宝</h3>'
@@ -12784,10 +12865,12 @@ else if(type==='tanwei'){list=tanweiPickOf(mid)}
 else if(type==='wendao'){list=TQ_Q.slice()}
 else if(type==='weiyisheng'){list=weiyishengPickOf(mid)}
 else{list=ITEMS}
+if(type==='weiyisheng'&&typeof quizState!=='undefined'&&quizState.app4Symptom){var _g=app4EntryGroup(quizState.app4Symptom);if(_g&&_g.list&&_g.list.length){list=_g.list;try{quizState.app4Chain=_g.chain;quizState.app4EntryVersion=_g.entryVersion}catch(e){}}}
 
 
 
 quizState={type:type,list:list,current:0,answers:{},memberId:mid,young:_kidYoung,byKin:_elderByKin,mode:'classic',twView:'',twZone:'',twHand:''};
+try{if(_g){quizState.app4Chain=_g.chain;quizState.app4EntryVersion=_g.entryVersion}}catch(e){}
   try{var _tb=_tkBands();ev('selfcheck_start',{q:type,why:FHES_TRACK_SRC,band_shen:_tb.shen,band_shi:_tb.shi});}catch(e){}
 if(type==='tanwei'&&_twModePref()==='light'&&typeof _twCanLight==='function'&&_twCanLight())quizState.mode='light';
 document.getElementById('quizIntro').classList.add('hidden');
@@ -14247,6 +14330,7 @@ var prev=memberWeiyisheng(mid);
 var cycle=(prev&&prev.cycle)?prev.cycle:0;
 var wy={done:true,bank:'x2',mode:(prev?'H':'N'),indices:indices,total:weightedTotal(sm),answers:answers,questionCount:list.length,ts:Date.now(),lowCount:low,recSpec:rec,cycle:cycle+1,prev:prev?{ts:prev.ts,total:prev.total,indices:prev.indices,cycle:prev.cycle}:null};
 var k=weiyishengKey(mid);if(k){save(k,wy);refreshMemberUI()}
+try{app4SaveAnchor(mid,wy)}catch(e){}
 try{_twArcPush('weiyisheng',mid,{total:wy.total,cycle:wy.cycle,low:(wy.indices||[]).filter(function(i){return i.score!=null&&i.score<70}).sort(function(a,b){return a.score-b.score}).slice(0,3).map(function(i){return i.name+' '+i.score}),idx:(wy.indices||[]).map(function(i){return{key:i.key,name:i.name,score:(i.score!=null?Math.round(i.score):0)}})});}catch(e){}   
 pushArchive('autosave','完成日新·全维状态回顾');
 try{syncTrendCenter()}catch(e){}
@@ -14291,6 +14375,175 @@ function renderWyUnifiedSummary(mid){
  h+='<div style="font-size:13px;color:var(--color-text-subtle);margin-top:6px;line-height:1.6">各模块分别呈现本源关注度与短板定位，供跨模块对照参考。</div>';
  return h;
 }
+/* ===== FHES-APP4-V1 工具应用四问 · 入口/呈现/回写/闭环（纯展示与存档附加，零计分影响） =====
+   约束：不改计分内核/题库/题目ID/EVAL_SIGNALS/_IX_CHAIN；映射复用真身现成表
+   (S_BY_ID/Q19MAP/L3_CHAIN_TRUTH/WY_BANK)；对客只出十维+六指数+六链题数+建议，不引入raw/三魂七魄。 */
+var APP4_VERSION='APP4-V1';
+var APP4_INTERNAL_KEYS=['raw','truth','三魂','七魄','胎光','尸狗','internal','顾问','score_raw','evalsnap'];
+function app4SafeText(v){
+  var s=(v==null?'':String(v));
+  for(var i=0;i<APP4_INTERNAL_KEYS.length;i++){if(s.indexOf(APP4_INTERNAL_KEYS[i])>=0)return '';}
+  return s;
+}
+/* 模块1 入口双层：客户语言(S码/body键) -> 六链 + X轴 + 最小题集
+   翻译链：S_BY_ID(body键->S码) / Q19MAP(l3->S码) / L3_CHAIN_TRUTH(l3->链) / WY_BANK(题目) */
+var APP4_X_OF_CHAIN={'身体能量链':'形','生命本源链':'气','关键关系链':'场','家庭链':'场','家族链':'时空','事业链':'形'};
+var APP4_CHAIN_NAMES=['生命本源链','身体能量链','家庭链','关键关系链','家族链','事业链'];
+function app4SidToChain(sid){
+  var q19=(typeof Q19MAP!=='undefined')?Q19MAP:null;
+  var l3c=(typeof L3_CHAIN_TRUTH!=='undefined')?L3_CHAIN_TRUTH:null;
+  if(!q19||!l3c)return null;
+  for(var l3 in q19){if(!Object.prototype.hasOwnProperty.call(q19,l3))continue;
+    var arr=q19[l3]||[];for(var i=0;i<arr.length;i++){if(arr[i]===sid&&l3c[l3])return l3c[l3];}}
+  return null;
+}
+function app4PickByChain(chainKey,limit){
+  var bank=(typeof WY_BANK!=='undefined'&&WY_BANK)?WY_BANK:[];
+  var picked=[];
+  for(var i=0;i<bank.length&&picked.length<(limit||18);i++){
+    var q=bank[i];if(!q||!q.l3)continue;
+    var qc=(typeof L3_CHAIN_TRUTH!=='undefined')?L3_CHAIN_TRUTH[q.l3]:null;
+    if(qc===chainKey){var ov=WY_TEXT_OVERRIDE[q.id];picked.push({id:q.id,ix:q.ix,l3:q.l3,text:(ov||q.text)});}
+  }
+  return picked;
+}
+function app4EntryGroup(symptom){
+  var sid=null;
+  if(typeof S_BY_ID!=='undefined'&&S_BY_ID[symptom])sid=S_BY_ID[symptom];
+  else if(/^S\d{2}$/.test(symptom||''))sid=symptom;
+  if(!sid)return null;
+  var chain=app4SidToChain(sid);
+  if(!chain||APP4_CHAIN_NAMES.indexOf(chain)<0)chain='身体能量链';
+  var ids=app4PickByChain(chain,18);
+  return {symptom:symptom,sid:sid,chain:chain,x:APP4_X_OF_CHAIN[chain]||'形',list:ids,
+          entryVersion:APP4_VERSION,total:ids.length};
+}
+/* 顾问六链主入口（函数留用，客户端UI不暴露；供顾问端app调用） */
+function app4ChainEntry(chainKey){
+  var ids=app4PickByChain(chainKey,18);
+  return {chain:chainKey,x:APP4_X_OF_CHAIN[chainKey]||'形',list:ids,entryVersion:APP4_VERSION,total:ids.length};
+}
+/* 模块3 回写主判据：六指数=主判据，十维/六链=注解；coverage防假绿；分歧区仅函数留用 */
+function app4Coverage(answered,total){
+  var a=answered||0,t=total||0;
+  return {answered:a,total:t,coverage:t?(a/t):0,ok:t>0&&a/t>=0.6};
+}
+function app4Adjudicate(wy,tw){
+  var out={main:null,notes:[],verdict:'',coverage:null};
+  var idx=(wy&&wy.indices)||[];
+  var scored=idx.filter(function(i){return i.score!=null});
+  var cov=app4Coverage(scored.length,idx.length||6);
+  out.coverage=cov;
+  if(!cov.ok){out.verdict='样本不足·待补测 '+(Math.max(0,(idx.length||6)-scored.length))+' 题，暂不出主判据';return out;}
+  var lowest=scored.slice().sort(function(a,b){return a.score-b.score})[0];
+  out.main={key:lowest.key,name:lowest.name,score:lowest.score};
+  out.notes=['六链题数见上（归属注解，不参与主判据）',
+             (tw&&tw.total!=null)?('探微状态 '+tw.total+'（内核注解，不改主判据）'):'探微未测（内核注解缺）'];
+  out.verdict='主判据：'+lowest.name+' '+lowest.score+'；十维/六链为注解，不改变主结论';
+  return out;
+}
+function app4Divergence(wy,tw){
+  var idx=(wy&&wy.indices)||[];var low=idx.filter(function(i){return i.score!=null&&i.score<70});
+  if(!low.length)return '各视角无显著分歧';
+  return '分歧区(顾问)：六指数低项 '+low.map(function(i){return i.name+' '+i.score}).join('、')
+       +'；与六链题数分布交叉核对。对客不显示。';
+}
+/* 模块4 闭环锚定：建议生成时锁最低指数为锚点，复测读同key求Δ；同入口版本才可比 */
+function app4AnchorKey(mid){
+  try{var k=(typeof KEYS!=='undefined')?KEYS.app4Anchor:null;return k?load(k):null;}catch(e){return null;}
+}
+function app4EnsureAnchorKey(){
+  try{if(KEYS.app4Anchor)return KEYS.app4Anchor;
+    var u=curUser();KEYS.app4Anchor=PREFIX+'u_'+((u&&u.id)||'me')+'_app4_anchor';return KEYS.app4Anchor;}
+  catch(e){return null;}
+}
+function app4SaveAnchor(mid,wy){
+  try{
+    var idx=(wy&&wy.indices)||[];var scored=idx.filter(function(i){return i.score!=null});
+    if(!scored.length)return;
+    var low=scored.slice().sort(function(a,b){return a.score-b.score})[0];
+    var k=app4EnsureAnchorKey();if(!k)return;
+    var o={anchorKey:low.key,name:low.name,baseline:low.score,pid:'app4',entryVersion:APP4_VERSION,
+           ts:Date.now(),cycle:(wy&&wy.cycle)||1};
+    save(k,o);
+  }catch(e){}
+}
+function app4RetestDelta(mid){
+  try{
+    var a=app4AnchorKey(mid);if(!a)return null;
+    var wy=memberWeiyisheng(mid);if(!wy||!wy.indices)return null;
+    var cur=null;wy.indices.forEach(function(i){if(i.key===a.anchorKey&&i.score!=null)cur=i.score});
+    if(cur==null)return null;
+    var comparable=(a.entryVersion===APP4_VERSION&&(wy.cycle||1)>(a.cycle||1));
+    return {anchorKey:a.anchorKey,name:a.name,baseline:a.baseline,current:cur,
+            delta:Math.round(cur-a.baseline),comparable:comparable,cycle:(wy&&wy.cycle)||0,
+            note:comparable?('同版本复测 Δ='+Math.round(cur-a.baseline)):'基线或版本不可比，Δ仅参考'};
+  }catch(e){return null;}
+}
+function app4PracticeRate(mid){
+  try{var p=loadPractice(mid);var es=(p&&p.entries)||[];
+    var done=es.filter(function(e){return e.status==='done'}).length;
+    return {entries:es.length,done:done};}catch(e){return {entries:0,done:0}}
+}
+function app4Scorecard(mid){return {delta:app4RetestDelta(mid),practice:app4PracticeRate(mid),version:APP4_VERSION};}
+/* 模块2 呈现守卫：对客区块统一白名单；只出 十维/六指数/六链题数/建议 */
+function app4GuardHtml(wy,mid){
+  var h='';
+  var adj=app4Adjudicate(wy,null);
+  h+='<div style="margin:10px 0;padding:11px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px">';
+  h+='<div style="font-size:14px;font-weight:700;color:#334155;margin-bottom:6px">主判据与注解 · '+app4SafeText(APP4_VERSION)+'</div>';
+  if(adj.main){
+    h+='<div style="font-size:13px;color:#334155;margin-bottom:4px">'+app4SafeText(adj.verdict)+'</div>';
+    (adj.notes||[]).forEach(function(n){h+='<div style="font-size:12px;color:#64748B;margin-top:2px">'+app4SafeText(n)+'</div>'});
+  }else{
+    h+='<div style="font-size:13px;color:#B45309">'+app4SafeText(adj.verdict)+'</div>';
+  }
+  var d=app4RetestDelta(mid);
+  if(d){
+    h+='<div style="font-size:13px;color:#1F7A5C;margin-top:6px">闭环对照 · '+app4SafeText(d.name)
+       +'：基线 '+d.baseline+' → 本次 '+d.current+'，Δ '+((d.delta>0?'+':'')+d.delta)
+       +'（'+(d.comparable?'同版本可比':'版本/周期不可比，仅参考')+'）</div>';
+  }
+  h+='<div style="font-size:12px;color:#64748B;margin-top:5px">仅呈现状态与建议，不呈现内部研判字段；不替代医疗或临床心理诊断。</div>';
+  h+='</div>';
+  return h;
+}
+/* 客户语言层启动：设置标记后走现有 weiyisheng 流程（零分发改动） */
+function app4StartEntry(symptom){
+  try{if(!quizState||typeof quizState!=='object')quizState={};quizState.app4Symptom=symptom;startQuiz('weiyisheng');}
+  catch(e){try{showToast('入口暂不可用')}catch(_){}}
+}
+
+/* 生活化入口卡（对客·纯展示）：全生活语言，不出现症状/部位/诊断等临床词；点击走 app4StartEntry */
+var APP4_LIFE_ENTRIES=[
+  {k:'sleep',    icon:'🌙', t:'睡得香不香',   d:'入睡快慢 · 深浅 · 梦多'},
+  {k:'energy',   icon:'🌱', t:'有没有精神',   d:'日常精力 · 疲惫感'},
+  {k:'emotion',  icon:'🎈', t:'心情顺不顺',   d:'情绪起伏 · 松弛紧绷'},
+  {k:'digestion',icon:'🍵', t:'吃得香不香',   d:'胃口 · 吃饭舒不舒服'},
+  {k:'stress',   icon:'🎐', t:'压力大不大',   d:'紧绷 · 放松 · 节奏'},
+  {k:'social',   icon:'🤝', t:'相处顺不顺',   d:'人际往来 · 亲近疏远'},
+  {k:'motivation',icon:'🧭', t:'做事有没有劲', d:'行动 · 坚持 · 承诺'},
+  {k:'meaning',  icon:'✨',  t:'日子有没有方向', d:'奔头 · 意义感'},
+  {k:'immunity', icon:'🛡️', t:'身子骨结实吗', d:'换季适应 · 恢复快慢'}
+];
+function app4EntryCardHtml(){
+  var h='<div class="card" style="margin-bottom:12px;border:1px solid #BBE3D0;background:#FBFEFC">';
+  h+='<div style="font-size:16px;font-weight:700;color:#279C8C;margin-bottom:2px">今天想从哪儿聊起？</div>';
+  h+='<div style="font-size:13px;color:var(--text-light);margin-bottom:10px">选一个最近最在意的，用几个小问题陪你看看状态。</div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px">';
+  APP4_LIFE_ENTRIES.forEach(function(e){
+    h+='<button type="button" class="a11y-btn" onclick="app4StartEntry(\''+e.k+'\')" style="padding:10px 6px;background:#fff;border:1px solid #D7EFE5;border-radius:10px;text-align:center;cursor:pointer">';
+    h+='<div style="font-size:20px;line-height:1.2">'+e.icon+'</div>';
+    h+='<div style="font-size:13px;font-weight:600;color:#1F7A5C;margin-top:4px">'+e.t+'</div>';
+    h+='<div style="font-size:11px;color:var(--text-light);margin-top:2px">'+e.d+'</div>';
+    h+='</button>';
+  });
+  h+='</div>';
+  h+='<div style="font-size:12px;color:var(--text-light);margin-top:8px">仅用于生活状态梳理与建议参考，不作专业结论。</div>';
+  h+='</div>';
+  return h;
+}
+/* END FHES-APP4-V1 */
 function renderWyChain6Truth(wy,mid){
   var ans=(wy&&wy.answers)||{};var ids=Object.keys(ans);if(!ids.length)return '';
   var cnt={'生命本源链':0,'身体能量链':0,'家庭链':0,'关键关系链':0,'家族链':0,'事业链':0},other=0;
@@ -14342,6 +14595,7 @@ if(wy.lowCount>0)h+='<div style="font-size:14px;color:#B45309;background:#FFFBEB
 h+=wyQuotaBasisHtml(mid,wy);
 h+=rptObjAnchorHtml(mid,wy.indices);
 h+=renderWyChain6Truth(wy,mid);
+try{h+=app4GuardHtml(wy,mid)}catch(e){}
 
 var wd=memberWendao(mid);
 if(wd){h+=renderWendaoResult(wd,mid,true);}
@@ -17533,6 +17787,7 @@ try{syncQuizSubnav();}catch(e){}
 var _hs=document.getElementById('quizSteps');
 _hs.innerHTML=_sub+_tail;
 if(_body){ _hs.insertAdjacentHTML('beforeend',_body); }
+try{if(cur===0&&twSub===0)_hs.insertAdjacentHTML('afterbegin',app4EntryCardHtml())}catch(e){}
 if(cur===0&&twSub===0){try{_twInlineBootDual()}catch(e){}}
 try{syncQuizStageView()}catch(e){}
 }
@@ -24570,6 +24825,377 @@ timer=setTimeout(function(){try{_responsiveCardify()}catch(e){}},300);
 }
 }catch(e){}
 }
+
+/* ===== FHES-GRAPHIC-L1 · 个人人形线（2.5D + 六根18起步）=====
+   纯增量：不覆盖任何既有函数；数据全部复用 EB_PARTS / LIUGEN_TEST / EB_ATTR_TPL / rptEscH。 */
+(function(){
+var G1_NS='FHES-GRAPHIC-L1';
+var g1State={view:'home',part:-1,side:'front',group:'liugen',qi:0,answers:{},marked:{},total:0};
+var g1Root=null;
+
+function g1Esc(s){try{return rptEscH(s)}catch(e){return String(s==null?'':s)}}
+function g1Safe(s){return g1Esc(s)}
+function g1Q(){
+  try{if(typeof LIUGEN_TEST!=='undefined'&&LIUGEN_TEST&&LIUGEN_TEST.length)return LIUGEN_TEST}catch(e){}
+  return [];
+}
+function g1Parts(){
+  try{if(typeof EB_PARTS!=='undefined'&&EB_PARTS&&EB_PARTS.length)return EB_PARTS}catch(e){}
+  return [];
+}
+function g1BodyUri(){try{return g1State.side==='back'?BODYMAP_BACK_URI:BODYMAP_URI}catch(e){return ''}}
+function g1AnsweredN(){var seen={},n=0;for(var k in g1State.answers){if(!g1State.answers[k])continue;var m=/_(\d+)$/.exec(k);var idx=m?m[1]:k;if(!seen[idx]){seen[idx]=1;n++}}return n}
+function g1Total(){return g1Q().length||18}
+
+function g1Boot(){
+  g1Root=document.getElementById('g1Root');
+  if(!g1Root)return;
+  g1Render();
+}
+function g1Render(){
+  if(!g1Root)return;
+  var v=g1State.view;
+  if(v==='home')g1Root.innerHTML=g1HomeHtml();
+  else if(v==='body')g1Root.innerHTML=g1BodyHtml();
+  else if(v==='quiz')g1Root.innerHTML=g1QuizHtml();
+  else if(v==='report')g1Root.innerHTML=g1ReportHtml();
+  try{window.scrollTo(0,0)}catch(e){}
+}
+function g1Full(){
+  try{if(g1Root)g1Root.style.display='none'}catch(e){}
+  var nav=document.getElementById('homeSubNav');
+  if(nav)try{nav.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+}
+function g1HomeHtml(){
+  return '<div class="g1-hero">'
+   +'<div style="font-size:13px;color:var(--g1mut)">询易宝 · 轻觉察</div>'
+   +'<div class="g1-h1">从哪儿开始看看？</div>'
+   +'<div class="g1-sub">点一点、答几题，就能看到一份属于你的生活状态梳理。生活化梳理，非专业结论。</div>'
+   +'<div class="g1-cards">'
+   +'<div class="g1-card" role="button" tabindex="0" onclick="window.__g1.enter(\'person\')" onkeydown="if(event.key===\'Enter\'){window.__g1.enter(\'person\')}">'
+   +'<div class="g1-ico">人</div><h3>为自己看看</h3><p>在人体图上点一个你有感觉的位置，边点边答，看看这些感受之间有没有联系。</p></div>'
+   +'<div class="g1-card" role="button" tabindex="0" onclick="window.__g2.enter()" onkeydown="if(event.key===\'Enter\'){window.__g2.enter()}"><div class="g1-ico">家</div><h3>为家人看看</h3><p>选房间 · 定成员 · 边问边答，看看家里的生活状态之间有没有联系。</p></div>'
+   +'</div>'
+   +'<div class="g1-link" onclick="window.__g1.full()">进入完整功能（成员档案 · 探微 · 问道 · 报告）</div>'
+   +'</div>';
+}
+function g1Enter(kind){
+  if(kind!=='person')return;
+  g1State.view='body';g1Render();
+}
+function g1Group(g){
+  g1State.group=g;g1Render();
+}
+function g1Side(){
+  g1State.side=(g1State.side==='front')?'back':'front';g1Render();
+}
+function g1BodyHtml(){
+  var parts=g1Parts(),dots='',side=g1State.side;
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i];if((p.side||'front')!==side)continue;
+    var cls='g1-dot';
+    if(g1State.marked[i])cls+=g1State.part===i?' done':' done';
+    else if(g1State.part===i)cls+=' warn';
+    dots+='<circle class="'+cls+'" cx="'+Number(p.x||0)+'" cy="'+Number(p.y||0)+'" r="'+(g1State.part===i?18:14)+'" fill="'+((g1State.part===i)?'#0E7C71':'#94A3B8')+'" stroke="#fff" stroke-width="3" role="button" tabindex="0" aria-label="选择部位：'+g1Safe(p.n||'部位')+'" onclick="window.__g1.pick('+i+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window.__g1.pick('+i+')}"><title>'+g1Safe(p.n||'部位')+'</title></circle>';
+  }
+  var uri=g1BodyUri();
+  var svg='<svg viewBox="0 0 720 1051" role="group" aria-label="人体觉察图（'+(side==='back'?'背面':'正面')+'）">'
+        +'<image x="0" y="0" width="720" height="1051" href="'+g1Safe(uri)+'" preserveAspectRatio="xMidYMid meet"/>'+dots+'</svg>';
+  var tabs='<div class="g1-tabs">'
+    +'<button class="g1-tab '+(g1State.group==='liugen'?'on':'')+'" onclick="window.__g1.group(\'liugen\')">六根</button>'
+    +'<button class="g1-tab '+(g1State.group==='five'?'on':'')+'" onclick="window.__g1.group(\'five\')">五层</button>'
+    +'<button class="g1-tab '+(g1State.group==='items'?'on':'')+'" onclick="window.__g1.group(\'items\')">34项</button></div>';
+  var dims=g1DimPanel();
+  return '<div class="g1-hero">'
+   +'<div class="g1-top"><button class="g1-btn" onclick="window.__g1.home()">← 首页</button>'
+   +'<button class="g1-btn" onclick="window.__g1.side()">切换正反</button>'
+   +'<button class="g1-btn primary" onclick="window.__g1.report()">看报告</button>'
+   +'<button class="g1-btn" onclick="window.__g1.full()">完整功能</button></div>'
+   +'<div class="g1-h1" style="font-size:20px">你的身体地图</div>'
+   +'<div class="g1-sub">点一个你有感觉的位置，或先选一个觉察角度。亮着的圆点可以继续点亮。</div>'
+   +tabs
+   +'<div class="g1-stage">'+svg+'</div>'
+   +'<div class="g1-legend"><span><i style="background:#94A3B8"></i>可点</span><span><i style="background:#C2410C"></i>当前</span><span><i style="background:#15803D"></i>已觉察</span></div>'
+   +dims
+   +'<div class="g1-note">已答 '+g1AnsweredN()+' / '+g1Total()+' 题。'+(g1AnsweredN()>0?'随时可看阶段报告。':'点一个圆点开始。')+' 本工具为生活状态梳理，非专业结论；如持续不适，建议寻求专业帮助。</div>'
+   +'</div>';
+}
+function g1DimPanel(){
+  var h='<div class="g1-panel"><div class="g1-sec">'+(g1State.group==='liugen'?'六根觉察':g1State.group==='five'?'五层能量场':'34项底库')+'</div><div class="g1-dims">';
+  if(g1State.group==='liugen'){
+    try{var L=(typeof LIUGEN_DIMS!=='undefined'&&LIUGEN_DIMS)?LIUGEN_DIMS:[];L.forEach(function(d){h+='<span class="g1-dim">'+g1Safe(d.name||d.n||d.key||'')+'</span>'})}catch(e){}
+  }else if(g1State.group==='five'){
+    try{var A=(typeof EB_ATTR_LAYERS!=='undefined'&&EB_ATTR_LAYERS)?EB_ATTR_LAYERS:[];A.forEach(function(a){h+='<span class="g1-dim">'+g1Safe(a.n||a.name||'')+'</span>'})}catch(e){}
+  }else{
+    var ps=g1Parts();h+='<span class="g1-dim">已收录 '+ps.length+' 个觉察部位</span><span class="g1-dim">逐项说明见报告</span>';
+  }
+  return h+'</div></div>';
+}
+function pick(i){
+  g1State.part=i;
+  var q=g1Q();
+  if(!q.length){try{showToast('题库暂未就绪，请稍后')}catch(e){}return}
+  var start=Math.min(g1AnsweredN(),q.length-1);
+  g1State.qi=Math.max(0,start);g1State.view='quiz';g1Render();
+}
+function g1QuizHtml(){
+  var q=g1Q(),i=g1State.qi,item=q[i];
+  if(!item)return '<div class="g1-hero"><div class="g1-qcard">这一组已答完。<br><br><button class="g1-btn primary" onclick="window.__g1.report()">看报告</button> <button class="g1-btn" onclick="window.__g1.back()">返回人体图</button></div></div>';
+  var opts=(item.opts&&item.opts.length)?item.opts:['很少','偶尔','经常','几乎总是'];
+  var oh='';
+  for(var k=0;k<opts.length;k++){
+    var ov=(typeof opts[k]==='object')?(opts[k].t||opts[k].label||opts[k].text||''):opts[k];
+    oh+='<button class="g1-opt" onclick="window.__g1.answer('+k+')">'+g1Safe(ov)+'</button>';
+  }
+  var partName='';try{partName=(g1Parts()[g1State.part]||{}).n||''}catch(e){}
+  return '<div class="g1-hero">'
+   +'<div class="g1-top"><button class="g1-btn" onclick="window.__g1.back()">← 返回人体图</button>'
+   +'<span style="font-size:13px;color:var(--g1mut)">'+(i+1)+' / '+q.length+'</span></div>'
+   +'<div class="g1-qcard">'
+   +(partName?'<div style="font-size:13px;color:var(--g1b)">当前部位：'+g1Safe(partName)+'</div>':'')
+   +'<div class="g1-qtext">'+g1Safe(item.q||item.t||'')+'</div>'
+   +(item.guide?'<div style="font-size:13px;color:var(--g1mut);margin-bottom:14px">'+g1Safe(item.guide)+'</div>':'')
+   +'<div class="g1-opts">'+oh+'</div>'
+   +'<div class="g1-note">凭第一感觉选，没有对错。可随时返回人体图。</div>'
+   +'</div></div>';
+}
+function answer(k){
+  var q=g1Q(),i=g1State.qi,item=q[i];
+  if(!item)return;
+  var key='p'+g1State.part+'_'+i;
+  g1State.answers[key]=k+1;
+  g1State.marked[g1State.part]=1;
+  g1State.total++;
+  if(i+1<q.length){g1State.qi=i+1;g1Render()}
+  else{g1State.view='report';g1Render()}
+}
+function back(){g1State.view='body';g1Render()}
+function home(){g1State.view='home';g1Render()}
+function report(){g1State.view='report';g1Render()}
+function g1ReportHtml(){
+  var q=g1Q(),n=g1AnsweredN(),total=q.length||18,left=total-n;
+  var parts=g1Parts(),p=(g1State.part>=0)?parts[g1State.part]:null;
+  var h='<div class="g1-hero">'
+   +'<div class="g1-top"><button class="g1-btn" onclick="window.__g1.back()">← 人体图</button>'
+   +'<button class="g1-btn" onclick="window.__g1.home()">首页</button></div>'
+   +'<div class="g1-h1" style="font-size:20px">你的生活状态梳理</div>'
+   +'<div class="g1-sub">已完成 '+n+' / '+total+' 题'+(left>0?'（未完成 '+left+' 项，可继续点亮补足）':'（已答完）')+'。以下为生活化觉察描述，非专业结论。</div>';
+  try{if(typeof fhesSummaryCard==='function'&&n>0){
+    var score=0,cnt=0;for(var k in g1State.answers){if(g1State.answers[k]){score+=g1State.answers[k];cnt++}}
+    var avg=cnt?Math.round(score/cnt):0;
+    h+='<div class="g1-panel"><div class="g1-sec">觉察概览</div><div style="font-size:15px;line-height:1.8">平均作答强度：'+avg+' / 5 · 已记录 '+cnt+' 项感受。分数只反映你此刻的选择，不代表任何结论。</div></div>';
+  }}catch(e){}
+  h+='<div class="g1-sec">逐项说明</div>';
+  if(n===0){
+    h+='<div class="g1-item">还没有作答记录。回到人体图点一个圆点，答几题后再来看。</div>';
+  }else{
+    var markedKeys=[];for(var mk in g1State.marked){if(g1State.marked[mk])markedKeys.push(Number(mk))}
+    if(!markedKeys.length&&g1State.part>=0)markedKeys=[g1State.part];
+    var made=0;
+    for(var mi=0;mi<markedKeys.length;mi++){
+      var pp=parts[markedKeys[mi]];if(!pp)continue;made++;
+      var tpl='';
+      try{if(typeof EB_ATTR_TPL!=='undefined'&&EB_ATTR_TPL){
+        tpl=(EB_ATTR_TPL[pp.layer]||EB_ATTR_TPL.converge||'');
+      }}catch(e){}
+      h+='<div class="g1-item"><b>'+g1Safe(pp.n||'觉察部位')+'</b>'
+        +(pp.emo?'<div>你在这里常有的感受：'+g1Safe(pp.emo)+'</div>':'')
+        +(pp.deco?'<div>生活里的表现：'+g1Safe(pp.deco)+'</div>':'')
+        +(tpl?'<div style="color:var(--g1mut)">'+g1Safe(tpl)+'</div>':'')
+        +'<div style="color:var(--g1mut);margin-top:6px">建议：'+(pp.relief?g1Safe(pp.relief):'保持规律作息与适度活动，观察变化。')+'</div></div>';
+    }
+    if(!made)h+='<div class="g1-item">已记录 '+n+' 题作答，回到人体图点选部位后可查看逐项说明。</div>';
+  }
+  if(left>0)h+='<div class="g1-item" style="border-color:var(--g1warn)">未完成 '+left+' 项。<button class="g1-btn" style="margin-left:8px" onclick="window.__g1.back()">去补答</button></div>';
+  h+='<div class="g1-note">本梳理依据你当前的作答与既有生活化语句生成，用于自我观察与调整，不作为专业判断依据。如出现持续不适，请及时寻求专业帮助。</div>'
+   +'</div>';
+  return h;
+}
+
+var api={enter:g1Enter,full:g1Full,group:g1Group,side:g1Side,pick:pick,answer:answer,back:back,home:home,report:report,esc:g1Esc};
+window.__g1=api;
+try{
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',g1Boot);
+  else g1Boot();
+}catch(e){}
+})();
+
+/* ===== FHES-GRAPHIC-L2 · 家庭房子线（2.5D + GATE_Q27 + 独立轻算）=====
+   纯增量：不覆盖任何既有函数；题库/维度/成员全部复用 GATE_Q / GATE_DIMS / famData()。 */
+(function(){
+var G2_NS='FHES-GRAPHIC-L2';
+var G2_ROOMS=[
+ {key:'shi',room:'卧室',label:'睡得规律吗'},
+ {key:'qi',room:'餐厨',label:'吃得舒服吗'},
+ {key:'xing',room:'客厅',label:'动得够不够'},
+ {key:'shen',room:'书房',label:'心情顺畅吗'},
+ {key:'chang',room:'家庭厅',label:'相处顺不顺'},
+ {key:'kong',room:'庭院',label:'住着舒不舒服'}
+];
+var g2State={view:'house',room:null,qi:0,answers:{},skipped:{},memberByRoom:{},doneRoom:{},curMember:'__all__'};
+var g2Root=null;
+
+function g2Esc(s){try{return rptEscH(s)}catch(e){return String(s==null?'':s)}}
+function g2Safe(s){return g2Esc(s)}
+function g2Q(){try{if(typeof GATE_Q!=='undefined'&&GATE_Q&&GATE_Q.length)return GATE_Q}catch(e){}return []}
+function g2Dims(){try{if(typeof GATE_DIMS!=='undefined'&&GATE_DIMS&&GATE_DIMS.length)return GATE_DIMS}catch(e){}return []}
+function g2RoomQs(k){return g2Q().filter(function(q){return q.dim===k})}
+function g2Members(){
+  var a=[];
+  try{var fm=(typeof famData==='function')?famData():null;
+    if(fm&&fm.members&&fm.members.length){for(var i=0;i<fm.members.length;i++){
+      var m=fm.members[i];a.push({id:String(m.id==null?i:m.id),name:String(m.name||m.relation||('成员'+(i+1))),relation:String(m.relation||'')});
+    }}
+  }catch(e){}
+  if(!a.length)a.push({id:'__all__',name:'全家',relation:'全体'});
+  return a;
+}
+function g2MemberName(id){
+  if(id==='__all__')return '全家';
+  var ms=g2Members();for(var i=0;i<ms.length;i++){if(ms[i].id===String(id))return ms[i].name}
+  return '某位成员';
+}
+function g2MemberSel(key){
+  var cur=g2State.memberByRoom[key]||'__all__',ms=g2Members(),h='<select class="g2-sel" onchange="window.__g2.member(this.value)"><option value="__all__"'+(cur==='__all__'?' selected':'')+'>全家</option>';
+  for(var i=0;i<ms.length;i++){if(ms[i].id==='__all__')continue;h+='<option value="'+g2Safe(ms[i].id)+'"'+(cur===ms[i].id?' selected':'')+'>'+g2Safe(ms[i].name)+(ms[i].relation?'（'+g2Safe(ms[i].relation)+'）':'')+'</option>'}
+  return h+'</select>';
+}
+function g2RoomState(k){if(g2State.doneRoom[k])return 'done';if(g2State.room===k&&g2State.qi>0)return 'doing';return ''}
+function g2AnsweredN(){var n=0;for(var k in g2State.answers){if(g2State.answers[k])n++}return n}
+function g2Total(){return g2Q().length||27}
+function g2DimName(k){var ds=g2Dims();for(var i=0;i<ds.length;i++){if(ds[i].key===k)return ds[i].name}return k}
+
+function g2Boot(){g2Root=document.getElementById('g2Root');if(!g2Root)return;g2Render()}
+function g2Render(){if(!g2Root)return;var v=g2State.view;
+  if(v==='house')g2Root.innerHTML=g2HouseHtml();
+  else if(v==='quiz')g2Root.innerHTML=g2QuizHtml();
+  else if(v==='report')g2Root.innerHTML=g2ReportHtml();
+}
+function g2Enter(){var g1=document.getElementById('g1Root');if(g1)g1.style.display='none';g2Root=document.getElementById('g2Root');if(!g2Root)return;g2Root.style.display='';g2State.view='house';g2State.room=null;g2State.qi=0;g2Render();try{window.scrollTo(0,0)}catch(e){}}
+function g2Home(){if(g2Root)g2Root.style.display='none';var g1=document.getElementById('g1Root');if(g1)g1.style.display='';try{if(window.__g1&&window.__g1.home)window.__g1.home()}catch(e){}}
+function g2Full(){try{if(g2Root)g2Root.style.display='none'}catch(e){};try{if(window.__g1&&window.__g1.full)window.__g1.full()}catch(e){};var nav=document.getElementById('homeSubNav');if(nav)try{nav.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+
+function g2HouseSvg(){
+  var cells='';
+  for(var i=0;i<G2_ROOMS.length;i++){
+    var r=G2_ROOMS[i],st=g2RoomState(r.key);
+    var col=i%2,row=Math.floor(i/2);
+    var x=60+col*300,y=90+row*190;
+    var fill=st==='done'?'#86EFAC':st==='doing'?'#FCD9A8':'#E2E8F0';
+    var dot=st==='done'?'#15803D':st==='doing'?'#C2410C':'#94A3B8';
+    cells+='<g class="g2-room '+(st||'')+'" role="button" tabindex="0" aria-label="房间：'+g2Safe(r.room)+'" onclick="window.__g2.pick(\''+r.key+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window.__g2.pick(\''+r.key+'\')}">'
+      +'<rect x="'+x+'" y="'+y+'" width="270" height="160" rx="12" fill="'+fill+'" stroke="#0E7C71" stroke-width="2"/>'
+      +'<circle class="g2-dot" cx="'+(x+236)+'" cy="'+(y+26)+'" r="12" fill="'+dot+'" stroke="#fff" stroke-width="3"/>'
+      +'<text x="'+(x+18)+'" y="'+(y+48)+'" font-size="19" font-weight="700" fill="#0E1B19">'+g2Safe(r.room)+'</text>'
+      +'<text x="'+(x+18)+'" y="'+(y+80)+'" font-size="14" fill="#475569">'+g2Safe(r.label)+'</text>'
+      +'<text x="'+(x+18)+'" y="'+(y+112)+'" font-size="12" fill="#64748B">'+g2Safe(g2DimName(r.key))+'</text>'
+      +'<text x="'+(x+18)+'" y="'+(y+140)+'" font-size="12" fill="'+(st==='done'?'#15803D':'#64748B')+'">'+(st==='done'?'已看完':st==='doing'?'进行中':'点这里看看')+'</text>'
+      +'</g>';
+  }
+  return '<svg viewBox="0 0 720 700" role="group" aria-label="家庭房子觉察图（六个房间）">'
+    +'<polygon points="60,90 360,18 660,90" fill="#0E7C71" opacity=".14"/>'
+    +'<rect x="40" y="70" width="640" height="560" rx="16" fill="none" stroke="#0E7C71" stroke-width="3"/>'
+    +cells+'</svg>';
+}
+function g2HouseHtml(){
+  var done=0;for(var i=0;i<G2_ROOMS.length;i++){if(g2State.doneRoom[G2_ROOMS[i].key])done++}
+  return '<div class="g2-hero">'
+   +'<div class="g2-top"><button class="g2-btn" onclick="window.__g2.home()">← 回首页</button>'
+   +'<button class="g2-btn primary" onclick="window.__g2.report()">看家庭报告</button>'
+   +'<button class="g2-btn" onclick="window.__g2.full()">完整功能</button></div>'
+   +'<div class="g2-h1">家的六个房间</div>'
+   +'<div class="g2-sub">每个房间对应家庭生活的一个方面。点一个房间，为它选好「为谁看」，就可以边点边答了。</div>'
+   +'<div class="g2-stage">'+g2HouseSvg()+'</div>'
+   +'<div class="g2-legend"><span><i style="background:#94A3B8"></i>可看</span><span><i style="background:#C2410C"></i>进行中</span><span><i style="background:#15803D"></i>已看完</span></div>'
+   +'<div class="g2-note">已看完 '+done+' / 6 个房间，共 '+g2AnsweredN()+' 题。随时可看阶段报告。本梳理为生活状态整理，非专业结论。</div>'
+   +'</div>';
+}
+function pick(k){var found=false;for(var i=0;i<G2_ROOMS.length;i++){if(G2_ROOMS[i].key===k){found=true;break}}if(!found)return;
+  g2State.room=k;g2State.qi=0;g2State.view='quiz';g2Render();}
+function member(id){if(!g2State.room)return;g2State.memberByRoom[g2State.room]=String(id||'__all__');g2State.curMember=String(id||'__all__');g2Render();}
+function g2QuizHtml(){
+  var k=g2State.room,qs=g2RoomQs(k);
+  if(!qs.length){return '<div class="g2-hero"><div class="g2-qcard">这个房间暂未准备好题目。<br><br><button class="g2-btn" onclick="window.__g2.back()">回房子</button></div></div>'}
+  var i=g2State.qi,q=qs[i];
+  var roomName='',label='';for(var r=0;r<G2_ROOMS.length;r++){if(G2_ROOMS[r].key===k){roomName=G2_ROOMS[r].room;label=G2_ROOMS[r].label}}
+  if(!q){
+    g2State.doneRoom[k]=1;
+    return '<div class="g2-hero"><div class="g2-top"><button class="g2-btn" onclick="window.__g2.back()">← 回房子</button><button class="g2-btn primary" onclick="window.__g2.report()">看家庭报告</button></div>'
+      +'<div class="g2-qcard"><div class="g2-h1" style="font-size:20px">'+g2Safe(roomName)+'·这套看完了</div>'
+      +'<p style="font-size:14px;color:#64748B;line-height:1.7">刚才是为「'+g2Safe(g2MemberName(g2State.memberByRoom[k]||'__all__'))+'」看的。可以继续看别的房间，或看看整理好的家庭报告。</p></div></div>';
+  }
+  var opts=q.o||['总是','经常','偶尔','很少','从不'],oh='';
+  for(var j=0;j<opts.length;j++){oh+='<button class="g2-opt" onclick="window.__g2.answer('+j+')">'+g2Safe(opts[j])+'</button>'}
+  var ri=0;for(var z=0;z<G2_ROOMS.length;z++){if(G2_ROOMS[z].key===k){ri=z;break}}
+  return '<div class="g2-hero">'
+   +'<div class="g2-top"><button class="g2-btn" onclick="window.__g2.back()">← 回房子</button><button class="g2-btn" onclick="window.__g2.report()">看报告</button></div>'
+   +'<div style="font-size:13px;color:#64748B">为谁看：'+g2MemberSel(k)+'　房间 '+(ri+1)+'/6 · 本题 '+(i+1)+'/'+qs.length+'</div>'
+   +'<div class="g2-qcard">'
+   +'<div style="font-size:13px;color:#0E7C71">'+g2Safe(roomName)+' · '+g2Safe(label)+'</div>'
+   +'<div class="g2-qtext">'+g2Safe(q.t||q.q||'')+'</div>'
+   +(q.who?'<div style="font-size:12px;color:#64748B;margin-bottom:12px">主要聊的是：'+g2Safe(q.who)+'</div>':'')
+   +'<div class="g2-opts">'+oh+'</div>'
+   +'<div class="g2-note">凭第一感觉选，没有对错。不想答可以跳过，不影响看报告。</div>'
+   +'<button class="g2-btn" style="margin-top:12px" onclick="window.__g2.skip()">这题跳过</button>'
+   +'</div></div>';
+}
+function answer(j){var k=g2State.room;if(!k)return;var q=g2RoomQs(k)[g2State.qi];if(!q)return;var m=g2State.memberByRoom[k]||'__all__';g2State.answers[m+'|'+q.id]=j+1;g2Advance(k)}
+function skip(){var k=g2State.room;if(!k)return;var q=g2RoomQs(k)[g2State.qi];if(!q)return;var m=g2State.memberByRoom[k]||'__all__';g2State.skipped[m+'|'+q.id]=1;g2Advance(k)}
+function g2Advance(k){g2State.qi++;g2Render()}
+function back(){g2State.view='house';g2Render()}
+function report(){g2State.view='report';g2Render()}
+function g2RoomAvg(k){
+  var qs=g2RoomQs(k),sum=0,cnt=0;
+  for(var i=0;i<qs.length;i++){var q=qs[i];for(var mk in g2State.answers){if(mk.split('|')[1]===q.id&&g2State.answers[mk]){sum+=g2State.answers[mk];cnt++;break}}}
+  return cnt?{avg:sum/cnt,n:cnt}:{avg:0,n:0};
+}
+function g2SkippedN(k){var qs=g2RoomQs(k),ids={},i;for(i=0;i<qs.length;i++)ids[qs[i].id]=1;var n=0;for(var mk in g2State.skipped){if(ids[mk.split('|')[1]])n++}return n}
+function g2Tone(avg,n){
+  if(!n)return {word:'未采集',desc:'这个房间还没有作答记录。'};
+  if(avg<=2)return {word:'状态平稳',desc:'这部分的生活节奏看起来比较稳，保持现在的做法就好。'};
+  if(avg<=3.5)return {word:'可多留意',desc:'这部分有些地方可以留个心，看看有没有能微调的小习惯。'};
+  return {word:'值得关照',desc:'这部分最近可能有点吃力，可以放慢一点，先从一个小改变试试。'};
+}
+function g2ReportHtml(){
+  var roomsDone=0;for(var i=0;i<G2_ROOMS.length;i++){if(g2State.doneRoom[G2_ROOMS[i].key])roomsDone++}
+  var h='<div class="g2-hero">'
+   +'<div class="g2-top"><button class="g2-btn" onclick="window.__g2.back()">← 回房子</button><button class="g2-btn" onclick="window.__g2.home()">首页</button></div>'
+   +'<div class="g2-h1">家的生活状态梳理</div>'
+   +'<div class="g2-sub">已看 '+roomsDone+' / 6 个房间，共 '+g2AnsweredN()+' 题。以下按房间逐一说明，均为生活化描述，非专业结论。</div>';
+  h+='<div class="g2-panel"><div class="g2-sec">六维概览（轻算示意）</div><div class="g2-bars">';
+  for(var b=0;b<G2_ROOMS.length;b++){
+    var r=G2_ROOMS[b],ra=g2RoomAvg(r.key),pct=ra.n?Math.round(ra.avg/5*100):0;
+    h+='<div class="g2-bar"><span>'+g2Safe(r.room)+'</span><div class="g2-track"><div class="g2-fill" style="width:'+pct+'%"></div></div><span>'+(ra.n?pct+'%':'未采集')+'</span></div>';
+  }
+  h+='</div><div style="font-size:12px;color:#64748B;margin-top:8px">这里的百分比只是当前作答的直观示意，独立于正式评估口径，不作为任何判断依据。</div></div>';
+  h+='<div class="g2-sec">逐房间说明</div>';
+  for(var d=0;d<G2_ROOMS.length;d++){
+    var rd=G2_ROOMS[d],da=g2RoomAvg(rd.key),tone=g2Tone(da.avg,da.n),dim=null,ds=g2Dims();
+    for(var q=0;q<ds.length;q++){if(ds[q].key===rd.key){dim=ds[q];break}}
+    h+='<div class="g2-item"><b>'+g2Safe(rd.room)+'（'+g2Safe(g2DimName(rd.key))+'）· '+g2Safe(tone.word)+'</b>'
+      +(dim&&dim.coord?'<div style="color:#64748B;font-size:13px">'+g2Safe(dim.coord)+' · '+g2Safe(dim.sub||'')+'</div>':'')
+      +'<div>'+g2Safe(tone.desc)+'</div>'
+      +'<div style="color:#64748B;font-size:13px">已答 '+da.n+' 题'+(g2SkippedN(rd.key)?' · 跳过 '+g2SkippedN(rd.key)+' 题':'')+'。</div></div>';
+  }
+  h+='<div class="g2-sec">按成员看</div>';
+  var anyMember=false;
+  for(var mk2 in g2State.memberByRoom){
+    var mid=g2State.memberByRoom[mk2];if(!mid||mid==='__all__')continue;anyMember=true;
+    var rooms=[];for(var z=0;z<G2_ROOMS.length;z++){if(g2State.memberByRoom[G2_ROOMS[z].key]===mid)rooms.push(G2_ROOMS[z].room)}
+    h+='<div class="g2-item"><b>'+g2Safe(g2MemberName(mid))+'</b><div style="color:#64748B">看过：'+(rooms.length?g2Safe(rooms.join('、')):'尚未指定房间')+'</div></div>';
+  }
+  if(!anyMember)h+='<div class="g2-item">这次都是为「全家」看的。如果想按成员分别看，回到房间时在「为谁看」里选一位成员即可。</div>';
+  h+='<div class="g2-sec">接下来可以做什么</div>'
+   +'<div class="g2-item">挑一个标「可多留意」或「值得关照」的房间，先试一个小改变，过几周再看一次，观察有没有不同。想要更完整的家庭评估，可回首页进「完整功能」。</div>'
+   +'<div class="g2-note">本梳理依据你当前的作答与既有生活化语句生成，用于自我观察与调整，不作为专业判断依据。如出现持续不适，请及时寻求专业帮助。</div>'
+   +'</div>';
+  return h;
+}
+
+var api={enter:g2Enter,home:g2Home,full:g2Full,pick:pick,member:member,answer:answer,skip:skip,back:back,report:report,exportState:function(){try{return JSON.parse(JSON.stringify(g2State))}catch(e){return null}},esc:g2Esc};
+window.__g2=api;
+try{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',g2Boot);else g2Boot()}catch(e){}
+})();
 _responsiveCardifyBoot();
 </script>
 </body>
