@@ -2490,7 +2490,7 @@ const server = http.createServer(async (req, res) => {
           const timer = setTimeout(() => ac.abort(), 20000);
           /* data-agent:p0:v1 只读工具白名单：仅工具声明透传，执行仍在代码侧 */
           const AGENT_TOOL_ALLOW = ['get_path_progress','get_unlock_state','get_gate_detail','get_signal_state','check_gate_g1g4'];
-          const agentTools = Array.isArray(body.tools) ? body.tools.filter(t => t && AGENT_TOOL_ALLOW.indexOf(t.name) >= 0) : [];
+          const agentTools = Array.isArray(body.tools) ? body.tools.filter(t => t && AGENT_TOOL_ALLOW.indexOf(t.name) >= 0).map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })) : [];
           const llmBody = { model: llmModel, messages: messages, temperature: 0.7, max_tokens: 600 };
           if (agentTools.length) { llmBody.tools = agentTools; llmBody.tool_choice = 'auto'; }
           fetch(llmUrl, {
