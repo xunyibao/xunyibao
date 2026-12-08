@@ -222,6 +222,20 @@
 .g1-sec{font-size:15px;font-weight:700;margin:18px 0 8px}
 .g1-item{border:1px solid var(--g1line);border-radius:12px;padding:14px;margin-bottom:10px;line-height:1.7;font-size:14px}
 .g1-note{font-size:12px;color:var(--g1mut);line-height:1.7;margin-top:16px;border-top:1px dashed var(--g1line);padding-top:12px}
+  .mp-path{margin:0 0 18px;background:#fff;border:1px solid var(--g1line);border-radius:14px;padding:14px}
+  .mp-goal{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .mp-goal button{min-height:44px;border:1px solid var(--g1line);background:#fff;color:var(--g1ink);border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer}
+  .mp-goal button[aria-pressed="true"]{background:var(--g1b);color:#fff;border-color:var(--g1b)}
+  .mp-step{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 6px;border-bottom:1px dashed var(--g1line);font-size:13px;line-height:1.5}
+  .mp-step:last-child{border-bottom:none}
+  .mp-dot{flex:0 0 20px;height:20px;border:1px solid var(--g1line);border-radius:50%;text-align:center;line-height:18px;font-size:11px;color:var(--g1mut)}
+  .mp-step.done .mp-dot{background:var(--g1b);border-color:var(--g1b);color:#fff}
+  .mp-step.doing{background:#F6FAF9;border-radius:8px}
+  .mp-step.doing .mp-dot{border-color:var(--g1b);color:var(--g1b)}
+  .mp-step.lock{color:var(--g1mut)}
+  .mp-step .mp-act{margin-left:auto;border:none;background:transparent;color:var(--g1b);cursor:pointer;font-size:12px;min-height:44px;padding:0 4px}
+  .mp-next{font-size:13px;color:var(--g1b);margin-top:8px;font-weight:600}
+  .mp-path .mp-note{font-size:12px;color:var(--g1mut);margin-top:8px;line-height:1.6}
 @media(max-width:520px){.g1-stage{transform:none}}
 </style>
 
@@ -3875,13 +3889,14 @@ function needTestCardHtml(){
   return h;
 }
 function showFirstGuide(force){
-  /* data-bcd:guide-focus */
+  /* data-bcd:guide-focus data-path:entry */
   var html='<div style="text-align:center">'
     +'<div style="font-size:12px;letter-spacing:2px;color:#1F7A5C;font-weight:700">询健康之道，祐生命之光</div>'
     +'<h3 style="margin:8px 0 6px;font-size:19px;color:#1f2937">从一处感受开始看看</h3>'
     +'<p style="font-size:14px;color:#64748b;line-height:1.7;margin:0 0 18px">点一点身体，答几题，先看清楚眼下的感受。</p>'
     +'<button onclick="closeModal();window.__l3.self();window.__g1.enter(\'person\')" style="border:none;background:#1F7A5C;color:#fff;border-radius:10px;padding:11px 22px;cursor:pointer;font-size:14px;min-height:44px">开始看看</button>'
     +'<button onclick="closeModal()" style="display:block;margin:10px auto 0;border:none;background:transparent;color:#64748b;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px">先逛逛</button>'
+    +'<div style="margin-top:12px"><span role="button" tabindex="0" style="font-size:12px;color:var(--g1b,#1F7A5C);cursor:pointer;text-decoration:underline" onclick="closeModal();window.__l3.self();window.__g1.home()" onkeydown="if(event.key===\'Enter\'){closeModal();window.__l3.self();window.__g1.home()}">看看能得到什么结果 →</span></div>'
     +'</div>';
   modal(html);
 }
@@ -24851,6 +24866,87 @@ function g1Parts(){
 }
 function g1BodyUri(){try{return g1State.side==='back'?BODYMAP_BACK_URI:BODYMAP_URI}catch(e){return ''}}
 function g1AnsweredN(){var seen={},n=0;for(var k in g1State.answers){if(!g1State.answers[k])continue;var m=/_(\d+)$/.exec(k);var idx=m?m[1]:k;if(!seen[idx]){seen[idx]=1;n++}}return n}
+/* data-path:core */
+var PATH_CARDS=[
+  {id:1,title:'看清这些不舒服是不是互相牵连',steps:[
+    {t:'点一处有感觉的位置',min:1,key:'p1a',act:"window.__g1.enter('person')"},
+    {t:'答完 18 题',min:8,key:'p1b',act:"window.__g1.enter('person')"},
+    {t:'看一次生活状态梳理',min:1,key:'p1c',act:'window.__g1.report()'},
+    {t:'做 10 题连锁自查',min:1,key:'p1d',act:'closeModal();openNeedTest()'}]},
+  {id:2,title:'拿到一份带得走的报告',steps:[
+    {t:'点一处有感觉的位置',min:1,key:'p1a',act:"window.__g1.enter('person')"},
+    {t:'答完 18 题',min:8,key:'p1b',act:"window.__g1.enter('person')"},
+    {t:'看一次生活状态梳理',min:1,key:'p1c',act:'window.__g1.report()'},
+    {t:'选探微或微壹生报告',min:5,key:'p2d',act:"closeModal();switchTab('tanwei')"}]},
+  {id:3,title:'看清家里的生活状态共识',steps:[
+    {t:'确认一次家庭身份',min:1,key:'p3a',act:'openRoleIntentQuiz()'},
+    {t:'家庭房子选房间、定成员、边问边答',min:10,key:'p3b',act:"closeModal();l3Family()"},
+    {t:'先完成第 1 次个人梳理',min:8,key:'p3c',act:"window.__g1.enter('person')"},
+    {t:'过些天再做第二次，看变化',min:2,key:'p3d',act:''}]}
+];
+var myPathUi={sel:1};
+function myPathDone(k){
+  try{
+    if(k==='p1a')return Object.keys(g1State.marked||{}).some(function(x){return !!g1State.marked[x]})||g1State.part>=0;
+    if(k==='p1b'){var a=g1AnsweredN();return a>0&&a>=g1Total()}
+    if(k==='p1c')return g1AnsweredN()>0;
+    if(k==='p1d')return !!needTestRec();
+    if(k==='p2d'){var me=(typeof memberTanwei==='function'&&memberTanwei('me'))||(typeof memberWeiyisheng==='function'&&memberWeiyisheng('me'));return !!me}
+    if(k==='p3a'){var ev=evStore();return ev.roleIntent==='family'||!!(ev.l3Commit&&ev.l3Commit.finalChoiceFamily)}
+    if(k==='p3b'){var n=0;try{var g2=(typeof g2State!=='undefined')?g2State:null;if(g2)for(var gk in g2.answers){if(g2.answers[gk])n++}}catch(e){};var fam=famData();var hasM=!!(fam&&fam.members&&fam.members.length);return hasM&&n>0}
+    if(k==='p3c')return evStore().reportCount>=1;
+    if(k==='p3d'){var e=evStore();return (e.reportCount||0)>=2&&(e.intervalDays||0)>=28&&e.redFlagFirst!=null&&e.redFlagLast!=null&&e.redFlagLast<e.redFlagFirst}
+  }catch(e){}
+  return false;
+}
+function myPathGap(){
+  var e=evStore(),out=[];
+  out.push('已做 '+(e.reportCount||0)+' / 2 次');
+  out.push('已隔 '+(e.intervalDays||0)+' / 28 天');
+  return out.join('，');
+}
+function myPathState(id){
+  var card=null;for(var i=0;i<PATH_CARDS.length;i++){if(PATH_CARDS[i].id===id){card=PATH_CARDS[i];break}}
+  if(!card)return {steps:[],done:0,total:0,next:''};
+  var steps=[],done=0,lock=false,firstOpen=null;
+  for(var s=0;s<card.steps.length;s++){
+    var st=card.steps[s],isDone=myPathDone(st.key);
+    var state=isDone?'done':(lock?'lock':'doing');
+    if(isDone)done++;else if(!lock&&firstOpen===null)firstOpen=s;
+    if(!isDone)lock=true;
+    var label=st.t;
+    if(st.key==='p3d')label+='（'+myPathGap()+'）';
+    steps.push({t:label,min:st.min,key:st.key,act:st.act,state:state,pre:(state==='lock'?(firstOpen+1):0)});
+  }
+  var next=firstOpen===null?'这条路径已经走完了':('下一步：'+card.steps[firstOpen].t+'（约'+card.steps[firstOpen].min+'分钟）→');
+  return {steps:steps,done:done,total:card.steps.length,next:next,title:card.title};
+}
+function myPathCard(id){
+  var s=myPathState(id),h='<div class="mp-path" data-mp="path1-3"><div class="mp-goal">';
+  for(var i=0;i<PATH_CARDS.length;i++){
+    var c=PATH_CARDS[i];
+    h+='<button type="button" aria-pressed="'+(c.id===id?'true':'false')+'" onclick="myPathUi.sel='+c.id+';window.__g1.home()">'+g1Safe(c.title)+'</button>';
+  }
+  h+='</div><div class="g1-sec" style="margin:4px 0 8px">'+g1Safe(s.title)+' · '+s.done+' / '+s.total+' 步</div>';
+  for(var j=0;j<s.steps.length;j++){
+    var st=s.steps[j];
+    h+='<div class="mp-step '+st.state+'"><span class="mp-dot">'+(st.state==='done'?'✓':(j+1))+'</span><span>'+g1Safe(st.t)+(st.state==='doing'?' · 约'+st.min+'分钟':'')+'</span>';
+    if(st.state==='lock')h+='<span class="mp-act" style="color:var(--g1mut)">先完成第 '+st.pre+' 步</span>';
+    else if(st.act)h+='<button type="button" class="mp-act" onclick="'+st.act+'">去完成 →</button>';
+    h+='</div>';
+  }
+  h+='<div class="mp-next">'+g1Safe(s.next)+'</div>';
+  if(id===3)h+='<div class="mp-note">这一步过些天再做第二次，才好对照；不用着急。</div>';
+  h+='</div>';
+  return h;
+}
+function myPathNext(n,total){
+  if(!(n>0))return '';
+  var s=myPathState(1);
+  return '<div class="mp-path" data-mp="next"><div class="mp-next">'+g1Safe(s.next)+'</div>'
+    +'<div class="mp-note">想拿到能带走的报告？回到首页选一个结果，照着清单做即可。</div></div>';
+}
+
 function g1Total(){return g1Q().length||18}
 
 function g1Boot(){
@@ -24873,10 +24969,12 @@ function g1Full(){
   if(nav)try{nav.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
 }
 function g1HomeHtml(){
+  var _mp=myPathCard(myPathUi.sel);
   return '<div class="g1-hero">'
    +'<div style="font-size:13px;color:var(--g1mut)">询易宝 · 轻觉察</div>'
    +'<div class="g1-h1">从哪儿开始看看？</div>'
    +'<div class="g1-sub">点一处有感觉的位置，边点边答。</div>'
+   +_mp
    +'<div class="g1-cards">'
    +'<div class="g1-card" role="button" tabindex="0" onclick="window.__g1.enter(\'person\')" onkeydown="if(event.key===\'Enter\'){window.__g1.enter(\'person\')}">'
    +'<div class="g1-ico">人</div><h3>为自己看看</h3><p>在人体图上点一个你有感觉的位置，边点边答，看看这些感受之间有没有联系。</p></div>'
@@ -25006,6 +25104,7 @@ function g1ReportHtml(){
       +(hasNt?needTestCardHtml().replace('去核对答案','看看之前的自测').replace('重新核对','看看之前的自测'):'<button class="g1-btn primary" onclick="closeModal();openNeedTest()">去做 10 题自测</button>')
       +'</div>';
   }
+  h+=myPathNext(n,total);
   h+='<div class="g1-note">本梳理用于自我观察与调整，不作为专业判断依据。如出现持续不适，请及时寻求专业帮助。</div>'
    +'</div>';
   return h;
