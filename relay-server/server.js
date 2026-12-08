@@ -1917,15 +1917,23 @@ const server = http.createServer(async (req, res) => {
           messages.push({ role: 'user', content: String(body.text || '') });
           const ac = new AbortController();
           const timer = setTimeout(() => ac.abort(), 20000);
+          /* data-agent:p0:v1 只读工具白名单：仅工具声明透传，执行仍在代码侧 */
+          const AGENT_TOOL_ALLOW = ['get_path_progress','get_unlock_state','get_gate_detail','get_signal_state','check_gate_g1g4'];
+          const agentTools = Array.isArray(body.tools) ? body.tools.filter(t => t && AGENT_TOOL_ALLOW.indexOf(t.name) >= 0) : [];
+          const llmBody = { model: llmModel, messages: messages, temperature: 0.7, max_tokens: 600 };
+          if (agentTools.length) { llmBody.tools = agentTools; llmBody.tool_choice = 'auto'; }
           fetch(llmUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY },
-            body: JSON.stringify({ model: llmModel, messages: messages, temperature: 0.7, max_tokens: 600 }),
+            body: JSON.stringify(llmBody),
             signal: ac.signal
           }).then(r => r.json()).then(j => {
             clearTimeout(timer);
-            const txt = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-            if (txt) send(res, 200, { text: String(txt) });
+            const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+            const txt = msg && msg.content;
+            const tc = (msg && Array.isArray(msg.tool_calls) && msg.tool_calls.length) ? msg.tool_calls.map(c => ({ id:c.id, name:(c.function&&c.function.name)||'', args:(c.function&&c.function.arguments)||'{}' })) : [];
+            if (tc.length) send(res, 200, { tool_calls: tc, text: String(txt||'') });
+            else if (txt) send(res, 200, { text: String(txt) });
             else send(res, 200, { unavailable: true, text: 'AI 返回为空' });
           }).catch(() => { clearTimeout(timer); send(res, 200, { unavailable: true, text: 'AI 调用失败' }); });
           return;

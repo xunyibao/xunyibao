@@ -20070,13 +20070,87 @@ function apiGet(path){try{return fhesAiUserToken().then(function(tok){
 })}catch(e){return Promise.resolve(null)}}/* G9-B: 客户端 AI 智能解读（跨云 /api/client-ai，复用 _relayUrl，携带 x-fhes-user-token） */function fhesAiUserToken(){try{var a=(typeof fhesAuth==='function')?fhesAuth():null;if(!a||!a.getSession)return Promise.resolve('');return a.getSession().then(function(r){var d=(r&&r.data)||{};var sess=d.session||d;var tok=(sess&&(sess.accessToken||sess.access_token))||'';return tok||'';}).catch(function(){return '';});}catch(e){return Promise.resolve('');}}function aiFactsSnapshot(){var a=[];try{if(typeof PATH_CARDS!=='undefined'&&typeof myPathDone==='function'){PATH_CARDS.forEach(function(c){var d=0;var st=c.steps||[];st.forEach(function(s){try{if(myPathDone(s.key))d++}catch(e){}});a.push('路径'+c.id+'「'+c.title+'」'+d+'/'+st.length)})}}catch(e){}try{var L=fhesLevelState()||{};a.push('解锁层级 L2='+(L.L2?'已开通':'未开通')+' L3='+(L.L3?'已开通':'未开通'))}catch(e){}try{var ev=evStore()||{},c=ev.l3Commit||{};a.push('个人梳理 '+(ev.reportCount||0)+'/2 次、两次间隔 '+(ev.intervalDays||0)+'/28 天');a.push('家庭身份'+(c.finalChoiceFamily?'已确认':'未确认')+'、创业双轴'+(c.solopreneur&&c.businessPain?'已确认':'未确认'));a.push('顾问意向'+(ev.requestAdvisor?'已提交':'未提交'))}catch(e){}try{a.push('当前身份 '+(evStore().roleIntent||'未选择'))}catch(e){}return a.join('；')||'暂无可读取的进度数据'}
 function aiSystemMsg(){return {role:'system',content:'你是 FHES 结果引导助手，只做三件事：问客户想要什么结果、用生活化语言解释当前进度、说明下一步去哪一步。硬性规则：只复述下面给定的事实，不得推断或补充未给出的数据；禁止「已达标/已解锁/已通过审核/符合标准/你可以做××了/诊断为/确诊/建议服用/处方」等断言与医疗措辞；每次回答不超过120字，末尾只给一个下一步动作。事实快照：'+aiFactsSnapshot()}}
 function aiSanitize(txt){var s=String(txt||'');var bad=[/已达标|已解锁|已通过审核|符合标准/g,/你可以(做|开始|直接)/g,/诊断为|确诊|建议服用|处方|服药/g,/治愈|根治|保证有效的?/g];var hit=false;bad.forEach(function(re){if(re.test(s)){hit=true;s=s.replace(re,'（以页面进度为准，非诊断）')}});return hit?s+'\n（本次回答已做合规处理，具体请以为页面显示为准）':s}
+/* ===== FHES Agent P0 只读工具层（data-agent:p0:v1）=====
+   定位：代码当法官的模型侧只读工具桥。零 DOM 写回、零 localStorage 写、零网络。
+   判据函数体零改动：只通过 window.FHES_TRANSITION / FHES_EVALUATE_GATE 调用。
+   T6 用合成夹具跑通链路，样本标注「待实测」，不冒充真实证据。 */
+var FHES_AGENT_TOOLS=[
+ {name:'get_path_progress',description:'只读：查询五条成长路径各步骤完成进度',parameters:{type:'object',properties:{},additionalProperties:false}},
+ {name:'get_unlock_state',description:'只读：查询 L2/L3 层级开通状态',parameters:{type:'object',properties:{},additionalProperties:false}},
+ {name:'get_gate_detail',description:'只读：查询 L2 门槛四要素明细，只返回事实不做判定',parameters:{type:'object',properties:{},additionalProperties:false}},
+ {name:'get_signal_state',description:'只读：按 sid 与最近 arc 计算三态传导（C/Q/R/N），arc 不足返回 N',parameters:{type:'object',properties:{sid:{type:'string'},arc:{type:'array',items:{type:'object'}}},required:['sid','arc'],additionalProperties:false}},
+ {name:'check_gate_g1g4',description:'只读：用给定 samples 跑 G1-G4 门禁；合成夹具样本须标注 synthetic=true',parameters:{type:'object',properties:{samples:{type:'array',items:{type:'object'}},synthetic:{type:'boolean'}},required:['samples'],additionalProperties:false}}
+];
+function fhesAgentExecTool(name,args){
+ try{
+  var a=args||{};
+  if(name==='get_path_progress'){
+   var rows=[];
+   if(typeof PATH_CARDS!=='undefined'&&typeof myPathDone==='function'){
+    PATH_CARDS.forEach(function(c){var st=c.steps||[],d=0;st.forEach(function(s){try{if(myPathDone(s.key))d++}catch(e){}});rows.push({id:c.id,title:c.title,done:d,total:st.length});});
+   }
+   return {ok:true,tool:name,data:{paths:rows}};
+  }
+  if(name==='get_unlock_state'){
+   var L=(typeof fhesLevelState==='function')?fhesLevelState():{};
+   return {ok:true,tool:name,data:{L1:!!L.L1,L2:!!L.L2,L3:!!L.L3,L4:!!L.L4}};
+  }
+  if(name==='get_gate_detail'){
+   var ev=(typeof evStore==='function')?evStore():{},c=ev.l3Commit||{};
+   return {ok:true,tool:name,data:{reportCount:ev.reportCount||0,intervalDays:ev.intervalDays||0,redFlagChanged:(ev.redFlagFirst!=null&&ev.redFlagLast!=null&&ev.redFlagLast<ev.redFlagFirst),finalChoiceFamily:!!c.finalChoiceFamily,requestAdvisor:!!ev.requestAdvisor}};
+  }
+  if(name==='get_signal_state'){
+   var api=window.FHES_TRANSITION;
+   if(!api||typeof api.classifyTransition!=='function')return {ok:false,tool:name,err:'transition_unavailable'};
+   var sid=String(a.sid||'');if(!sid)return {ok:false,tool:name,err:'sid_required'};
+   var mid='';try{var u=(typeof curUser==='function')?curUser():null;mid=(u&&u.id)?String(u.id):'';}catch(e){}
+   var arc=Array.isArray(a.arc)?a.arc:[];
+   var key=(typeof specArcKey==='function')?specArcKey(mid):null;
+   var real=[];try{if(key&&typeof load==='function'){var s=load(key);if(Array.isArray(s))real=s;else if(s&&Array.isArray(s.arc))real=s.arc;}}catch(e){}
+   var use=(!arc.length&&real.length)?real:arc;
+   var R=api.classifyTransition(use,{}, {},{});
+   return {ok:true,tool:name,data:{sid:sid,state:(R&&R.state)||'N',reason:(R&&R.reason)||'',source:(!arc.length&&real.length)?'spec_arc':'provided'}};
+  }
+  if(name==='check_gate_g1g4'){
+   var g=window.FHES_EVALUATE_GATE;
+   if(!g||typeof g.evaluateGate!=='function')return {ok:false,tool:name,err:'gate_unavailable'};
+   var s=Array.isArray(a.samples)?a.samples:[];
+   var R=g.evaluateGate(s,{});
+   return {ok:true,tool:name,data:{gates:(R&&R.gates)||{},verdict:(R&&R.verdict)||'',counts:(R&&R.counts)||{}},note:a.synthetic===true?'合成夹具，样本待实测':'样本来源未标注'};
+  }
+  return {ok:false,tool:name,err:'unknown_tool'};
+ }catch(e){return {ok:false,tool:name,err:'exec_error:'+String(e&&e.message||e).slice(0,60)};}
+}
+function fhesAgentToolCatalog(){return FHES_AGENT_TOOLS.map(function(t){return {name:t.name,description:t.description,parameters:t.parameters};});}
+/* 只读回环：模型若请求工具，代码本地执行并把结果注入 history 再问一次；最多 2 轮，防失控。 */
+function fhesAgentRun(context,history,onTool){
+ return new Promise(function(resolve){
+  var h=(history||[]).slice(-10);var rounds=0;
+  function step(){
+   fhesAiRequest(context,h).then(function(d){
+    if(d&&Array.isArray(d.tool_calls)&&d.tool_calls.length&&rounds<2){
+     rounds++;
+     d.tool_calls.forEach(function(c){
+      var args={};try{args=JSON.parse(c.args||'{}')}catch(e){}
+      var r=fhesAgentExecTool(c.name,args);
+      if(typeof onTool==='function')onTool({tool:c.name,ok:r.ok,data:r.data,err:r.err});
+      h.push({role:'assistant',content:'',tool_calls:[{id:c.id,type:'function',function:{name:c.name,arguments:JSON.stringify(args)}}]});
+      h.push({role:'tool',tool_call_id:c.id,content:JSON.stringify(r)});
+     });
+     step();
+    }else{resolve(d)}
+   }).catch(function(){resolve({unavailable:true,text:'工具回环失败'})});
+  }
+  step();
+ });
+}
 function fhesAiRequest(context,history){return new Promise(function(resolve){try{fhesAiUserToken().then(function(tok){
 if(!tok){resolve({unavailable:true,text:'会话已失效，请重新登录后再试'});return;}
 var url=_relayUrl('/api/client-ai');var msgs=[];try{msgs=(history||[]).slice(-10)}catch(e){};msgs.unshift(aiSystemMsg());
 fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-fhes-user-token':tok},
-body:JSON.stringify({text:(context||''),history:msgs})}).then(function(res){return res?res.json():null;}).then(function(d){if(d&&!d.unavailable&&d.text){try{d.text=aiSanitize(d.text)}catch(e){}}resolve(d||{unavailable:true,text:'服务暂时无响应，请稍后重试'});}).catch(function(){resolve({unavailable:true,text:'网络异常，请稍后重试'});});}).catch(function(){resolve({unavailable:true,text:'获取登录态失败，请稍后重试'});});}catch(e){resolve({unavailable:true,text:'请求失败，请稍后重试'});}});}var fhesAiChat=[];
-function fhesAiRender(){var log=document.getElementById('aiChatLog');if(!log)return;log.innerHTML='';fhesAiChat.forEach(function(m){var d=document.createElement('div');d.className='ai-bub '+m.role;d.textContent=String(m.content||'');log.appendChild(d)});log.scrollTop=log.scrollHeight}
-function fhesAiSend(){try{var ta=document.getElementById('aiChatIn');var btn=document.getElementById('aiChatBtn');if(!ta||!btn)return;var t=(ta.value||'').trim();if(!t){showToast('请先输入内容');return}ta.value='';fhesAiChat.push({role:'user',content:t});fhesAiRender();btn.disabled=true;btn.style.opacity='.7';btn.textContent='发送中…';var hist=fhesAiChat.slice(0,-1).slice(-10);fhesAiRequest(t,hist).then(function(d){var txt=(d&&d.text)||'';if(d&&d.unavailable){fhesAiChat.push({role:'assistant',content:'【'+txt+'】'})}else{fhesAiChat.push({role:'assistant',content:txt||'（暂无内容，请换个说法再问）'})}fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';}).catch(function(){fhesAiChat.push({role:'assistant',content:'请求失败，请稍后重试'});fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';})}catch(e){showToast('发送失败');}}
+body:JSON.stringify({text:(context||''),history:msgs,tools:(typeof FHES_AGENT_TOOLS!=='undefined'?FHES_AGENT_TOOLS:[])})}).then(function(res){return res?res.json():null;}).then(function(d){if(d&&!d.unavailable&&d.text){try{d.text=aiSanitize(d.text)}catch(e){}}resolve(d||{unavailable:true,text:'服务暂时无响应，请稍后重试'});}).catch(function(){resolve({unavailable:true,text:'网络异常，请稍后重试'});});}).catch(function(){resolve({unavailable:true,text:'获取登录态失败，请稍后重试'});});}catch(e){resolve({unavailable:true,text:'请求失败，请稍后重试'});}});}var fhesAiChat=[];
+function fhesAiRender(){var log=document.getElementById('aiChatLog');if(!log)return;log.innerHTML='';fhesAiChat.forEach(function(m){var d=document.createElement('div');d.className='ai-bub '+m.role;var c=String(m.content||'');if(m.tool){c='[工具 '+m.tool+(m.ok===false?'·拒绝':'·只读')+'] '+c;}d.textContent=c;log.appendChild(d)});log.scrollTop=log.scrollHeight}
+function fhesAiSend(){try{var ta=document.getElementById('aiChatIn');var btn=document.getElementById('aiChatBtn');if(!ta||!btn)return;var t=(ta.value||'').trim();if(!t){showToast('请先输入内容');return}ta.value='';fhesAiChat.push({role:'user',content:t});fhesAiRender();btn.disabled=true;btn.style.opacity='.7';btn.textContent='发送中…';var hist=fhesAiChat.slice(0,-1).slice(-10);(typeof fhesAgentRun==='function'?fhesAgentRun(t,hist,function(m){fhesAiChat.push({role:'a',tool:m.tool,content:(m.ok?'已读取 '+m.tool:'工具 '+m.tool+' 不可用'),ok:m.ok});fhesAiRender()}):fhesAiRequest(t,hist)).then(function(d){var txt=(d&&d.text)||'';if(d&&d.unavailable){fhesAiChat.push({role:'assistant',content:'【'+txt+'】'})}else{fhesAiChat.push({role:'assistant',content:txt||'（暂无内容，请换个说法再问）'})}fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';}).catch(function(){fhesAiChat.push({role:'assistant',content:'请求失败，请稍后重试'});fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';})}catch(e){showToast('发送失败');}}
 function fhesAiModalOpen(){try{if(typeof AI_LLM_ON!=='undefined'&&AI_LLM_ON!==true){showToast('AI 解读暂未开放');return;}fhesAiChat=[];var html='';html+='<div style="font-size:16px;font-weight:700;color:#1C2A22;margin-bottom:4px">结果引导对话</div>';html+='<div style="font-size:12px;color:#6B7A70;margin-bottom:12px">说你想得到什么结果，我按页面已有进度一步步带你走（参考引导，非诊断，不替代医生）。</div>';html+='<div class="ai-chat-wrap"><div id="aiChatLog" class="ai-chat-log"><div class="ai-bub a">你好，你最想得到哪一个结果？比如「先看身体底子」「看家庭共识」。</div></div><div class="ai-chat-in"><textarea id="aiChatIn" rows="1" placeholder="说说你想要的结果…"></textarea><button id="aiChatBtn" type="button" style="padding:0 14px;background:#1F7A5C;color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer" onclick="fhesAiSend()">发送</button></div></div>';html+='<div style="margin-top:10px;text-align:right"><button type="button" style="padding:8px 14px;background:#F1F5F9;color:#475569;border:0;border-radius:10px;font-size:14px;cursor:pointer" onclick="closeModal()">关闭</button></div>';modal(html);fhesAiRender();}catch(e){showToast('打开 AI 解读失败');}}
 
 
