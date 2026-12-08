@@ -236,6 +236,18 @@
   .mp-step .mp-act{margin-left:auto;border:none;background:transparent;color:var(--g1b);cursor:pointer;font-size:12px;min-height:44px;padding:0 4px}
   .mp-next{font-size:13px;color:var(--g1b);margin-top:8px;font-weight:600}
   .mp-path .mp-note{font-size:12px;color:var(--g1mut);margin-top:8px;line-height:1.6}
+  .mp-gate{margin:10px 0;padding:10px 12px;background:#F6FAF9;border:1px solid var(--g1line);border-radius:10px}
+  .mp-gate-i{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;color:var(--g1ink)}
+  .mp-gate-i.ok{color:var(--g1b)}
+  .mp-gate-d{flex:0 0 18px;text-align:center;font-size:12px}
+  /* data-llm-chat:v1 */
+  .ai-chat-wrap{display:flex;flex-direction:column;gap:8px}
+  .ai-chat-log{max-height:300px;overflow-y:auto;padding:10px;background:#F6FAF9;border:1px solid var(--g1line);border-radius:10px;display:flex;flex-direction:column;gap:8px}
+  .ai-bub{max-width:86%;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .ai-bub.u{align-self:flex-end;background:var(--g1b);color:#fff}
+  .ai-bub.a{align-self:flex-start;background:#fff;border:1px solid var(--g1line);color:var(--g1ink)}
+  .ai-chat-in{display:flex;gap:8px}
+  .ai-chat-in textarea{flex:1;min-height:44px;max-height:88px;box-sizing:border-box;border:1px solid var(--g1line);border-radius:10px;padding:8px 10px;font-size:14px;font-family:inherit;resize:vertical;color:var(--g1ink)}
 @media(max-width:520px){.g1-stage{transform:none}}
 </style>
 
@@ -10369,6 +10381,32 @@ function recordPersonalReport(redFlagCount){
 }
 
 function roleIntentLabel(c){return c==='family'?'家庭健康主理人':c==='entrepreneur'?'创业者（事业—健康双轴）':c==='advisor'?'健康顾问/机构（待人工审核）':'个人健康自我管理';}
+/* data-role:p1-gate */
+function roleGateHtml(ev,s,cur){
+  var lines=[],rc=ev.reportCount||0,idn=ev.intervalDays||0,c=ev.l3Commit||{};
+  if(!cur)return '<div class="mp-gate" data-mp="gate">选一个身份后，这里会列出你要完成的几件事，并标出现在做到哪一步。</div>';
+  if(cur==='family'||cur==='entrepreneur'){
+    lines.push({ok:rc>=2,t:'个人梳理 '+rc+' / 2 次'});
+    lines.push({ok:idn>=28,t:'两次间隔 '+idn+' / 28 天'});
+    var fall=(ev.redFlagFirst!=null&&ev.redFlagLast!=null&&ev.redFlagLast<ev.redFlagFirst);
+    lines.push({ok:fall,t:fall?'再看时比第一次轻':'再看一次，看有没有变化'});
+    lines.push({ok:!!c.finalChoiceFamily,t:'家庭身份已确认'});
+  }
+  if(cur==='entrepreneur'){
+    lines.push({ok:!!(s&&s.L2),t:'家庭层已开通'});
+    lines.push({ok:!!(c.solopreneur&&c.businessPain),t:'创业身份与双轴承诺已确认'});
+  }
+  if(cur==='advisor'){
+    lines.push({ok:true,t:'顾问意向已提交'});
+    var can=false;try{can=canShowSvc()}catch(e){}
+    lines.push({ok:can,t:can?'人工审核已通过':'人工审核中（这一步不能自助）'});
+  }
+  var h='<div class="mp-gate" data-mp="gate">';
+  for(var i=0;i<lines.length;i++){
+    h+='<div class="mp-gate-i '+(lines[i].ok?'ok':'')+'"><span class="mp-gate-d">'+(lines[i].ok?'✓':'○')+'</span>'+String(lines[i].t)+'</div>';
+  }
+  return h+'</div>';
+}
 function roleIntentCardHtml(){
   try{
     var ev=evStore(); var s=fhesLevelState();
@@ -10378,6 +10416,7 @@ function roleIntentCardHtml(){
     var sub=done?'满足条件后将自动解锁对应专属模块；可随时重新确认。':'完成一次确认，即可在达到健康数据门槛后自动解锁家庭/创业/顾问专属模块。';
     var h='<div class="card" id="mineRoleIntentCard"><div class="card-title">'+head+'</div>';
     h+='<div style="font-size:12px;color:var(--text-light);line-height:1.6">'+sub+'</div>';
+    h+=roleGateHtml(ev,s,cur);
     h+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">';
     h+='<button class="mini-btn" style="background:var(--color-brand-deep);color:#fff" onclick="openRoleIntentQuiz()">'+(done?'重新确认':'去确认')+'</button>';
     if(done&&cur==='advisor'&&!s.L4){h+='<span class="badge b-amber">顾问权限待人工审核</span>';}
@@ -19499,7 +19538,17 @@ function apiPost(path,obj,ctx){try{return fhesAiUserToken().then(function(tok){
 function apiGet(path){try{return fhesAiUserToken().then(function(tok){
   var h=tok?{'x-fhes-user-token':tok}:{};
   return fetch(_relayUrl(path),{method:'GET',headers:h}).then(function(r){if(!r.ok)return null;return r.json()}).catch(function(){return null})
-})}catch(e){return Promise.resolve(null)}}/* G9-B: 客户端 AI 智能解读（跨云 /api/client-ai，复用 _relayUrl，携带 x-fhes-user-token） */function fhesAiUserToken(){try{var a=(typeof fhesAuth==='function')?fhesAuth():null;if(!a||!a.getSession)return Promise.resolve('');return a.getSession().then(function(r){var d=(r&&r.data)||{};var sess=d.session||d;var tok=(sess&&(sess.accessToken||sess.access_token))||'';return tok||'';}).catch(function(){return '';});}catch(e){return Promise.resolve('');}}function fhesAiRequest(context){return new Promise(function(resolve){try{fhesAiUserToken().then(function(tok){if(!tok){resolve({unavailable:true,text:'会话已失效，请重新登录后再试'});return;}var url=_relayUrl('/api/client-ai');fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-fhes-user-token':tok},body:JSON.stringify({text:(context||''),history:[]})}).then(function(res){return res?res.json():null;}).then(function(d){resolve(d||{unavailable:true,text:'服务暂时无响应，请稍后重试'});}).catch(function(){resolve({unavailable:true,text:'网络异常，请稍后重试'});});}).catch(function(){resolve({unavailable:true,text:'获取登录态失败，请稍后重试'});});}catch(e){resolve({unavailable:true,text:'请求失败，请稍后重试'});}});}function fhesAiModalOpen(){try{if(typeof AI_LLM_ON!=='undefined'&&AI_LLM_ON!==true){showToast('AI 解读暂未开放');return;}var html='';html+='<div style="font-size:16px;font-weight:700;color:#1C2A22;margin-bottom:4px">AI 智能解读</div>';html+='<div style="font-size:12px;color:#6B7A70;margin-bottom:12px">描述你关心的身心信号或健康疑问，AI 给出参考解读（非诊断，不替代医生）。</div>';html+='<textarea id="fhesAiCtx" rows="4" placeholder="例如：最近总睡不好、容易疲惫、情绪起伏大…（选填）" style="width:100%;box-sizing:border-box;border:1px solid #E6EBE4;border-radius:10px;padding:10px;font-size:14px;font-family:inherit;resize:vertical;color:#1C2A22"></textarea>';html+='<div id="fhesAiRes" style="margin-top:12px;font-size:13px;line-height:1.7;color:#1C2A22;white-space:pre-wrap;word-break:break-word"></div>';html+='<div style="display:flex;gap:10px;margin-top:14px">';html+='<button id="fhesAiBtn" type="button" style="flex:1;padding:12px;background:#1F7A5C;color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer" onclick="fhesAiSubmit()">获取参考解读</button>';html+='<button type="button" style="flex:0 0 88px;padding:12px;background:#F1F5F9;color:#475569;border:0;border-radius:10px;font-size:14px;cursor:pointer" onclick="closeModal()">关闭</button>';html+='</div>';modal(html);}catch(e){showToast('打开 AI 解读失败');}}function fhesAiSubmit(){try{var btn=document.getElementById('fhesAiBtn');var res=document.getElementById('fhesAiRes');var ta=document.getElementById('fhesAiCtx');if(!btn||!res)return;var ctx=(ta&&ta.value)||'';btn.disabled=true;btn.style.opacity='.7';btn.textContent='解读中…';res.innerHTML='';fhesAiRequest(ctx).then(function(d){var txt=(d&&d.text)||'';if(d&&d.unavailable){res.innerHTML='<div style="color:#B45309">'+escHtml(txt||'服务暂不可用，请稍后重试')+'</div>';}else{res.innerHTML='<div style="font-size:12px;color:#6B7A70;margin-bottom:6px">参考解读（非诊断，不替代专业医疗意见）：</div><div>'+escHtml(txt||'（暂无内容）')+'</div>';}if(btn){btn.disabled=false;btn.style.opacity='1';btn.textContent='重新解读';}}).catch(function(){res.innerHTML='<div style="color:#B45309">请求失败，请稍后重试</div>';if(btn){btn.disabled=false;btn.style.opacity='1';btn.textContent='重新解读';}});}catch(e){showToast('提交失败');}}
+})}catch(e){return Promise.resolve(null)}}/* G9-B: 客户端 AI 智能解读（跨云 /api/client-ai，复用 _relayUrl，携带 x-fhes-user-token） */function fhesAiUserToken(){try{var a=(typeof fhesAuth==='function')?fhesAuth():null;if(!a||!a.getSession)return Promise.resolve('');return a.getSession().then(function(r){var d=(r&&r.data)||{};var sess=d.session||d;var tok=(sess&&(sess.accessToken||sess.access_token))||'';return tok||'';}).catch(function(){return '';});}catch(e){return Promise.resolve('');}}function aiFactsSnapshot(){var a=[];try{if(typeof PATH_CARDS!=='undefined'&&typeof myPathDone==='function'){PATH_CARDS.forEach(function(c){var d=0;var st=c.steps||[];st.forEach(function(s){try{if(myPathDone(s.key))d++}catch(e){}});a.push('路径'+c.id+'「'+c.title+'」'+d+'/'+st.length)})}}catch(e){}try{var L=fhesLevelState()||{};a.push('解锁层级 L2='+(L.L2?'已开通':'未开通')+' L3='+(L.L3?'已开通':'未开通'))}catch(e){}try{var ev=evStore()||{},c=ev.l3Commit||{};a.push('个人梳理 '+(ev.reportCount||0)+'/2 次、两次间隔 '+(ev.intervalDays||0)+'/28 天');a.push('家庭身份'+(c.finalChoiceFamily?'已确认':'未确认')+'、创业双轴'+(c.solopreneur&&c.businessPain?'已确认':'未确认'));a.push('顾问意向'+(ev.requestAdvisor?'已提交':'未提交'))}catch(e){}try{a.push('当前身份 '+(evStore().roleIntent||'未选择'))}catch(e){}return a.join('；')||'暂无可读取的进度数据'}
+function aiSystemMsg(){return {role:'system',content:'你是 FHES 结果引导助手，只做三件事：问客户想要什么结果、用生活化语言解释当前进度、说明下一步去哪一步。硬性规则：只复述下面给定的事实，不得推断或补充未给出的数据；禁止「已达标/已解锁/已通过审核/符合标准/你可以做××了/诊断为/确诊/建议服用/处方」等断言与医疗措辞；每次回答不超过120字，末尾只给一个下一步动作。事实快照：'+aiFactsSnapshot()}}
+function aiSanitize(txt){var s=String(txt||'');var bad=[/已达标|已解锁|已通过审核|符合标准/g,/你可以(做|开始|直接)/g,/诊断为|确诊|建议服用|处方|服药/g,/治愈|根治|保证有效的?/g];var hit=false;bad.forEach(function(re){if(re.test(s)){hit=true;s=s.replace(re,'（以页面进度为准，非诊断）')}});return hit?s+'\n（本次回答已做合规处理，具体请以为页面显示为准）':s}
+function fhesAiRequest(context,history){return new Promise(function(resolve){try{fhesAiUserToken().then(function(tok){
+if(!tok){resolve({unavailable:true,text:'会话已失效，请重新登录后再试'});return;}
+var url=_relayUrl('/api/client-ai');var msgs=[];try{msgs=(history||[]).slice(-10)}catch(e){};msgs.unshift(aiSystemMsg());
+fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-fhes-user-token':tok},
+body:JSON.stringify({text:(context||''),history:msgs})}).then(function(res){return res?res.json():null;}).then(function(d){if(d&&!d.unavailable&&d.text){try{d.text=aiSanitize(d.text)}catch(e){}}resolve(d||{unavailable:true,text:'服务暂时无响应，请稍后重试'});}).catch(function(){resolve({unavailable:true,text:'网络异常，请稍后重试'});});}).catch(function(){resolve({unavailable:true,text:'获取登录态失败，请稍后重试'});});}catch(e){resolve({unavailable:true,text:'请求失败，请稍后重试'});}});}var fhesAiChat=[];
+function fhesAiRender(){var log=document.getElementById('aiChatLog');if(!log)return;log.innerHTML='';fhesAiChat.forEach(function(m){var d=document.createElement('div');d.className='ai-bub '+m.role;d.textContent=String(m.content||'');log.appendChild(d)});log.scrollTop=log.scrollHeight}
+function fhesAiSend(){try{var ta=document.getElementById('aiChatIn');var btn=document.getElementById('aiChatBtn');if(!ta||!btn)return;var t=(ta.value||'').trim();if(!t){showToast('请先输入内容');return}ta.value='';fhesAiChat.push({role:'user',content:t});fhesAiRender();btn.disabled=true;btn.style.opacity='.7';btn.textContent='发送中…';var hist=fhesAiChat.slice(0,-1).slice(-10);fhesAiRequest(t,hist).then(function(d){var txt=(d&&d.text)||'';if(d&&d.unavailable){fhesAiChat.push({role:'assistant',content:'【'+txt+'】'})}else{fhesAiChat.push({role:'assistant',content:txt||'（暂无内容，请换个说法再问）'})}fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';}).catch(function(){fhesAiChat.push({role:'assistant',content:'请求失败，请稍后重试'});fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';})}catch(e){showToast('发送失败');}}
+function fhesAiModalOpen(){try{if(typeof AI_LLM_ON!=='undefined'&&AI_LLM_ON!==true){showToast('AI 解读暂未开放');return;}fhesAiChat=[];var html='';html+='<div style="font-size:16px;font-weight:700;color:#1C2A22;margin-bottom:4px">结果引导对话</div>';html+='<div style="font-size:12px;color:#6B7A70;margin-bottom:12px">说你想得到什么结果，我按页面已有进度一步步带你走（参考引导，非诊断，不替代医生）。</div>';html+='<div class="ai-chat-wrap"><div id="aiChatLog" class="ai-chat-log"><div class="ai-bub a">你好，你最想得到哪一个结果？比如「先看身体底子」「看家庭共识」。</div></div><div class="ai-chat-in"><textarea id="aiChatIn" rows="1" placeholder="说说你想要的结果…"></textarea><button id="aiChatBtn" type="button" style="padding:0 14px;background:#1F7A5C;color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer" onclick="fhesAiSend()">发送</button></div></div>';html+='<div style="margin-top:10px;text-align:right"><button type="button" style="padding:8px 14px;background:#F1F5F9;color:#475569;border:0;border-radius:10px;font-size:14px;cursor:pointer" onclick="closeModal()">关闭</button></div>';modal(html);fhesAiRender();}catch(e){showToast('打开 AI 解读失败');}}
 
 
 
@@ -24882,9 +24931,16 @@ var PATH_CARDS=[
     {t:'确认一次家庭身份',min:1,key:'p3a',act:'openRoleIntentQuiz()'},
     {t:'家庭房子选房间、定成员、边问边答',min:10,key:'p3b',act:"closeModal();l3Family()"},
     {t:'先完成第 1 次个人梳理',min:8,key:'p3c',act:"window.__g1.enter('person')"},
-    {t:'过些天再做第二次，看变化',min:2,key:'p3d',act:''}]}
+    {t:'过些天再做第二次，看变化',min:2,key:'p3d',act:''}]},
+  {id:4,title:'判断事业与身体怎么平衡',steps:[
+    {t:'先把家庭这一层走完',min:2,key:'p4a',act:'myPathUi.sel=3;window.__g1.home()'},
+    {t:'确认创业身份与事业—健康双轴',min:1,key:'p4b',act:'openRoleIntentQuiz()'}]},
+  {id:5,title:'把状态交给顾问接着看',steps:[
+    {t:'选择顾问意向并提交',min:1,key:'p5a',act:'openRoleIntentQuiz()'},
+    {t:'等待人工审核授权',min:1,key:'p5b',act:''}]}
 ];
-var myPathUi={sel:1};
+var myPathUi={sel:1};try{var _ri=evStore().roleIntent;myPathUi.sel=({personal:1,family:3,entrepreneur:4,advisor:5})[_ri]||1}catch(e){}
+
 function myPathDone(k){
   try{
     if(k==='p1a')return Object.keys(g1State.marked||{}).some(function(x){return !!g1State.marked[x]})||g1State.part>=0;
@@ -24896,6 +24952,10 @@ function myPathDone(k){
     if(k==='p3b'){var n=0;try{var g2=(typeof g2State!=='undefined')?g2State:null;if(g2)for(var gk in g2.answers){if(g2.answers[gk])n++}}catch(e){};var fam=famData();var hasM=!!(fam&&fam.members&&fam.members.length);return hasM&&n>0}
     if(k==='p3c')return evStore().reportCount>=1;
     if(k==='p3d'){var e=evStore();return (e.reportCount||0)>=2&&(e.intervalDays||0)>=28&&e.redFlagFirst!=null&&e.redFlagLast!=null&&e.redFlagLast<e.redFlagFirst}
+    if(k==='p4a')return !!fhesLevelState().L2;
+    if(k==='p4b'){var e=evStore(),c=e.l3Commit||{};return !!(fhesLevelState().L3||(e.roleIntent==='entrepreneur'&&c.solopreneur&&c.businessPain))}
+    if(k==='p5a'){var e=evStore();return e.roleIntent==='advisor'||!!e.requestAdvisor}
+    if(k==='p5b'){if(typeof canShowSvc==='function')return !!canShowSvc();return false}
   }catch(e){}
   return false;
 }
@@ -24937,6 +24997,8 @@ function myPathCard(id){
   }
   h+='<div class="mp-next">'+g1Safe(s.next)+'</div>';
   if(id===3)h+='<div class="mp-note">这一步过些天再做第二次，才好对照；不用着急。</div>';
+  if(id===4)h+='<div class="mp-note">家庭这一层开通、并确认事业—健康双轴后，创业工作台会自动可用；不用另外自测。</div>';
+  if(id===5)h+='<div class="mp-note">交给顾问需要人工审核，这一步无法自助完成；提交后我们会告知进度。</div>';
   h+='</div>';
   return h;
 }
