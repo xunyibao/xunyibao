@@ -273,6 +273,8 @@
 .l3-more-item:hover{background:rgba(53,184,166,.10)}
 .l3-more-hd{font-size:12px;color:var(--text-light);padding:6px 12px 4px}
 @media(min-width:700px){.l3-more-panel{left:auto;right:8px;width:240px}}
+#tabNav .tab-btn[data-l3-hidden="1"],
+#bottomNav .bn-item[data-l3-hidden="1"]{display:none !important}
 </style>
 <div class="tab-content active" id="tab-dashboard">
 <div id="g1Root" class="g1-root"></div>
@@ -3873,23 +3875,13 @@ function needTestCardHtml(){
   return h;
 }
 function showFirstGuide(force){
-  var chips=[{t:'🌙 睡得香不香',pk:'sleep',tab:'tanwei',sub:'入睡快慢 · 深浅 · 梦多'},{t:'🧒 孩子状态好不好',pk:'child',tab:'jiadao',sub:'亲子相处 · 情绪起伏'},{t:'🤝 相处顺不顺',pk:'couple',tab:'jiadao',sub:'人际往来 · 亲近疏远'},{t:'🏡 家里顺不顺',pk:'home',tab:'jiadao',sub:'居家空间 · 相处氛围'},{t:'🌿 身心舒不舒服',pk:'mind',tab:'tanwei',sub:'日常感受 · 紧绷松弛'}];
+  /* data-bcd:guide-focus */
   var html='<div style="text-align:center">'
     +'<div style="font-size:12px;letter-spacing:2px;color:#1F7A5C;font-weight:700">询健康之道，祐生命之光</div>'
-    +'<h3 style="margin:6px 0 2px;font-size:19px;color:#1f2937">欢迎使用询易宝</h3>'
-    +'<p style="margin:4px 0 10px;color:#64748b;font-size:13px">家庭健康赋能系统 · 从你最近最困扰的一件事开始</p></div>'
-    +'<p style="font-size:13px;color:#475569;line-height:1.7;margin:0 0 12px">询易宝以「六维本源 + 四层闭环」帮你和家人看清状态、找到方向。选一个最贴近你的切入点：</p>'
-    +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">';
-  for(var i=0;i<chips.length;i++){var c=chips[i];
-    html+='<button onclick="closeModal();fhesPainRec(\''+c.pk+'\')" style="flex:1 1 45%;min-width:120px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:10px;cursor:pointer;text-align:left">'
-      +'<div style="font-size:14px;font-weight:600;color:#1f2937">'+c.t+'</div>'
-      +'<div style="font-size:11px;color:#94a3b8;margin-top:2px">'+c.sub+'</div></button>';
-  }
-  html+='</div>';
-  html+=needTestCardHtml();
-  html+='<div style="display:flex;gap:10px;justify-content:flex-end">'
-    +'<button onclick="closeModal()" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;color:#475569">稍后再说</button>'
-    +'<button onclick="closeModal()" style="border:none;background:#1F7A5C;color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer">知道了</button>'
+    +'<h3 style="margin:8px 0 6px;font-size:19px;color:#1f2937">从一处感受开始看看</h3>'
+    +'<p style="font-size:14px;color:#64748b;line-height:1.7;margin:0 0 18px">点一点身体，答几题，先看清楚眼下的感受。</p>'
+    +'<button onclick="closeModal();window.__l3.self();window.__g1.enter(\'person\')" style="border:none;background:#1F7A5C;color:#fff;border-radius:10px;padding:11px 22px;cursor:pointer;font-size:14px;min-height:44px">开始看看</button>'
+    +'<button onclick="closeModal()" style="display:block;margin:10px auto 0;border:none;background:transparent;color:#64748b;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px">先逛逛</button>'
     +'</div>';
   modal(html);
 }
@@ -24884,13 +24876,12 @@ function g1HomeHtml(){
   return '<div class="g1-hero">'
    +'<div style="font-size:13px;color:var(--g1mut)">询易宝 · 轻觉察</div>'
    +'<div class="g1-h1">从哪儿开始看看？</div>'
-   +'<div class="g1-sub">点一点、答几题，就能看到一份属于你的生活状态梳理。生活化梳理，非专业结论。</div>'
+   +'<div class="g1-sub">点一处有感觉的位置，边点边答。</div>'
    +'<div class="g1-cards">'
    +'<div class="g1-card" role="button" tabindex="0" onclick="window.__g1.enter(\'person\')" onkeydown="if(event.key===\'Enter\'){window.__g1.enter(\'person\')}">'
    +'<div class="g1-ico">人</div><h3>为自己看看</h3><p>在人体图上点一个你有感觉的位置，边点边答，看看这些感受之间有没有联系。</p></div>'
    +'<div class="g1-card" role="button" tabindex="0" onclick="window.__g2.enter()" onkeydown="if(event.key===\'Enter\'){window.__g2.enter()}"><div class="g1-ico">家</div><h3>为家人看看</h3><p>选房间 · 定成员 · 边问边答，看看家里的生活状态之间有没有联系。</p></div>'
    +'</div>'
-   +'<div class="g1-link" onclick="window.__g1.full()">进入完整功能（成员档案 · 探微 · 问道 · 报告）</div>'
    +'</div>';
 }
 function g1Enter(kind){
@@ -24915,23 +24906,16 @@ function g1BodyHtml(){
   var uri=g1BodyUri();
   var svg='<svg viewBox="0 0 720 1051" role="group" aria-label="人体觉察图（'+(side==='back'?'背面':'正面')+'）">'
         +'<image x="0" y="0" width="720" height="1051" href="'+g1Safe(uri)+'" preserveAspectRatio="xMidYMid meet"/>'+dots+'</svg>';
-  var tabs='<div class="g1-tabs">'
-    +'<button class="g1-tab '+(g1State.l3g==='liugen'||!g1State.l3g?'on':'')+'" onclick="window.__g1.l3Group(\'liugen\')">六根觉察</button>'
-    +'<button class="g1-tab '+(g1State.l3g==='spec34'?'on':'')+'" onclick="window.__g1.l3Group(\'spec34\')">34 项自查</button>'
-    +'<button class="g1-tab '+(g1State.l3g==='tanwei'?'on':'')+'" onclick="window.__g1.l3Group(\'tanwei\')">探微·问道</button></div>';
-  var dims=g1DimPanel();
+  var n=g1AnsweredN(),total=g1Total();
+  var rpt=n>0
+    ? '<button class="g1-btn primary" onclick="window.__g1.report()">看报告</button>'
+    : '<button class="g1-btn primary" aria-disabled="true" style="opacity:.5;cursor:not-allowed" onclick="showToast(\'先点一个圆点\')">看报告</button>';
   return '<div class="g1-hero">'
-   +'<div class="g1-top"><button class="g1-btn" onclick="window.__g1.home()">← 首页</button>'
-   +'<button class="g1-btn" onclick="window.__g1.side()">切换正反</button>'
-   +'<button class="g1-btn primary" onclick="window.__g1.report()">看报告</button>'
-   +'<button class="g1-btn" onclick="window.__g1.full()">完整功能</button></div>'
+   +'<div class="g1-top"><button class="g1-btn" onclick="window.__g1.home()">← 返回</button>'+rpt+'</div>'
    +'<div class="g1-h1" style="font-size:20px">你的身体地图</div>'
-   +'<div class="g1-sub">点一个你有感觉的位置，或先选一个觉察角度。亮着的圆点可以继续点亮。</div>'
-   +tabs
+   +'<div class="g1-sub">点一处有感觉的位置，边点边答；当前角度：六根觉察（探微·问道在更多）。<span role="button" tabindex="0" style="color:var(--g1b);cursor:pointer;text-decoration:underline" onclick="window.__g1.side()" onkeydown="if(event.key===\'Enter\'){window.__g1.side()}">'+(side==='front'?'看背面':'看正面')+'</span></div>'
    +'<div class="g1-stage">'+svg+'</div>'
-   +'<div class="g1-legend"><span><i style="background:#94A3B8"></i>可点</span><span><i style="background:#C2410C"></i>当前</span><span><i style="background:#15803D"></i>已觉察</span></div>'
-   +dims
-   +'<div class="g1-note">已答 '+g1AnsweredN()+' / '+g1Total()+' 题。'+(g1AnsweredN()>0?'随时可看阶段报告。':'点一个圆点开始。')+' 本工具为生活状态梳理，非专业结论；如持续不适，建议寻求专业帮助。</div>'
+   +'<div class="g1-note">已答 '+n+' / '+total+' 题。</div>'
    +'</div>';
 }
 function g1DimPanel(){
@@ -24968,7 +24952,7 @@ function g1QuizHtml(){
    +'<div class="g1-qcard">'
    +(partName?'<div style="font-size:13px;color:var(--g1b)">当前部位：'+g1Safe(partName)+'</div>':'')
    +'<div class="g1-qtext">'+g1Safe(item.q||item.t||'')+'</div>'
-   +(item.guide?'<div style="font-size:13px;color:var(--g1mut);margin-bottom:14px">'+g1Safe(item.guide)+'</div>':'')
+   +(item.guide?'<div style="font-size:13px;color:var(--g1mut);margin-bottom:14px">按最近一个月的感觉选：'+g1Safe(item.guide)+'</div>':'')
    +'<div class="g1-opts">'+oh+'</div>'
    +'<div class="g1-note">凭第一感觉选，没有对错。可随时返回人体图。</div>'
    +'</div></div>';
@@ -24993,12 +24977,7 @@ function g1ReportHtml(){
    +'<div class="g1-top"><button class="g1-btn" onclick="window.__g1.back()">← 人体图</button>'
    +'<button class="g1-btn" onclick="window.__g1.home()">首页</button></div>'
    +'<div class="g1-h1" style="font-size:20px">你的生活状态梳理</div>'
-   +'<div class="g1-sub">已完成 '+n+' / '+total+' 题'+(left>0?'（未完成 '+left+' 项，可继续点亮补足）':'（已答完）')+'。以下为生活化觉察描述，非专业结论。</div>';
-  try{if(typeof fhesSummaryCard==='function'&&n>0){
-    var score=0,cnt=0;for(var k in g1State.answers){if(g1State.answers[k]){score+=g1State.answers[k];cnt++}}
-    var avg=cnt?Math.round(score/cnt):0;
-    h+='<div class="g1-panel"><div class="g1-sec">觉察概览</div><div style="font-size:15px;line-height:1.8">平均作答强度：'+avg+' / 5 · 已记录 '+cnt+' 项感受。分数只反映你此刻的选择，不代表任何结论。</div></div>';
-  }}catch(e){}
+   +'<div class="g1-sub">已完成 '+n+' / '+total+' 题'+(left>0?'，还可以点亮 '+left+' 处':'（已答完）')+'。</div>';
   h+='<div class="g1-sec">逐项说明</div>';
   if(n===0){
     h+='<div class="g1-item">还没有作答记录。回到人体图点一个圆点，答几题后再来看。</div>';
@@ -25020,8 +24999,14 @@ function g1ReportHtml(){
     }
     if(!made)h+='<div class="g1-item">已记录 '+n+' 题作答，回到人体图点选部位后可查看逐项说明。</div>';
   }
-  if(left>0)h+='<div class="g1-item" style="border-color:var(--g1warn)">未完成 '+left+' 项。<button class="g1-btn" style="margin-left:8px" onclick="window.__g1.back()">去补答</button></div>';
-  h+='<div class="g1-note">本梳理依据你当前的作答与既有生活化语句生成，用于自我观察与调整，不作为专业判断依据。如出现持续不适，请及时寻求专业帮助。</div>'
+  if(n>0){
+    var hasNt=false;try{hasNt=!!needTestRec()}catch(e){}
+    h+='<div class="g1-panel"><div class="g1-sec">再看看这些感受是不是互相牵拉</div>'
+      +'<div style="font-size:13px;color:var(--g1mut);margin-bottom:8px">约 1 分钟，基于你刚才的回答更容易判断。</div>'
+      +(hasNt?needTestCardHtml().replace('去核对答案','看看之前的自测').replace('重新核对','看看之前的自测'):'<button class="g1-btn primary" onclick="closeModal();openNeedTest()">去做 10 题自测</button>')
+      +'</div>';
+  }
+  h+='<div class="g1-note">本梳理用于自我观察与调整，不作为专业判断依据。如出现持续不适，请及时寻求专业帮助。</div>'
    +'</div>';
   return h;
 }
@@ -25284,7 +25269,10 @@ function l3NavRender(){
     if(old)old.outerHTML=l3NavHtml();
     else nav.insertAdjacentHTML('afterbegin',l3NavHtml());
     var btns=nav.querySelectorAll('.tab-btn,.bn-item');
-    for(var j=0;j<btns.length;j++){btns[j].style.display='none'}
+    for(var j=0;j<btns.length;j++){
+      btns[j].setAttribute('data-l3-hidden','1');
+      btns[j].style.display='none';
+    }
   }
 }
 function l3Boot(){try{l3NavRender()}catch(e){}}
