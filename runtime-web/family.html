@@ -8916,6 +8916,532 @@ function postKey(mid){var u=curUser();return u?PREFIX+'u_'+u.id+'_post2_'+mid:nu
 function memberPost2(mid){var k=postKey(mid);return k?load(k):null}
 function specKey(mid){var u=curUser();return u?PREFIX+'u_'+u.id+'_spec_'+mid:null}
 function memberSpec(mid){var k=specKey(mid);return k?load(k):null}
+/* ===== FHES 34项机制 · 纵向 severity 快照采集（data-mechanism:specarc:v1） =====
+   纯追加：只读现有计分结果，不改任何算法、不改 spec.sheets 语义。
+   失败静默降级，不阻断专项完成；字段含义见 34项诱发机制_纵向数据补齐方案_V1。 */
+/* =============================================================================
+ * FHES 34 项诱发机制 · classifyTransition() 实现 V1
+ * -----------------------------------------------------------------------------
+ * 规格来源：E:\FHES\01_理论\FHES_34项诱发机制_时序验证判据与变异测试_V1_20261209.md
+ * 性质：纯函数模块。零 DOM、零写档、零联网、零计分改动。
+ * 输入：arc = [P0,P1,P2...]，P = {ts, sid, sev:{S01..S34:1-5},
+ *                              weak:{gate:{K:{score}}, imbalanced:[K], top2:[K]},
+ *                              layer:{scores:{}, imbalanced:[]}, src}
+ *       K = 断点键（六维/五层键），S = S 码（如 'S01'），cfg = 阈值配置
+ * 输出：{state:'C'|'Q'|'R'|'N', reason, edges, ...}
+ *   C 传导成立 / Q 共变待查 / R 反例假变化 / N 无结论
+ * 判定优先级：R > C > Q > N（先查反例，防事后挑 K 硬说先变）
+ * ============================================================================= */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.FHES_TRANSITION = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var DEFAULTS = { deltaGate: 5, minGapDays: 21, maxGapDays: 35 };
+  var DAY_MS = 86400000;
+
+  /* 变异锚点 M8：' : null;' → ' : 0;' 会让缺失值被当真实 0 */
+  function numOrNull(v) {
+    return (typeof v === 'number' && isFinite(v)) ? v : null;
+  }
+
+  function cfgOf(c) {
+    var o = {};
+    o.deltaGate = (c && typeof c.deltaGate === 'number') ? c.deltaGate : DEFAULTS.deltaGate;
+    o.minGapDays = (c && typeof c.minGapDays === 'number') ? c.minGapDays : DEFAULTS.minGapDays;
+    o.maxGapDays = (c && typeof c.maxGapDays === 'number') ? c.maxGapDays : DEFAULTS.maxGapDays;
+    return o;
+  }
+
+  function sevAt(P, S) {
+    return numOrNull(P && P.sev && P.sev[S]);
+  }
+
+  function gateScoreAt(P, K) {
+    return numOrNull(P && P.weak && P.weak.gate && P.weak.gate[K] && P.weak.gate[K].score);
+  }
+
+  function inArr(P, field, K) {
+    var a = P && P.weak && P.weak[field];
+    return Array.isArray(a) && a.indexOf(K) >= 0;
+  }
+
+  /* K 在某点是否有任何可判定证据。变异锚点 M5：末行 return 改为 false */
+  function kEvidenceMissing(P, K) {
+    var hasScore = gateScoreAt(P, K) !== null;
+    var hasImb = Array.isArray(P && P.weak && P.weak.imbalanced);
+    var hasTop = Array.isArray(P && P.weak && P.weak.top2);
+    return !(hasScore || hasImb || hasTop);
+  }
+
+  /* K 在 A→B 这段是否改善。变异锚点 M2：'>= cfg.deltaGate' → '<= -cfg.deltaGate'
+     变异锚点 M4：'>= cfg.deltaGate' → '>= 0' */
+  function kImproves(A, B, K, cfg) {
+    var a = gateScoreAt(A, K), b = gateScoreAt(B, K);
+    if (a !== null && b !== null) {
+      var d = b - a;
+      if (d >= cfg.deltaGate) return true;
+    }
+    if (inArr(A, 'imbalanced', K) && !inArr(B, 'imbalanced', K)) return true;
+    if (inArr(A, 'top2', K) && !inArr(B, 'top2', K)) return true; /* top2=低分两维，退出为改善 */
+    return false;
+  }
+
+  function nResult(state, reason, extra) {
+    var r = { state: state, reason: reason, edges: [] };
+    if (extra) Object.keys(extra).forEach(function (k) { r[k] = extra[k]; });
+    return r;
+  }
+
+  /**
+   * 对一对 (K,S) 判定时序传导态。
+   * 取 arc 最后连续三点为三连点 T0/T1/T2；边1=T0→T1，边2=T1→T2。
+   */
+  function classifyTransition(arc, K, S, cfg) {
+    cfg = cfgOf(cfg);
+
+    if (!Array.isArray(arc) || arc.length < 3) {
+      return nResult('N', 'insufficient_points');
+    }
+    var P = arc.slice(-3);
+    var p0 = P[0], p1 = P[1], p2 = P[2];
+
+    /* 间隔校验（G4 的逐窗前置；违规样本不参与判定） */
+    var gaps = [];
+    for (var i = 1; i < 3; i++) {
+      var t0 = numOrNull(P[i - 1].ts), t1 = numOrNull(P[i].ts);
+      if (t0 === null || t1 === null) return nResult('N', 'invalid_interval');
+      var days = (t1 - t0) / DAY_MS;
+      gaps.push(days);
+      if (!(days >= cfg.minGapDays && days <= cfg.maxGapDays)) {
+        return nResult('N', 'invalid_interval', { gaps: gaps });
+      }
+    }
+
+    /* K 证据与 sev 数据完整性：缺失不罚，但必须显式判 N，不得填 0 */
+    for (var j = 0; j < 3; j++) {
+      if (kEvidenceMissing(P[j], K)) return nResult('N', 'missing_K_evidence');
+    }
+    var s0 = sevAt(p0, S), s1 = sevAt(p1, S), s2 = sevAt(p2, S);
+    if (s0 === null || s1 === null || s2 === null) return nResult('N', 'missing_sev');
+
+    /* 边事件 */
+    var eK1 = kImproves(p0, p1, K, cfg);
+    var eK2 = kImproves(p1, p2, K, cfg);
+    var dS1 = s1 - s0, dS2 = s2 - s1;
+    var eSm1 = dS1 <= -1;   /* S 减轻 */
+    var eSm2 = dS2 <= -1;
+    var eSp1 = dS1 >= 1;    /* S 加重（记录用，不参与主判据） */
+    var edges = [
+      { edge: 1, K_improved: eK1, dSev: dS1, S_reduced: eSm1, S_increased: eSp1 },
+      { edge: 2, K_improved: eK2, dSev: dS2, S_reduced: eSm2, S_increased: eSp1 && false }
+    ];
+    edges[1].S_increased = dS2 >= 1;
+
+    /* 三态判定：R > C > Q > N */
+    var state, reason;
+    if ((eSm1 && !eK1) || (eSm2 && !eK1 && !eK2)) {
+      state = 'R';
+      reason = eSm1 ? 'S_reduced_before_K' : 'S_reduced_without_K';
+    } else if (eK1 && !eSm1 && eSm2) {
+      state = 'C';
+      reason = 'K_first_then_S';
+    } else if ((eK1 && eSm1) || (eK2 && eSm2)) {
+      state = 'Q';
+      reason = 'same_edge_co_change';
+    } else {
+      state = 'N';
+      reason = 'no_qualifying_event';
+    }
+
+    return {
+      state: state,
+      reason: reason,
+      K: K,
+      S: S,
+      gaps: gaps,
+      sev: [s0, s1, s2],
+      edges: edges
+    };
+  }
+
+  return {
+    classifyTransition: classifyTransition,
+    DEFAULTS: DEFAULTS,
+    /* 仅供冒烟注入用，不参与业务判定 */
+    _internal: { numOrNull: numOrNull, kImproves: kImproves, kEvidenceMissing: kEvidenceMissing, sevAt: sevAt }
+  };
+});
+/* =============================================================================
+ * FHES 34 项诱发机制 · evaluateGate() 实现 V1
+ * -----------------------------------------------------------------------------
+ * 规格：E:\FHES\01_理论\FHES_34项诱发机制_时序验证判据与变异测试_V1_20261209.md §4/§6
+ * 性质：纯函数模块。零 DOM、零写档、零联网、不读 COMORBID（D3①硬隔离）。
+ *
+ * 输入 samples = [ { K, S, grade:'A'|'B'|'C', personId,
+ *                    result: classifyTransition() 的返回 } ]
+ *   —— classifyTransition 的 K/S 必须与 sample 的 K/S 一致，不一致判 invalid_binding。
+ *
+ * 输出 { gates:{G1,G2,G3,G4}, counts, verdict, rationale }
+ *   G1 方向性：仅 A 级锚点，C数≥1 且 C数 > R数
+ *   G2 时序性：全部 C 样本中 K改善边严格早于 S减轻边，比例 100%（Q 不计入 C）
+ *   G3 可证伪性：全样本 R数 ≥ 1
+ *   G4 样本充足：≥3 人 × 每人≥3有效点 × 间隔违规率 ≤ 1/3
+ *   verdict = supported | directional_hint | criteria_invalid | direction_rejected | data_unusable
+ * ============================================================================= */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.FHES_EVALUATE_GATE = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  /* A 级 7 项阳性锚（规格 §4.1）：S01/S02/S04/S17/S20/S23/S31 */
+  var ANCHORS = ['S01', 'S02', 'S04', 'S17', 'S20', 'S23', 'S31'];
+  var DEFAULTS = { minPersons: 3, minPointsPerPerson: 3, maxViolationRate: 1 / 3, minAnchors: 2 };
+
+  function cfgOf(c) {
+    var o = {};
+    ['minPersons', 'minPointsPerPerson', 'maxViolationRate', 'minAnchors'].forEach(function (k) {
+      o[k] = (c && typeof c[k] === 'number') ? c[k] : DEFAULTS[k];
+    });
+    return o;
+  }
+
+  function isAnchor(s) {
+    return ANCHORS.indexOf(s) >= 0;
+  }
+
+  /* G2 的核心：不信任 reason 字符串，用 edges 逐点验算先后 */
+  function strictlyEarlier(result) {
+    var e = result && result.edges;
+    if (!Array.isArray(e) || e.length < 2) return false;
+    var kEdge = -1, sEdge = -1;
+    for (var i = 0; i < e.length; i++) {
+      if (kEdge < 0 && e[i].K_improved) kEdge = i + 1;
+      if (sEdge < 0 && e[i].S_reduced) sEdge = i + 1;
+    }
+    /* K 必须在 S 之前发生，且两者都存在；同边（同拍）不算 */
+    return kEdge >= 1 && sEdge >= 1 && kEdge < sEdge;
+  }
+
+  /**
+   * 主入口
+   */
+  function evaluateGate(samples, cfg) {
+    cfg = cfgOf(cfg);
+    var counts = {
+      total: 0, C: 0, Q: 0, R: 0, N: 0, invalid_binding: 0,
+      anchorTotal: 0, anchorC: 0, anchorR: 0,
+      cStrict: 0, cLoose: 0,
+      persons: 0, pointsPerPerson: {}, violationCount: 0, violationRate: 0
+    };
+
+    if (!Array.isArray(samples)) {
+      return failEarly('samples_not_array', counts);
+    }
+
+    samples.forEach(function (sm) {
+      if (!sm || !sm.result) return;
+      var r = sm.result;
+      /* 绑定一致性：classifyTransition 的 K/S 必须与样本声明一致 */
+      if ((r.K && sm.K && r.K !== sm.K) || (r.S && sm.S && r.S !== sm.S)) {
+        counts.invalid_binding++;
+        return;
+      }
+      counts.total++;
+
+      var isA = (sm.grade === 'A') || isAnchor(sm.S);
+      if (isA) {
+        counts.anchorTotal++;
+        if (r.state === 'C') counts.anchorC++;
+        if (r.state === 'R') counts.anchorR++;
+      }
+
+      if (r.state === 'C') {
+        counts.C++;
+        if (strictlyEarlier(r)) counts.cStrict++;
+        else counts.cLoose++;
+      } else if (r.state === 'Q') counts.Q++;
+      else if (r.state === 'R') counts.R++;
+      else if (r.state === 'N') {
+        counts.N++;
+      }
+      /* 间隔违规从 N 中单列（有 gaps 字段且不合格） */
+      if (Array.isArray(r.gaps) && r.gaps.length &&
+          r.gaps.some(function (g) { return !(g >= 21 && g <= 35); })) {
+        counts.violationCount++;
+      }
+    });
+
+    /* 人员与点数：按人 + (K,S) 组去重，间隔违规样本不计入 */
+    var personPoints = {};
+    samples.forEach(function (sm) {
+      if (!sm || !sm.result || !sm.result.state) return;
+      var rr = sm.result;
+      if ((rr.K && sm.K && rr.K !== sm.K) || (rr.S && sm.S && rr.S !== sm.S)) return;
+      if (rr.reason === 'invalid_interval') return;
+      var pid0 = sm.personId || 'anonymous';
+      var key0 = pid0 + '::' + (sm.K || '?') + '::' + (sm.S || '?');
+      personPoints[pid0] = personPoints[pid0] || {};
+      personPoints[pid0][key0] = true;
+    });
+    counts.persons = Object.keys(personPoints).length;
+    Object.keys(personPoints).forEach(function (pid) {
+      counts.pointsPerPerson[pid] = Object.keys(personPoints[pid]).length;
+    });
+    counts.violationRate = counts.total > 0 ? counts.violationCount / counts.total : 1;
+
+    /* ---- G1 方向性：仅 A 级锚点 ---- */
+    var g1 = (counts.anchorC >= 1) && (counts.anchorC > counts.anchorR) &&
+             (counts.anchorTotal >= cfg.minAnchors);
+
+    /* ---- G2 时序性：C 样本 100% 严格先变 ---- */
+    var g2 = (counts.C > 0) && (counts.cLoose === 0) && (counts.cStrict === counts.C);
+
+    /* ---- G3 可证伪性：至少 1 个反例 ---- */
+    var g3 = counts.R >= 1;
+
+    /* ---- G4 样本充足性 ---- */
+    var minPts = counts.persons > 0
+      ? Math.min.apply(null, Object.keys(counts.pointsPerPerson).map(function (p) { return counts.pointsPerPerson[p]; }))
+      : 0;
+    counts.minPointsPerPerson = minPts;
+    var g4 = (counts.persons >= cfg.minPersons) &&
+             (minPts >= cfg.minPointsPerPerson) &&
+             (counts.violationRate <= cfg.maxViolationRate);
+
+    var gates = { G1: g1, G2: g2, G3: g3, G4: g4 };
+
+    /* ---- 判定矩阵（规格 §6）---- */
+    var verdict, rationale;
+    if (counts.violationRate > cfg.maxViolationRate) {
+      verdict = 'data_unusable';
+      rationale = '间隔违规率 ' + fmt(counts.violationRate) + ' > 阈值，重采，不动模型';
+    } else if (!g1) {
+      verdict = 'direction_rejected';
+      rationale = 'A 级锚点 C=' + counts.anchorC + ' R=' + counts.anchorR +
+                  '，方向假设不成立 → 回理论层重审该通路';
+    } else if (g1 && !g3) {
+      verdict = 'criteria_invalid';
+      rationale = '全通过 R=0 → 判据太松/样本被污染 → 回 §5 加严重跑变异';
+    } else if (g1 && g3 && !g4) {
+      verdict = 'directional_hint';
+      rationale = '方向性提示（人=' + counts.persons + ' 最少点=' + minPts +
+                  '），不进报告层，继续采集';
+    } else if (g1 && g2 && g3 && g4) {
+      verdict = 'supported';
+      rationale = 'G1–G4 全通过 → 机制链得到支持（仅解释，不推处方，A10）';
+    } else {
+      verdict = 'directional_hint';
+      rationale = 'G2 时序性未过（cLoose=' + counts.cLoose + '）→ 收紧判定重跑';
+    }
+
+    return { gates: gates, counts: counts, verdict: verdict, rationale: rationale };
+  }
+
+  function fmt(x) { return (Math.round(x * 1000) / 10) + '%'; }
+
+  function failEarly(reason, counts) {
+    return {
+      gates: { G1: false, G2: false, G3: false, G4: false },
+      counts: counts, verdict: 'data_unusable', rationale: reason
+    };
+  }
+
+  return {
+    evaluateGate: evaluateGate,
+    strictlyEarlier: strictlyEarlier,
+    ANCHORS: ANCHORS,
+    DEFAULTS: DEFAULTS
+  };
+});
+/* =============================================================================
+ * FHES 34 项机制 · causeChainOf() 实现 V1
+ * -----------------------------------------------------------------------------
+ * 规格来源：E:\FHES\01_理论\FHES_34项异常特征_诱发机制探讨_V1_20261209.md §4/§5
+ * 性质：纯函数模块。零 DOM、零写档、零联网、零计分改动。
+ * 口径：D2② 拍板——仅 A 级 7 项落地，B/C 一律留白（不硬填通路）。
+ * 输入：causeChainOf(sid) → {sid, code, grade, path:[六维键], breakKey,
+ *                            layer:[五层键], sevenPou, status, note}
+ *   grade: 'A' 落地 / 'B' 留白 / 'C' 留白；status:'active'|'reserved'
+ * 边界：只解释「从哪来、在哪断、在哪显」，不产出医疗诊断；禁病机/用药词。
+ * ============================================================================= */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.FHES_CAUSE_CHAIN = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  /* A 级 7 项：主通路/承载逐字取自探讨稿 §4，六维键用真源码 GATE_DIMS 键
+     (shi时/qi气/xing形/shen神/chang场/kong空)，五层键用 ENERGY_LAYERS
+     (body体/sense觉/action行/social社/balance环)。七魄为体系称谓，仅顾问视图用。 */
+  var A_GRADE = {
+    S01: { sid: 'sleep',      path: ['shi'],        breakKey: 'shi',  layer: ['body'],         sevenPou: '尸狗魄·睡眠警觉', note: '归因字典「时」明列睡眠质量指标' },
+    S02: { sid: 'emotion',    path: ['shen'],       breakKey: 'shen', layer: ['sense'],        sevenPou: '',               note: '归因字典「神」；COMORBID emotion 为枢纽' },
+    S04: { sid: 'digestion',  path: ['qi'],         breakKey: 'qi',   layer: ['body'],         sevenPou: '伏矢魄·消化转化', note: '归因字典「气」情绪-消化链接' },
+    S17: { sid: 'stress',     path: ['chang'],      breakKey: 'chang',layer: ['social'],       sevenPou: '',               note: '左肩 rel:stress；归因字典「场」事业支持' },
+    S20: { sid: 'bowel',      path: ['qi'],         breakKey: 'qi',   layer: ['body'],         sevenPou: '伏矢魄',         note: '腹部 rel:digestion,bowel' },
+    S23: { sid: 'rhythm',     path: ['shi'],        breakKey: 'shi',  layer: ['body'],         sevenPou: '尸狗魄',         note: '归因字典「时」核心；闭环起点' },
+    S31: { sid: 'loneliness', path: ['chang'],      breakKey: 'chang',layer: ['social','balance'], sevenPou: '',          note: '心脏/支援中心 rel:loneliness；归因字典「场」情感流动' }
+  };
+  /* 34 项代码 S 码表（真源码 BC_ITEM_CODE / S_BY_ID 同口径，仅用于 code→sid 反查兜底） */
+  var CODE_TO_SID = {
+    S01:'sleep',S02:'emotion',S03:'energy',S04:'digestion',S05:'pain',S06:'respiration',
+    S07:'skin',S08:'metabolism',S09:'immunity',S10:'cognition',S11:'social',S12:'motivation',
+    S13:'meaning',S14:'diet',S15:'addiction',S16:'environment',S17:'stress',S18:'seasonal',
+    S19:'exercise',S20:'bowel',S21:'oral',S22:'nutrition',S23:'rhythm',S24:'weight',
+    S25:'hair',S26:'headache',S27:'stamina',S28:'activity',S29:'substance',S30:'digital',
+    S31:'loneliness',S32:'eye',S33:'posture',S34:'resilience'
+  };
+
+  function blank(sid, code, grade, reason) {
+    return { sid: sid || '', code: code || '', grade: grade || 'C',
+             path: [], breakKey: '', layer: [], sevenPou: '',
+             status: 'reserved', reason: reason || '证据不足，留白（D2②）', note: '' };
+  }
+
+  /** 主接口：按 S 码或 sid 取诱因链；A 级落地，B/C 留白。 */
+  function causeChainOf(key) {
+    if (!key || typeof key !== 'string') return blank('', '', 'C', 'invalid_key');
+    var code = /^S\d\d$/.test(key) ? key : null;
+    var sid = code ? CODE_TO_SID[code] : key;
+    if (!code) {
+      for (var c in A_GRADE) { if (A_GRADE[c].sid === sid) { code = c; break; } }
+      if (!code && CODE_TO_SID) {
+        for (var c2 in CODE_TO_SID) { if (CODE_TO_SID[c2] === sid) { code = c2; break; } }
+      }
+    }
+    var a = code ? A_GRADE[code] : null;
+    if (!a) {
+      return blank(sid || (CODE_TO_SID[code] || ''), code || '', 'C', 'not_A_grade_reserved');
+    }
+    return {
+      sid: a.sid, code: code, grade: 'A',
+      path: a.path.slice(), breakKey: a.breakKey, layer: a.layer.slice(),
+      sevenPou: a.sevenPou, status: 'active', reason: '', note: a.note
+    };
+  }
+
+  /** 返回 A 级项清单（供顾问端展示白名单）。 */
+  function aGradeCodes() { return Object.keys(A_GRADE).sort(); }
+
+  /** 合规过滤：给定的叙事文本是否含禁用工具名/病机词（客户端视图用）。 */
+  var CLIENT_BAN = ['六维','五层','七魄','尸狗魄','伏矢魄','raw','病机','病因','致病','病理','诊断','用药','处方','服用','治愈'];
+  function clientSafe(text) {
+    if (typeof text !== 'string') return false;
+    for (var i = 0; i < CLIENT_BAN.length; i++) {
+      if (text.indexOf(CLIENT_BAN[i]) >= 0) return false;
+    }
+    return true;
+  }
+
+  return {
+    causeChainOf: causeChainOf,
+    aGradeCodes: aGradeCodes,
+    clientSafe: clientSafe,
+    A_GRADE: A_GRADE,
+    CLIENT_BAN: CLIENT_BAN
+  };
+});
+
+/* ===== FHES 34项机制 · 三判据函数嵌入（data-mechanism:criteria:v1）=====
+   纯函数：零 DOM 写回、零存档、零联网。浏览器无 module，UMD 自动挂 window：
+   FHES_TRANSITION / FHES_EVALUATE_GATE / FHES_CAUSE_CHAIN。不改已验证模块字节。 */
+/* 归因叙事视图（D6 客户端内嵌 / D7 样例）：只读 A 级 7 项中的样例项，
+   每条过 clientSafe，非偏弱(sev<3)不显示，无数据不显示；禁工具名/病机词/raw。 */
+function specCauseNarrativeHtml(mid){
+ try{
+  var api=window.FHES_CAUSE_CHAIN;
+  if(!api||typeof api.causeChainOf!=='function'||typeof api.clientSafe!=='function')return '';
+  var NARR={
+   S01:'睡眠信号偏弱，常与作息节律不稳有关；先把入睡与起床时间固定下来。',
+   S04:'消化信号偏弱，多与饮食节律和情绪状态相连；规律三餐比单一食物更关键。',
+   S17:'压力信号偏重，常与工作—生活场域的协同有关；先挑一个可控点做小调整。'
+  };
+  var codes=['S01','S04','S17'];
+  var rows=[];
+  for(var i=0;i<codes.length;i++){
+   var c=codes[i];
+   var ch=api.causeChainOf(c);
+   if(!ch||ch.grade!=='A'||ch.status!=='active')continue;
+   var sev=(typeof specSeverity==='function')?specSeverity(mid,ch.sid):null;
+   if(typeof sev!=='number'||sev<3)continue;
+   var txt=NARR[c];
+   if(!txt||!api.clientSafe(txt))continue;
+   rows.push('<div style="font-size:13px;color:#334155;line-height:1.7;padding:5px 0;border-bottom:1px dashed var(--border)">'+escHtml(txt)+'</div>');
+  }
+  if(!rows.length)return '';
+  return '<div class="card" data-cause-narrative="1">'
+   +'<div class="card-title">体感线索 · 归因叙事</div>'
+   +'<div style="font-size:12px;color:var(--color-text-subtle);margin-bottom:6px">以下为体系内的归因叙事，非医疗结论，仅供参考；具体情况以页面数据与专业解读为准。</div>'
+   +rows.join('')+'</div>';
+ }catch(e){return ''}
+}
+function specArcKey(mid){var u=curUser();return u?PREFIX+'u_'+u.id+'_spec_arc_'+mid:null}
+function specArcLoad(mid){try{var k=specArcKey(mid);var a=k?load(k):null;return Array.isArray(a)?a:[]}catch(e){return[]}}
+function specArcPush(mid,sid){
+ try{
+  var k=specArcKey(mid);if(!k)return;
+  var spec=memberSpec(mid);if(!spec||!spec.sheets)return;
+  var ts=Date.now();
+  /* 表征层④：34 项 severity，逐项按现有 specSeverity 公式算，映射成 S 码；缺失不填 0 */
+  var sev={};
+  if(typeof S_BY_ID==='object'){
+   for(var sd in S_BY_ID){
+    if(!Object.prototype.hasOwnProperty.call(S_BY_ID,sd))continue;
+    var sc=S_BY_ID[sd];
+    if(!sc||sev[sc]!=null)continue;
+    var v=specSeverity(mid,sd);
+    if(typeof v==='number')sev[sc]=v;
+   }
+  }
+  /* 断点层②：六维 gate 最近一次 dims(score) + top2(低分两维)；取不到留空，不编造 */
+  var weak={gate:{},imbalanced:[],top2:[]};
+  try{
+   var _fid=(typeof famData==='function')?(famData().id||''):'';
+   var _gh=(typeof gateHistory==='function'&&_fid)?gateHistory(_fid):[];
+   if(_gh.length){
+    var _last=_gh[_gh.length-1];
+    if(_last&&_last.dims)for(var dk in _last.dims){
+     if(typeof _last.dims[dk]==='number'){
+      weak.gate[dk]=_last.dims[dk];
+      /* 失衡维沿用 gateScore 既有口径 dims.score<50，不臆造新阈值 */
+      if(_last.dims[dk]<50)weak.imbalanced.push(dk);
+     }
+    }
+    if(_last&&Array.isArray(_last.top2))weak.top2=_last.top2.slice(0);
+   }
+  }catch(e){}
+  /* 承载层③：五层 scores + imbalanced（唯一主判断） */
+  var layer={scores:{},imbalanced:[]};
+  try{
+   var _ls=(typeof layerScore==='function')?layerScore(mid):null;
+   if(_ls){if(_ls.scores)layer.scores=_ls.scores;if(Array.isArray(_ls.imbalanced))layer.imbalanced=_ls.imbalanced.slice(0)}
+  }catch(e){}
+  var arc=specArcLoad(mid);
+  var src=(quizState&&quizState.phase)?quizState.phase:'pre';
+  /* 同日合并：finishSpec 每完成一个专项即触发，34 项同日会挤爆 40 条上限。
+     同一自然日内刷新最新一条并累积 sev（越晚越完整），跨日才新增一条——
+     使 arc 的相邻间隔真实反映采集时点（28 天），不制造同日零间隔假点。 */
+  var last=arc.length?arc[arc.length-1]:null;
+  var sameDay=last&&last.ts&&((new Date(last.ts)).toDateString()===(new Date(ts)).toDateString());
+  if(sameDay){
+   var merged={};
+   if(last.sev)for(var sk in last.sev){if(Object.prototype.hasOwnProperty.call(last.sev,sk))merged[sk]=last.sev[sk]}
+   for(var sk2 in sev){if(Object.prototype.hasOwnProperty.call(sev,sk2))merged[sk2]=sev[sk2]}
+   /* 保留当日首次 ts 作时点锚，避免合并刷新导致相邻间隔漂移（间隔须真实反映 28 天） */
+   last.sev=merged;last.weak=weak;last.layer=layer;last.src=src;last.sid=sid||last.sid;
+  }else{
+   arc.push({ts:ts,sid:sid||'',sev:sev,weak:weak,layer:layer,src:src});
+  }
+  if(arc.length>40)arc=arc.slice(-40);
+  save(k,arc);
+ }catch(e){}
+}
 
 
 function liugenKey(mid){var u=curUser();return u?PREFIX+'u_'+u.id+'_liugen_'+mid:null}
@@ -9345,6 +9871,8 @@ if(!spec.sheets)spec.sheets={};
 spec.sheets[sid]={ts:Date.now(),ans:quizState.answers,core:quizState.phase==='core'?true:false,coreN:quizState.coreN||0};
 spec.ts=Date.now();
 var k=specKey(mid);if(k)save(k,spec);
+/* data-mechanism:specarc — 完成专项时追加一条 severity 时点快照，失败不影响主流程 */
+try{specArcPush(mid,sid)}catch(e){}
 var fm=famData();
 famLog(fm,'assessment',lastQuizMember.name+((quizState.phase==='core')?'完成前置专项核心确认·':'完成前置专项调查表·')+sheet.name+'（共'+qs.length+'题，已答'+done+'题）');
 saveFam(fm);
@@ -9405,6 +9933,7 @@ h+='<div style="font-size:12px;color:var(--color-text-subtle);margin-top:2px">�
 h+='<div style="font-size:12px;color:var(--color-text-subtle)">生成时间：'+escHtml(now)+'</div>';
 h+=renderProfileStructBlock(mid,{enhanced:true});
 h+='<div style="font-size:13px;color:var(--text);margin-top:4px">完成度：前置 '+preDoneN+'/'+T+' · 后置 '+postDoneN+'/'+T+'</div>';
+h+=specCauseNarrativeHtml(mid);
 h+='</div>';
 if(!allDone){
  h+='<div style="font-size:13px;color:#92400E;background:#FFFBEB;border:1px solid #FCD34D;border-radius:10px;padding:10px;margin-bottom:12px">部分项尚未完成（前置 / 后置需全部 34 项做完，方可生成完整证据级报告）。以下仅展示已完成项的自查记录，未完成项以「待完成」标注。</div>';
