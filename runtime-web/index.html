@@ -175,6 +175,10 @@
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
     <span class="tab-label">创业者</span>
   </button>
+  <button class="tab-btn" data-ag="1" aria-label="打开 AI 助手" onclick="fhesAgentOpen()">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6c0 2 1 3 2 4 -1 1-2 2-2 4a6 6 0 0 0 12 0c0-2-1-3-2-4 1-1 2-2 2-4a6 6 0 0 0-6-6z"/><circle cx="9.5" cy="9" r="1.1"/><circle cx="14.5" cy="9" r="1.1"/></svg>
+    <span class="tab-label">AI</span>
+  </button>
 </div>
 
 <div id="chatMessages" style="display:none"></div>
@@ -248,6 +252,27 @@
   .ai-bub.a{align-self:flex-start;background:#fff;border:1px solid var(--g1line);color:var(--g1ink)}
   .ai-chat-in{display:flex;gap:8px}
   .ai-chat-in textarea{flex:1;min-height:44px;max-height:88px;box-sizing:border-box;border:1px solid var(--g1line);border-radius:10px;padding:8px 10px;font-size:14px;font-family:inherit;resize:vertical;color:var(--g1ink)}
+  /* FHES Agent 抽屉（叠加式：独立 overlay，不进 tab-content） */
+  .ag-drawer{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+  .ag-drawer[hidden]{display:none}
+  .ag-drawer-mask{position:absolute;inset:0;background:rgba(14,27,25,.42)}
+  .ag-drawer-panel{position:relative;width:100%;max-width:640px;height:82vh;max-height:82vh;background:var(--card,#fff);border-radius:12px 12px 0 0;box-shadow:0 -8px 28px rgba(14,27,25,.18);display:flex;flex-direction:column;padding:12px 14px calc(12px + env(safe-area-inset-bottom));overflow:hidden}
+  .ag-drawer-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--g1line)}
+  .ag-drawer-title{font-size:15px;font-weight:800;color:var(--g1ink)}
+  .ag-drawer-sub{font-size:12px;font-weight:400;color:var(--g1mut);margin-left:6px}
+  .ag-drawer-close{font-size:18px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--g1mut);border-radius:10px}
+  .ag-drawer-context{font-size:12px;line-height:1.6;color:var(--g1mut);background:var(--g1bg,#F6FAF9);border:1px solid var(--g1line);border-radius:10px;padding:8px 10px;margin:10px 0;max-height:88px;overflow-y:auto}
+  .ag-send{min-height:44px;padding:0 16px;background:var(--g1b,#0E7C71);color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;flex:0 0 auto}
+  .ag-send:disabled{opacity:.6;cursor:default}
+  .ag-tool{border:1px solid var(--g1line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--g1bg,#F6FAF9)}
+  .ag-tool-hd{font-size:12px;font-weight:700;margin-bottom:4px}
+  .ag-tool-bd{font-size:13px;color:var(--g1ink);line-height:1.5}
+  .ag-tool-detail{margin-top:6px;font-size:12px;color:var(--g1mut)}
+  .ag-tool-detail summary{cursor:pointer;min-height:44px;line-height:44px}
+  .ag-act-bar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}
+  .ag-act{min-height:44px;padding:0 12px;background:#fff;color:var(--g1b,#0E7C71);border:1px solid var(--g1b,#0E7C71);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+  [data-ag="1"]{min-height:44px}
+  @media(min-width:768px){.ag-drawer-panel{height:70vh;max-height:70vh;border-radius:12px;margin-bottom:24px}}
 @media(max-width:520px){.g1-stage{transform:none}}
 </style>
 
@@ -688,6 +713,10 @@
   <button class="bn-item" id="roleNavBottom" data-tab="l3wb" onclick="openRoleNav()">
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
     <span>创业者</span>
+  </button>
+  <button class="bn-item" data-ag="1" aria-label="打开 AI 助手" onclick="fhesAgentOpen()">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6c0 2 1 3 2 4 -1 1-2 2-2 4a6 6 0 0 0 12 0c0-2-1-3-2-4 1-1 2-2 2-4a6 6 0 0 0-6-6z"/><circle cx="9.5" cy="9" r="1.1"/><circle cx="14.5" cy="9" r="1.1"/></svg>
+    <span>AI</span>
   </button>
 </div>
 
@@ -6108,7 +6137,7 @@ hr.innerHTML='<div class="card-title">'+greeting+'</div>'
 +'<div style="font-size:14px;color:var(--text-light);margin:2px 0 10px">'+stageTip+'</div>'
 +famSwitcherHtml(fm)
 +'<div class="role-grid">'+cards+'</div>'
-+'<details class="home-status-summary"><summary>家庭状态摘要（点击展开）</summary>'+pendTip+regTip+'</details>'+(AI_LLM_ON?('<div style="margin-top:12px"><button type="button" class="a11y-btn a11y-blk" onclick="fhesAiModalOpen()" style="width:100%;padding:12px;background:#1F7A5C;color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">🤖 AI 智能解读（参考，非诊断）</button></div>'):'');
++'<details class="home-status-summary"><summary>家庭状态摘要（点击展开）</summary>'+pendTip+regTip+'</details>'+(AI_LLM_ON?('<div style="margin-top:12px"><button type="button" class="a11y-btn a11y-blk" onclick="fhesAiModalOpen()" style="width:100%;padding:12px;background:#1F7A5C;color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">🤖 AI 智能解读（参考，非诊断）</button></div>'):'')+'<div style="margin-top:8px"><button type="button" class="a11y-btn a11y-blk" data-ag="1" onclick="fhesAgentInline(\'dashboard\')" style="width:100%;padding:12px;background:#fff;color:var(--g1b,#0E7C71);border:1px solid var(--g1b,#0E7C71);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px">✨ AI 帮我看下一步（参考，非诊断）</button></div>';
 }
 
 function famSwitcherHtml(fm){
@@ -14373,6 +14402,13 @@ h+='<button style="width:100%;padding:12px;background:#1F7A5C;color:#fff;border:
 if(!noSummary)h+='<button style="width:100%;padding:12px;background:#fff;color:#1F7A5C;border:1px solid #1F7A5C;border-radius:var(--radius-sm);font-size:14px;font-weight:600;margin-top:8px;cursor:pointer" onclick="gotoSelfReport()">查看完整报告与建议</button>';
 if(!noSummary)h+='</div>';
 h+='</div>';
+if(!noSummary){
+ h+='<div class="ag-inline" style="margin-top:12px;border:1px solid var(--g1line);border-radius:10px;padding:12px;background:var(--g1bg,#F6FAF9)">';
+ h+='<div style="font-size:14px;font-weight:700;color:var(--g1ink);margin-bottom:4px">让 AI 解释这份结果</div>';
+ h+='<div style="font-size:12px;color:var(--g1mut);margin-bottom:10px">只按本页已有进度说明，不推断、非诊断。</div>';
+ h+='<button type="button" class="a11y-btn ag-inline-btn" data-ag="1" onclick="fhesAgentInline(\'wendao\')" style="min-height:44px;width:100%;padding:10px 14px;background:var(--g1b,#0E7C71);color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">'+"AI 解释这份问道结果"+'</button>';
+ h+='</div>';
+}
 return h;
 }
 
@@ -15210,6 +15246,13 @@ h+='<button style="width:100%;padding:12px;background:#D97706;color:#fff;border:
 if(!noSummary)h+='<button style="width:100%;padding:12px;background:#fff;color:#D97706;border:1px solid #D97706;border-radius:var(--radius-sm);font-size:14px;font-weight:600;margin-top:8px;cursor:pointer" onclick="gotoSelfReport()">查看完整报告与建议</button>';
 if(!noSummary)h+='</div>';
 h+='</div>';
+if(!noSummary){
+ h+='<div class="ag-inline" style="margin-top:12px;border:1px solid var(--g1line);border-radius:10px;padding:12px;background:var(--g1bg,#F6FAF9)">';
+ h+='<div style="font-size:14px;font-weight:700;color:var(--g1ink);margin-bottom:4px">让 AI 解释这份结果</div>';
+ h+='<div style="font-size:12px;color:var(--g1mut);margin-bottom:10px">只按本页已有进度说明，不推断、非诊断。</div>';
+ h+='<button type="button" class="a11y-btn ag-inline-btn" data-ag="1" onclick="fhesAgentInline(\'weiyisheng\')" style="min-height:44px;width:100%;padding:10px 14px;background:var(--g1b,#0E7C71);color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">'+"AI 解释这份日新结果"+'</button>';
+ h+='</div>';
+}
 return h;
 }
 function showWeiyishengResult(){
@@ -15408,6 +15451,13 @@ if(sd.length>0)html+='<button style="width:100%;padding:12px;background:var(--bg
 html+='</div>';
 if(!noSummary)html+='</div>';
 html+='</div>';
+if(!noSummary){
+ html+='<div class="ag-inline" style="margin-top:12px;border:1px solid var(--g1line);border-radius:10px;padding:12px;background:var(--g1bg,#F6FAF9)">';
+ html+='<div style="font-size:14px;font-weight:700;color:var(--g1ink);margin-bottom:4px">让 AI 解释这份结果</div>';
+ html+='<div style="font-size:12px;color:var(--g1mut);margin-bottom:10px">只按本页已有进度说明，不推断、非诊断。</div>';
+ html+='<button type="button" class="a11y-btn ag-inline-btn" data-ag="1" onclick="fhesAgentInline(\'tanwei\')" style="min-height:44px;width:100%;padding:10px 14px;background:var(--g1b,#0E7C71);color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">'+"AI 解释这份探微结果"+'</button>';
+ html+='</div>';
+}
 return html;
 }
 
@@ -20068,6 +20118,7 @@ function apiGet(path){try{return fhesAiUserToken().then(function(tok){
   var h=tok?{'x-fhes-user-token':tok}:{};
   return fetch(_relayUrl(path),{method:'GET',headers:h}).then(function(r){if(!r.ok)return null;return r.json()}).catch(function(){return null})
 })}catch(e){return Promise.resolve(null)}}/* G9-B: 客户端 AI 智能解读（跨云 /api/client-ai，复用 _relayUrl，携带 x-fhes-user-token） */function fhesAiUserToken(){try{var a=(typeof fhesAuth==='function')?fhesAuth():null;if(!a||!a.getSession)return Promise.resolve('');return a.getSession().then(function(r){var d=(r&&r.data)||{};var sess=d.session||d;var tok=(sess&&(sess.accessToken||sess.access_token))||'';return tok||'';}).catch(function(){return '';});}catch(e){return Promise.resolve('');}}function aiFactsSnapshot(){var a=[];try{if(typeof PATH_CARDS!=='undefined'&&typeof myPathDone==='function'){PATH_CARDS.forEach(function(c){var d=0;var st=c.steps||[];st.forEach(function(s){try{if(myPathDone(s.key))d++}catch(e){}});a.push('路径'+c.id+'「'+c.title+'」'+d+'/'+st.length)})}}catch(e){}try{var L=fhesLevelState()||{};a.push('解锁层级 L2='+(L.L2?'已开通':'未开通')+' L3='+(L.L3?'已开通':'未开通'))}catch(e){}try{var ev=evStore()||{},c=ev.l3Commit||{};a.push('个人梳理 '+(ev.reportCount||0)+'/2 次、两次间隔 '+(ev.intervalDays||0)+'/28 天');a.push('家庭身份'+(c.finalChoiceFamily?'已确认':'未确认')+'、创业双轴'+(c.solopreneur&&c.businessPain?'已确认':'未确认'));a.push('顾问意向'+(ev.requestAdvisor?'已提交':'未提交'))}catch(e){}try{a.push('当前身份 '+(evStore().roleIntent||'未选择'))}catch(e){}return a.join('；')||'暂无可读取的进度数据'}
+function fhesAgentContext(){var pg='';try{pg=(typeof _curTab!=='undefined')?String(_curTab):''}catch(e){}var mid='';try{var u=(typeof curUser==='function')?curUser():null;mid=(u&&u.id)?String(u.id):''}catch(e){}var snap='';try{snap=(typeof aiFactsSnapshot==='function')?aiFactsSnapshot():''}catch(e){}var stage='';try{var ev=(typeof evStore==='function')?evStore():{};stage=String(ev.roleIntent||'')}catch(e){}return {page:pg,memberId:mid,stage:stage,snapshot:snap};}
 function aiSystemMsg(){return {role:'system',content:'你是 FHES 结果引导助手，只做三件事：问客户想要什么结果、用生活化语言解释当前进度、说明下一步去哪一步。硬性规则：只复述下面给定的事实，不得推断或补充未给出的数据；禁止「已达标/已解锁/已通过审核/符合标准/你可以做××了/诊断为/确诊/建议服用/处方」等断言与医疗措辞；每次回答不超过120字，末尾只给一个下一步动作。事实快照：'+aiFactsSnapshot()}}
 function aiSanitize(txt){var s=String(txt||'');var bad=[/已达标|已解锁|已通过审核|符合标准/g,/你可以(做|开始|直接)/g,/诊断为|确诊|建议服用|处方|服药/g,/治愈|根治|保证有效的?/g];var hit=false;bad.forEach(function(re){if(re.test(s)){hit=true;s=s.replace(re,'（以页面进度为准，非诊断）')}});return hit?s+'\n（本次回答已做合规处理，具体请以为页面显示为准）':s}
 /* ===== FHES Agent P0 只读工具层（data-agent:p0:v1）=====
@@ -20081,6 +20132,9 @@ var FHES_AGENT_TOOLS=[
  {name:'get_signal_state',description:'只读：按 sid 与最近 arc 计算三态传导（C/Q/R/N），arc 不足返回 N',parameters:{type:'object',properties:{sid:{type:'string'},arc:{type:'array',items:{type:'object'}}},required:['sid','arc'],additionalProperties:false}},
  {name:'check_gate_g1g4',description:'只读：用给定 samples 跑 G1-G4 门禁；合成夹具样本须标注 synthetic=true',parameters:{type:'object',properties:{samples:{type:'array',items:{type:'object'}},synthetic:{type:'boolean'}},required:['samples'],additionalProperties:false}}
 ];
+var FHES_AGENT_TOOL_LEVEL={get_path_progress:'L1',get_unlock_state:'L1',get_gate_detail:'L1',get_signal_state:'L1',check_gate_g1g4:'L1'};
+var FHES_AGENT_CLIENT_LEVELS={L0:1,L1:1};
+function fhesAgentToolsFor(ctx){var out=[];var src=(typeof FHES_AGENT_TOOLS!=='undefined'&&Array.isArray(FHES_AGENT_TOOLS))?FHES_AGENT_TOOLS:[];src.forEach(function(t){if(!t||!t.name)return;var lv=FHES_AGENT_TOOL_LEVEL[t.name]||'L3';if(FHES_AGENT_CLIENT_LEVELS[lv])out.push(t);});return out;}
 function fhesAgentExecTool(name,args){
  try{
   var a=args||{};
@@ -20123,16 +20177,21 @@ function fhesAgentExecTool(name,args){
 }
 function fhesAgentToolCatalog(){return FHES_AGENT_TOOLS.map(function(t){return {name:t.name,description:t.description,parameters:t.parameters};});}
 /* 只读回环：模型若请求工具，代码本地执行并把结果注入 history 再问一次；最多 2 轮，防失控。 */
+function fhesAgentTrace(rec){try{var uid='guest';try{var u=(typeof curUser==='function')?curUser():null;uid=(u&&u.id)?String(u.id):'guest'}catch(e){}var d=new Date();var p=function(n){return String(n).padStart(2,'0')};var ds=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());var key='u_'+uid+'_agent_trace_'+ds;var arr=load(key);if(!Array.isArray(arr))arr=[];arr.push({ts:Date.now(),tool:String((rec&&rec.tool)||''),args:(rec&&rec.args)||{},ok:!!(rec&&rec.ok),traceId:'tr_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)});if(arr.length>100)arr=arr.slice(-100);save(key,arr);return arr[arr.length-1];}catch(e){return null;}}
 function fhesAgentRun(context,history,onTool){
  return new Promise(function(resolve){
   var h=(history||[]).slice(-10);var rounds=0;
+  var ctx=(typeof fhesAgentContext==='function')?fhesAgentContext():null;
+  var allow=(typeof fhesAgentToolsFor==='function')?fhesAgentToolsFor(ctx):[];
+  var names=allow.map(function(t){return t.name});
   function step(){
    fhesAiRequest(context,h).then(function(d){
     if(d&&Array.isArray(d.tool_calls)&&d.tool_calls.length&&rounds<2){
      rounds++;
      d.tool_calls.forEach(function(c){
       var args={};try{args=JSON.parse(c.args||'{}')}catch(e){}
-      var r=fhesAgentExecTool(c.name,args);
+      var r=(names.indexOf(c.name)<0)?{ok:false,tool:c.name,err:'tool_not_allowed'}:fhesAgentExecTool(c.name,args);
+      try{fhesAgentTrace({tool:c.name,args:args,ok:r.ok})}catch(e){}
       if(typeof onTool==='function')onTool({tool:c.name,ok:r.ok,data:r.data,err:r.err});
       h.push({role:'assistant',content:'',tool_calls:[{id:c.id,type:'function',function:{name:c.name,arguments:JSON.stringify(args)}}]});
       h.push({role:'tool',tool_call_id:c.id,content:JSON.stringify(r)});
@@ -20149,9 +20208,51 @@ if(!tok){resolve({unavailable:true,text:'会话已失效，请重新登录后再
 var url=_relayUrl('/api/client-ai');var msgs=[];try{msgs=(history||[]).slice(-10)}catch(e){};msgs.unshift(aiSystemMsg());
 fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-fhes-user-token':tok},
 body:JSON.stringify({text:(context||''),history:msgs,tools:(typeof FHES_AGENT_TOOLS!=='undefined'?FHES_AGENT_TOOLS:[])})}).then(function(res){return res?res.json():null;}).then(function(d){if(d&&!d.unavailable&&d.text){try{d.text=aiSanitize(d.text)}catch(e){}}resolve(d||{unavailable:true,text:'服务暂时无响应，请稍后重试'});}).catch(function(){resolve({unavailable:true,text:'网络异常，请稍后重试'});});}).catch(function(){resolve({unavailable:true,text:'获取登录态失败，请稍后重试'});});}catch(e){resolve({unavailable:true,text:'请求失败，请稍后重试'});}});}var fhesAiChat=[];
-function fhesAiRender(){var log=document.getElementById('aiChatLog');if(!log)return;log.innerHTML='';fhesAiChat.forEach(function(m){var d=document.createElement('div');d.className='ai-bub '+m.role;var c=String(m.content||'');if(m.tool){c='[工具 '+m.tool+(m.ok===false?'·拒绝':'·只读')+'] '+c;}d.textContent=c;log.appendChild(d)});log.scrollTop=log.scrollHeight}
-function fhesAiSend(){try{var ta=document.getElementById('aiChatIn');var btn=document.getElementById('aiChatBtn');if(!ta||!btn)return;var t=(ta.value||'').trim();if(!t){showToast('请先输入内容');return}ta.value='';fhesAiChat.push({role:'user',content:t});fhesAiRender();btn.disabled=true;btn.style.opacity='.7';btn.textContent='发送中…';var hist=fhesAiChat.slice(0,-1).slice(-10);(typeof fhesAgentRun==='function'?fhesAgentRun(t,hist,function(m){fhesAiChat.push({role:'a',tool:m.tool,content:(m.ok?'已读取 '+m.tool:'工具 '+m.tool+' 不可用'),ok:m.ok});fhesAiRender()}):fhesAiRequest(t,hist)).then(function(d){var txt=(d&&d.text)||'';if(d&&d.unavailable){fhesAiChat.push({role:'assistant',content:'【'+txt+'】'})}else{fhesAiChat.push({role:'assistant',content:txt||'（暂无内容，请换个说法再问）'})}fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';}).catch(function(){fhesAiChat.push({role:'assistant',content:'请求失败，请稍后重试'});fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';})}catch(e){showToast('发送失败');}}
+function fhesAiRender(){var log=document.getElementById('aiChatLog');if(!log)return;log.innerHTML='';
+ fhesAiChat.forEach(function(m){
+  if(m.tool){var wrap=document.createElement('div');wrap.className='ag-tool';
+   var state=(m.ok===false)?'拒绝':((m.ok===true||m.ok===undefined)?'只读':'未知');var col=(m.ok===false)?'var(--g1warn,#C2410C)':(m.ok===true?'var(--g1ok,#15803D)':'var(--g1mut,#64748B)');
+   var head=document.createElement('div');head.className='ag-tool-hd';head.textContent='工具 · '+m.tool+' · '+state;head.style.color=col;wrap.appendChild(head);
+   var body=document.createElement('div');body.className='ag-tool-bd';body.textContent=String(m.content||'');wrap.appendChild(body);
+   if(m.data){var det=document.createElement('details');det.className='ag-tool-detail';var sm=document.createElement('summary');sm.textContent='查看工具返回原文';det.appendChild(sm);var pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0 0';pre.textContent=JSON.stringify(m.data);det.appendChild(pre);wrap.appendChild(det)}
+   log.appendChild(wrap);return
+  }
+  var d=document.createElement('div');d.className='ai-bub '+m.role;d.textContent=String(m.content||'');log.appendChild(d);
+  if(m.role==='assistant'&&!m.unavailable){var acts=fhesAiActionsOf(String(m.content||''));if(acts.length){var bar=document.createElement('div');bar.className='ag-act-bar';acts.forEach(function(a){var b=document.createElement('button');b.type='button';b.className='ag-act';b.textContent=a.label;b.onclick=function(){try{switchTab(a.tab)}catch(e){};};bar.appendChild(b)});log.appendChild(bar)}}
+ });log.scrollTop=log.scrollHeight}
+/* 批次4：建议动作解析（只返回导航意图，绝不执行写操作；L3 写操作对模型不可见） */
+function fhesAiActionsOf(txt){
+ var s=String(txt||'');var out=[];var MAP=[{k:'探微',tab:'tanwei',label:'去探微'},{k:'问道',tab:'wendao',label:'去问道'},{k:'微壹生',tab:'weiyisheng',label:'去微壹生'},{k:'日新',tab:'weiyisheng',label:'去日新'},{k:'能量站',tab:'products',label:'去能量站'},{k:'家·主页',tab:'dashboard',label:'回家主页'}];
+ for(var i=0;i<MAP.length;i++){if(s.indexOf(MAP[i].k)>=0&&out.length<2)out.push({tab:MAP[i].tab,label:MAP[i].label})}
+ return out}
+/* 审计：只读展示本次会话的工具调用轨迹 */
+function fhesAgentAudit(){
+ try{var uid='guest';var u=(typeof curUser==='function')?curUser():null;if(u&&u.id)uid=String(u.id);
+ var d=new Date();var p=function(n){return String(n).padStart(2,'0')};var ds=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+ var arr=(typeof load==='function')?load('u_'+uid+'_agent_trace_'+ds):null;if(!Array.isArray(arr)||!arr.length){showToast('本次会话暂无工具记录');return}
+ var lines=arr.slice(-12).map(function(r){return (r.tool||'—')+' · '+(r.ok?'只读成功':'未通过')+' · '+(r.traceId||'')});modal('<div style="font-size:15px;font-weight:700;margin-bottom:8px">本次依据（工具调用轨迹）</div><pre style="white-space:pre-wrap;font-size:12px;line-height:1.7">'+lines.join('\n')+'</pre><div style="text-align:right;margin-top:10px"><button class="a11y-btn" style="padding:8px 14px;background:#F1F5F9;border:0;border-radius:10px" onclick="closeModal()">关闭</button></div>')
+ }catch(e){showToast('读取工具轨迹失败')}}
+function fhesAiSend(){try{var ta=document.getElementById('aiChatIn');var btn=document.getElementById('aiChatBtn');if(!ta||!btn)return;var t=(ta.value||'').trim();if(!t){showToast('请先输入内容');return}ta.value='';fhesAiChat.push({role:'user',content:t});fhesAiRender();btn.disabled=true;btn.style.opacity='.7';btn.textContent='发送中…';var hist=fhesAiChat.slice(0,-1).slice(-10);(typeof fhesAgentRun==='function'?fhesAgentRun(t,hist,function(m){fhesAiChat.push({role:'a',tool:m.tool,content:(m.ok?'已读取 '+m.tool:'工具 '+m.tool+(m.err?(' · '+m.err):'')+' 不可用'),ok:m.ok,data:m.data});fhesAiRender()}):fhesAiRequest(t,hist)).then(function(d){var txt=(d&&d.text)||'';if(d&&d.unavailable){fhesAiChat.push({role:'assistant',content:'【'+txt+'】'})}else{fhesAiChat.push({role:'assistant',content:txt||'（暂无内容，请换个说法再问）'})}fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';}).catch(function(){fhesAiChat.push({role:'assistant',content:'请求失败，请稍后重试'});fhesAiRender();btn.disabled=false;btn.style.opacity='1';btn.textContent='发送';})}catch(e){showToast('发送失败');}}
 function fhesAiModalOpen(){try{if(typeof AI_LLM_ON!=='undefined'&&AI_LLM_ON!==true){showToast('AI 解读暂未开放');return;}fhesAiChat=[];var html='';html+='<div style="font-size:16px;font-weight:700;color:#1C2A22;margin-bottom:4px">结果引导对话</div>';html+='<div style="font-size:12px;color:#6B7A70;margin-bottom:12px">说你想得到什么结果，我按页面已有进度一步步带你走（参考引导，非诊断，不替代医生）。</div>';html+='<div class="ai-chat-wrap"><div id="aiChatLog" class="ai-chat-log"><div class="ai-bub a">你好，你最想得到哪一个结果？比如「先看身体底子」「看家庭共识」。</div></div><div class="ai-chat-in"><textarea id="aiChatIn" rows="1" placeholder="说说你想要的结果…"></textarea><button id="aiChatBtn" type="button" style="padding:0 14px;background:#1F7A5C;color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer" onclick="fhesAiSend()">发送</button></div></div>';html+='<div style="margin-top:10px;text-align:right"><button type="button" style="padding:8px 14px;background:#F1F5F9;color:#475569;border:0;border-radius:10px;font-size:14px;cursor:pointer" onclick="closeModal()">关闭</button></div>';modal(html);fhesAiRender();}catch(e){showToast('打开 AI 解读失败');}}
+/* 批次2：Agent 抽屉开关，焦点管理 + Esc + 遮罩关闭 */
+/* 批次3：场景内联入口，带 page 覆盖打开抽屉 */
+var _agPageOverride='';
+function fhesAgentInline(page){try{_agPageOverride=String(page||'');fhesAgentOpen();}catch(e){showToast('打开 AI 助手失败')}}
+function fhesAgentOpenWith(page){return fhesAgentInline(page);}
+var _agLastFocus=null;
+function fhesAgentOpen(){try{if(typeof AI_LLM_ON!=='undefined'&&AI_LLM_ON!==true){showToast('AI 解读暂未开放');return;}try{if(typeof closeModal==='function')closeModal()}catch(e){}var d=document.getElementById('agDrawer');if(!d)return;_agLastFocus=document.activeElement;fhesAiChat=[];
+ var ctx=(typeof fhesAgentContext==='function')?fhesAgentContext():null;
+ var c=document.getElementById('agContext');if(c)c.textContent='当前页：'+(ctx&&ctx.page?ctx.page:'—')+'　事实：'+(ctx&&ctx.snapshot?ctx.snapshot:'暂无');
+ d.hidden=false;document.body.style.overflow='hidden';
+ try{fhesAiRender()}catch(e){}var ta=document.getElementById('aiChatIn');if(ta)setTimeout(function(){ta.focus()},30);
+ d.querySelectorAll('[data-ag-close]').forEach(function(el){el.onclick=function(){fhesAgentClose()}});
+ d._agKeyHandler=function(ev){if(ev.key==='Escape'){fhesAgentClose();return}if(ev.key==='Tab'){var f=d.querySelectorAll('button,textarea,[tabindex]:not([tabindex="-1"])');if(!f.length)return;var first=f[0],last=f[f.length-1];if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}}};
+ document.addEventListener('keydown',d._agKeyHandler);
+}catch(e){showToast('打开 AI 助手失败')}}
+function fhesAgentClose(){try{var d=document.getElementById('agDrawer');if(!d)return;d.hidden=true;document.body.style.overflow='';
+ if(d._agKeyHandler){document.removeEventListener('keydown',d._agKeyHandler);d._agKeyHandler=null}
+ if(_agLastFocus&&typeof _agLastFocus.focus==='function'){_agLastFocus.focus()}else{document.querySelectorAll('[data-ag="1"]').forEach(function(el){el.focus();return})}
+}catch(e){}}
 
 
 
@@ -26053,5 +26154,21 @@ try{
 })();
 _responsiveCardifyBoot();
 </script>
+<!-- FHES Agent 独立抽屉（不占 tab-content，避免 switchTab 清 active） -->
+<div id="agDrawer" class="ag-drawer" hidden role="dialog" aria-modal="true" aria-label="FHES AI 助手">
+  <div class="ag-drawer-mask" data-ag-close="1"></div>
+  <section class="ag-drawer-panel" role="document">
+    <header class="ag-drawer-hd">
+      <div class="ag-drawer-title">AI 助手 <span class="ag-drawer-sub">按页面已有进度说明 · 非诊断</span></div>
+      <button type="button" class="ag-audit a11y-btn" onclick="fhesAgentAudit()" aria-label="查看本次依据" style="min-height:44px;padding:0 10px;margin-right:auto;background:transparent;border:1px solid var(--g1line);border-radius:10px;font-size:12px;color:var(--g1mut);cursor:pointer">本次依据</button><button type="button" class="ag-drawer-close a11y-btn" data-ag-close="1" aria-label="关闭 AI 助手">✕</button>
+    </header>
+    <div class="ag-drawer-context" id="agContext"></div>
+    <div class="ai-chat-wrap" style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div id="aiChatLog" class="ai-chat-log" style="flex:1"></div>
+      <div class="ai-chat-in"><textarea id="aiChatIn" rows="1" placeholder="说说你想要的结果…" aria-label="输入问题"></textarea>
+        <button id="aiChatBtn" type="button" class="ag-send" onclick="fhesAiSend()">发送</button></div>
+    </div>
+  </section>
+</div>
 </body>
 </html>
