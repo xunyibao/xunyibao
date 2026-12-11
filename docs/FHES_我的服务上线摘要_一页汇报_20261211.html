@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FHES 客户端「我的服务」上线摘要</title>
+<style>
+  :root{
+    --brand:#16445c; --brand-soft:#e8f1f5; --ink:#1f2933; --muted:#5c6b76;
+    --border:#d9e2e8; --ok:#237a4b; --ok-bg:#eaf6ef; --warn:#8a5a00;
+    --bg:#eef2f5; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);line-height:1.55}
+  .page{width:1200px;margin:22px auto;background:var(--card);padding:26px 32px 22px;box-shadow:0 6px 28px rgba(20,50,70,.12);border-radius:6px}
+  header{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:2px solid var(--brand);padding-bottom:12px;margin-bottom:12px}
+  h1{font-size:23px;margin:0 0 3px;color:var(--brand);letter-spacing:.3px}
+  .sub{font-size:12px;color:var(--muted)}
+  .badge{background:var(--ok-bg);color:var(--ok);border:1px solid #bfe3cd;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:700;white-space:nowrap}
+  .lead{background:var(--brand-soft);border-left:4px solid var(--brand);padding:10px 14px;font-size:13px;margin:0 0 14px;border-radius:0 4px 4px 0}
+  .grid{display:grid;grid-template-columns:1.12fr 1fr;gap:22px}
+  .sec{margin-bottom:13px}
+  .sec h2{font-size:14px;margin:0 0 7px;color:var(--brand);display:flex;align-items:center;gap:7px}
+  .sec h2::before{content:"";width:4px;height:15px;background:var(--brand);border-radius:2px}
+  ul{margin:0;padding-left:18px;font-size:12.3px}
+  li{margin:3px 0}
+  .quote{font-size:12.5px;background:#f7fafb;border:1px dashed var(--border);padding:8px 11px;border-radius:4px}
+  .states{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+  .state{font-size:11.5px;border:1px solid var(--border);border-radius:14px;padding:3px 10px;background:#fbfcfd}
+  .state b{color:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f3f7f9;color:var(--brand);width:40%;font-weight:600}
+  td code{background:#f2f5f7;padding:1px 4px;border-radius:3px;font-size:11px}
+  .kv{font-size:12px}
+  .kv div{margin:3px 0;border-bottom:1px dotted var(--border);padding-bottom:3px}
+  .kv span{color:var(--muted);display:inline-block;width:74px}
+  a{color:var(--brand);word-break:break-all}
+  .note{font-size:11.5px;color:var(--warn);background:#fff9ea;border:1px solid #f0dfb8;padding:8px 11px;border-radius:4px;margin-top:8px}
+  footer{border-top:1px solid var(--border);margin-top:13px;padding-top:9px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+  @media print{
+    body{background:#fff}
+    .page{width:auto;margin:0;padding:0;box-shadow:none;border-radius:0}
+    @page{size:A4 landscape;margin:10mm}
+    li{margin:1px 0}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>FHES 客户端「我的服务」上线摘要</h1>
+      <div class="sub">激活各类码后的专门服务互动界面 · 设计并落地交付 · 2026-12-11</div>
+    </div>
+    <div class="badge">● 已上线 · 本地线上逐字节一致</div>
+  </header>
+
+  <p class="lead"><b>一句话结论：</b>在对话首页内新增「我的服务」统一浮层，把产品码、角色码、邀请码三类权益聚合为可查看、可追踪、可直达的持续互动界面；激活成功不再只回一句文本。线上已验证 HTTP 200、md5 与本地全等。</p>
+
+  <div class="grid">
+    <div>
+      <div class="sec">
+        <h2>一、为什么做（取证结论）</h2>
+        <ul>
+          <li><b>后端已完整：</b>产品码 → 权益账本 <code>entLoad()</code>（report/book/plan + quota/expiry）；角色码 <code>H-FAM / BIZ / SVC-</code> → <code>roleGrantOf()</code>；邀请码 → 绑定顾问。</li>
+          <li><b>前端缺口：</b><code>activateVerify()</code> 成功仅写一句文本，无聚合视图、无激活后引导、无状态可见性。</li>
+          <li><b>目标：</b>让客户一眼看到「开通了什么、还剩多少、下一步怎么用」。</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h2>二、做了什么（交付内容）</h2>
+        <ul>
+          <li>侧栏「更多服务」新增 <b>「我的服务」</b> 入口，复用既有浮层壳注册 <code>services</code> kind。</li>
+          <li>三段式界面：<b>概览条</b>（已开通 / 将到期 / 剩余次数）+ <b>服务卡</b>（账本）+ <b>角色权限卡</b> + <b>绑定关系卡</b>。</li>
+          <li>激活成功后自动追加「我的服务」引导按钮；服务卡「进入服务」直达报告中心 / 会议打卡。</li>
+          <li>只读既有判据、失败开放为「未开通」、不虚构权益；无临床违规词；触摸目标 ≥ 44px。</li>
+        </ul>
+        <div class="states">
+          <span class="state"><b>可用</b> ●</span>
+          <span class="state"><b>即将到期</b> ○</span>
+          <span class="state"><b>次数已用完</b> —</span>
+          <span class="state"><b>未开通</b> ◌</span>
+          <span style="font-size:11px;color:var(--muted);align-self:center">文字 + 形状双通道，不靠颜色单通道</span>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>三、设计原则（星衡）</h2>
+        <div class="quote">product 分支 / Operational SaaS-service 模式；视觉沿用 FHES 既有 token（<code>--color-brand-deep</code> / <code>--border</code> / <code>--text</code>），不引入新色系、不做新品牌标识。最小侵入：不碰账本、门禁、云核验本体，作为独立 style / script 块挂载。</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec">
+        <h2>四、验证结果（全绿）</h2>
+        <table>
+          <tr><th>新块四件套</th><td>verify <b>20/20</b> · mutant <b>10/10</b>（零假绿）· smoke <b>12/12</b></td></tr>
+          <tr><th>全量九批回归</th><td>verify <b>330/330</b> · mutant <b>81/81</b> · smoke <b>170/170</b></td></tr>
+          <tr><th>防源码裸露判据</th><td>主脚本语法 <b>OK</b> · script <b>40/40</b> 配对 · <code>h+='&lt;/body&gt;&lt;/html&gt;';</code> 完整 · 新块不在主脚本内</td></tr>
+          <tr><th>双副本</th><td>md5 <code>57aa18f9</code> + cmp 逐字节全等 · CRLF 28283 / 0</td></tr>
+          <tr><th>体积</th><td>2,116,175 B（+8,498 B，预算内）</td></tr>
+          <tr><th>线上取证</th><td>HTTP <b>200</b> · md5 <code>57aa18f9</code> · 2,116,175 B · 与本地逐字节全等 · 旁链 / 深链 200</td></tr>
+        </table>
+      </div>
+
+      <div class="sec">
+        <h2>五、上线信息</h2>
+        <div class="kv">
+          <div><span>入口</span><a href="https://xunyibao-advisor-workbench.app.workbuddy.host/?sharecode=VKBTMFSNEY">xunyibao-advisor-workbench / ?sharecode=VKBTMFSNEY</a></div>
+          <div><span>部署</span>advisor-workbench · static · entryHtml=index.html · verified=true</div>
+          <div><span>指纹链</span><code>e129ef6d → 57aa18f9</code></div>
+          <div><span>回滚点</span><code>_bak_chservices_20261211_165000</code></div>
+          <div><span>产出物</span>设计契约与动码清单 · 上线取证回执 · <code>_chservices_*</code> 脚本</div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>六、如实说明</h2>
+        <div class="note">
+          <b>范围假设：</b>「各种码」按现有后端取最小完备集（产品码 + 角色码 + 邀请码）；若还有其他码种，按同一 services 浮层扩一组卡片即可。<br>
+          <b>未做：</b>无浏览器渲染工具，375 / 768 / 1024 / 1440 真机视口、键盘焦点与触摸交互未实测；四态与状态机在 DOM 模拟下通过，未当作真机已验。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>FHES · 询祐阁　|　SLOGAN：询健康之道，祐生命之光</span>
+    <span>汇报版一页摘要 · 2026-12-11 · 星衡</span>
+  </footer>
+</div>
+</body>
+</html>

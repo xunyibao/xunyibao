@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FHES 客户端「更多菜单 5 项 B 方案」上线摘要</title>
+<style>
+  :root{
+    --brand:#16445c; --brand-soft:#e8f1f5; --ink:#1f2933; --muted:#5c6b76;
+    --border:#d9e2e8; --ok:#237a4b; --ok-bg:#eaf6ef; --warn:#8a5a00;
+    --bg:#eef2f5; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);line-height:1.55}
+  .page{width:1200px;margin:22px auto;background:var(--card);padding:26px 32px 22px;box-shadow:0 6px 28px rgba(20,50,70,.12);border-radius:6px}
+  header{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:2px solid var(--brand);padding-bottom:12px;margin-bottom:12px}
+  h1{font-size:23px;margin:0 0 3px;color:var(--brand);letter-spacing:.3px}
+  .sub{font-size:12px;color:var(--muted)}
+  .badge{background:var(--ok-bg);color:var(--ok);border:1px solid #bfe3cd;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:700;white-space:nowrap}
+  .lead{background:var(--brand-soft);border-left:4px solid var(--brand);padding:10px 14px;font-size:13px;margin:0 0 14px;border-radius:0 4px 4px 0}
+  .grid{display:grid;grid-template-columns:1.12fr 1fr;gap:22px}
+  .sec{margin-bottom:13px}
+  .sec h2{font-size:14px;margin:0 0 7px;color:var(--brand);display:flex;align-items:center;gap:7px}
+  .sec h2::before{content:"";width:4px;height:15px;background:var(--brand);border-radius:2px}
+  ul{margin:0;padding-left:18px;font-size:12.3px}
+  li{margin:3px 0}
+  .quote{font-size:12.5px;background:#f7fafb;border:1px dashed var(--border);padding:8px 11px;border-radius:4px}
+  .states{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+  .state{font-size:11.5px;border:1px solid var(--border);border-radius:14px;padding:3px 10px;background:#fbfcfd}
+  .state b{color:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f3f7f9;color:var(--brand);width:40%;font-weight:600}
+  td code{background:#f2f5f7;padding:1px 4px;border-radius:3px;font-size:11px}
+  .map th{width:auto}
+  .kv{font-size:12px}
+  .kv div{margin:3px 0;border-bottom:1px dotted var(--border);padding-bottom:3px}
+  .kv span{color:var(--muted);display:inline-block;width:74px}
+  a{color:var(--brand);word-break:break-all}
+  .note{font-size:11.5px;color:var(--warn);background:#fff9ea;border:1px solid #f0dfb8;padding:8px 11px;border-radius:4px;margin-top:8px}
+  footer{border-top:1px solid var(--border);margin-top:13px;padding-top:9px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+  @media print{
+    body{background:#fff}
+    .page{width:auto;margin:0;padding:0;box-shadow:none;border-radius:0}
+    @page{size:A4 landscape;margin:10mm}
+    li{margin:1px 0}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>FHES 客户端「更多菜单 5 项 B 方案」上线摘要</h1>
+      <div class="sub">全按钮功能审计 · 占位入口归位为真实功能 · 备份→动码→验证→授权部署 · 2026-12-12</div>
+    </div>
+    <div class="badge">● 已上线 · 本地线上逐字节一致</div>
+  </header>
+
+  <p class="lead"><b>一句话结论：</b>全按钮审计发现「更多菜单」里 5 项入口被降级为占位面板（"内容正在统一迁入"），功能本体在别处均有真实入口。按用户拍板的 B 方案把这 5 项改回真实入口——功能代码零改动、只归位入口。线上已验证 HTTP 200、md5 与本地逐字节全等。</p>
+
+  <div class="grid">
+    <div>
+      <div class="sec">
+        <h2>一、为什么做（审计取证结论）</h2>
+        <ul>
+          <li><b>按钮健康：</b>572 条 onclick 顶层调用 100% 有对应函数定义（2499 个），无"调用空函数"裸失效；能进功能、能返回原界面。</li>
+          <li><b>迁移对照：</b><code>switchTab</code> / <code>switchHomeSub</code> 目标、onclick 函数集合改造前后完全一致——旧功能 100% 保留，严格意义"功能丢失 = 0"。</li>
+          <li><b>真正问题：</b>P1 阶段 7 个 kind 注册的是占位内容（<code>chNavPh</code>），P2 只覆盖了部分——5 项落点停留在占位面板，属重复入口降级，非功能缺失。</li>
+          <li><b>用户拍板：</b>5 项全部按 B（指向真实入口），走备份→动码→验证→授权部署。</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h2>二、做了什么（5 项落点归位）</h2>
+        <table class="map">
+          <tr><th>菜单项</th><th>原占位 kind</th><th>现落点（线上生效）</th></tr>
+          <tr><td>快查·34 项</td><td><code>topics</code></td><td><code>chatHomeTest()</code></td></tr>
+          <tr><td>探微·三阶段</td><td><code>stage:tanwei</code></td><td><code>chv3Scene('tanwei')</code></td></tr>
+          <tr><td>问道</td><td><code>stage:wendao</code></td><td><code>chv3Scene('wendao')</code></td></tr>
+          <tr><td>微壹生</td><td><code>stage:weiyisheng</code></td><td><code>chv3Scene('weiyisheng')</code></td></tr>
+          <tr><td>家主页</td><td><code>home</code></td><td><code>chatHomeGo('dashboard')</code></td></tr>
+        </table>
+        <ul style="margin-top:7px">
+          <li>能量站、创业者两项保持原样（本就是真实内容）。</li>
+          <li>主区场景卡本就走真实 <code>switchTab</code> 路径并有「返回对话」浮标兜底；本次让更多菜单同名项与主路径一致。</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h2>三、设计原则（星衡）</h2>
+        <div class="quote">最小侵入：追加独立 <code>chMenuFixScript</code> 块，按 <code>data-chpanel-kind</code> 标记运行时改写 5 项 onclick，不动任何现成函数体 / DOM / CSS。后定义覆盖 + DOMContentLoaded/setTimeout 兜底 + 幂等保护；含支付边界遵循既有拍板——「升级套餐」保持纯展示，不接任何支付。</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec">
+        <h2>四、验证结果（全绿）</h2>
+        <table>
+          <tr><th>新块四件套</th><td>verify <b>25/25</b> · mutant 基线 <b>8/8</b> 全绿、<b>8/8</b> 捕获零逃逸 · smoke <b>16/16</b>（DOM stub 实测 7 按钮落点 + 幂等 + fallback）</td></tr>
+          <tr><th>防源码裸露判据</th><td>全 script <b>43/43</b> 语法通过 · script <b>43/43</b>、style <b>26/26</b> 开闭配对 · 新块在真 <code>&lt;/body&gt;</code> 前、不在主脚本内</td></tr>
+          <tr><th>双副本</th><td>md5 <code>0e1bdafe</code> + cmp 逐字节全等 · CRLF 保真（0 裸 LF）</td></tr>
+          <tr><th>体积</th><td>2,131,452 B（+1,619 B，预算内）</td></tr>
+          <tr><th>线上取证</th><td>HTTP <b>200</b> · md5 <code>0e1bdafe</code> · 2,131,452 B · 与本地逐字节全等 · 5 项映射精确取证全部生效</td></tr>
+        </table>
+      </div>
+
+      <div class="sec">
+        <h2>五、上线信息</h2>
+        <div class="kv">
+          <div><span>入口</span><a href="https://xunyibao-advisor-workbench.app.workbuddy.host/?sharecode=VKBTMFSNEY">xunyibao-advisor-workbench / ?sharecode=VKBTMFSNEY</a></div>
+          <div><span>部署</span>advisor-workbench · static · entryHtml=index.html · verified=true · 链接未变</div>
+          <div><span>指纹链</span><code>85af7bf5 → 0e1bdafe</code></div>
+          <div><span>回滚点</span><code>_bak_chmenub_20261212_012431</code></div>
+          <div><span>产出物</span>B 方案动码清单 · 上线取证回执 · <code>_chmenub_*</code> 脚本 · 全按钮审计清单</div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>六、如实说明</h2>
+        <div class="note">
+          <b>性质：</b>既有应用覆盖更新，分享链接未变；功能本体零改动，仅归位 5 个入口。回滚点已备份，可一键恢复上线前状态。<br>
+          <b>未做：</b>当前环境无浏览器渲染工具，375 / 768 / 1024 / 1440 真机视口、触摸与键盘焦点未实测；结论基于源码可达性 + DOM stub + 线上指纹取证，未当作真机已验。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>FHES · 询祐阁　|　SLOGAN：询健康之道，祐生命之光</span>
+    <span>汇报版一页摘要 · 2026-12-12 · 星衡</span>
+  </footer>
+</div>
+</body>
+</html>
