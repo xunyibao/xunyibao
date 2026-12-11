@@ -23159,7 +23159,8 @@ var EB_ATTR_LAYERS=[
  {k:'bio',n:'生理·节律',fn:'饮食·睡眠·代谢',color:'#0891B2'},
  {k:'env',n:'环境·场域',fn:'温度·空气·空间',color:'#65A30D'},
  {k:'psy',n:'情志·神',fn:'情绪·压力·意义',color:'#7C3AED'},
- {k:'eng',n:'能量·气',fn:'气机·能量场（体系语言）',color:'#B45309',eng:true}
+ {k:'eng',n:'能量·气',fn:'气机·能量场（体系语言）',color:'#B45309',eng:true},
+ {k:'rel',n:'关系·场域',fn:'关系·边界·情感流动',color:'#DB2777',rel:true}
 ];
 var EB_ATTR_CFG={
  weights:{scode:3,partclick:2,somato:1,emo:1,env:1,history:1},
@@ -25643,7 +25644,8 @@ var PATH_CARDS=[
     {t:'选择顾问意向并提交',min:1,key:'p5a',act:'openRoleIntentQuiz()'},
     {t:'等待人工审核授权',min:1,key:'p5b',act:''}]}
 ];
-var myPathUi={sel:1};try{var _ri=evStore().roleIntent;myPathUi.sel=({personal:1,family:3,entrepreneur:4,advisor:5})[_ri]||1}catch(e){}
+var myPathUi={sel:1};try{window.myPathUi=myPathUi}catch(e){}
+try{var _ri=evStore().roleIntent;myPathUi.sel=({personal:1,family:3,entrepreneur:4,advisor:5})[_ri]||1}catch(e){}
 
 function myPathDone(k){
   try{
@@ -25727,9 +25729,11 @@ function g1Render(){
   else if(v==='body')g1Root.innerHTML=g1BodyHtml();
   else if(v==='quiz')g1Root.innerHTML=g1QuizHtml();
   else if(v==='report')g1Root.innerHTML=g1ReportHtml();
+  try{fhesHomeChrome(true)}catch(e){}
   try{window.scrollTo(0,0)}catch(e){}
 }
 function g1Full(){
+  try{fhesHomeChrome(false)}catch(e){}
   try{if(g1Root)g1Root.style.display='none'}catch(e){}
   var nav=document.getElementById('homeSubNav');
   if(nav)try{nav.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
@@ -25934,10 +25938,11 @@ function g2Render(){if(!g2Root)return;var v=g2State.view;
   if(v==='house')g2Root.innerHTML=g2HouseHtml();
   else if(v==='quiz')g2Root.innerHTML=g2QuizHtml();
   else if(v==='report')g2Root.innerHTML=g2ReportHtml();
+  try{fhesHomeChrome(true)}catch(e){}
 }
 function g2Enter(){var g1=document.getElementById('g1Root');if(g1)g1.style.display='none';g2Root=document.getElementById('g2Root');if(!g2Root)return;g2Root.style.display='';g2State.view='house';g2State.room=null;g2State.qi=0;g2Render();try{window.scrollTo(0,0)}catch(e){}}
 function g2Home(){if(g2Root)g2Root.style.display='none';var g1=document.getElementById('g1Root');if(g1)g1.style.display='';try{if(window.__g1&&window.__g1.home)window.__g1.home()}catch(e){}}
-function g2Full(){try{if(g2Root)g2Root.style.display='none'}catch(e){};try{if(window.__g1&&window.__g1.full)window.__g1.full()}catch(e){};var nav=document.getElementById('homeSubNav');if(nav)try{nav.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+function g2Full(){try{fhesHomeChrome(false)}catch(e){};try{if(g2Root)g2Root.style.display='none'}catch(e){};try{if(window.__g1&&window.__g1.full)window.__g1.full()}catch(e){};var nav=document.getElementById('homeSubNav');if(nav)try{nav.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
 
 function g2HouseSvg(){
   var cells='';
@@ -26061,6 +26066,13 @@ window.__g2=api;
 try{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',g2Boot);else g2Boot()}catch(e){}
 })();
 
+/* FIX-3 helper: 轻量视图隐藏家主页 chrome（pg-head/homeSubNav） */
+function fhesHomeChrome(hide){try{
+  var tab=document.getElementById('tab-dashboard');if(!tab)return;
+  var heads=tab.querySelectorAll(':scope > .pg-head');
+  for(var i=0;i<heads.length;i++)heads[i].style.display=hide?'none':'';
+  var sub=document.getElementById('homeSubNav');if(sub)sub.style.display=hide?'none':'';
+}catch(e){}}
 /* ===== FHES-L3 · UI 二次归一（人形图三合一 + 导航收敛）=====
    纯增量：不覆盖任何既有函数；三组分流复用现有 switchTab；零写正式档案。 */
 (function(){
@@ -26099,7 +26111,7 @@ var L3_MORE=[
   {label:'快查 · 34 项',tab:'jiadao'},
   {label:'探微 · 三阶段',tab:'tanwei'},
   {label:'能量站',tab:'products'},
-  {label:'创业者',tab:'l3wb'},
+  {label:'创业者',tab:'l3wb',role:'entrepreneur'},
   {label:'完整功能（家主页）',tab:'dashboard'}
 ];
 function l3Self(){try{switchTab('dashboard')}catch(e){}
@@ -26113,7 +26125,7 @@ function l3Family(){try{switchTab('dashboard')}catch(e){}
   l3State.moreOpen=false;l3NavRender();
 }
 function l3MoreToggle(){l3State.moreOpen=!l3State.moreOpen;l3NavRender()}
-function l3MoreGo(tab){l3State.moreOpen=false;try{switchTab(tab)}catch(e){}l3NavRender()}
+function l3MoreGo(tab){if(tab==='l3wb'&&roleNavVisible('entrepreneur')===false)return;if(tab==='dashboard'){try{fhesHomeChrome(false)}catch(e){}}else{try{fhesHomeChrome(true)}catch(e){}}l3State.moreOpen=false;try{switchTab(tab)}catch(e){}l3NavRender()}
 
 function l3NavHtml(){
   var h='<div class="l3-nav-wrap">'
@@ -26122,7 +26134,9 @@ function l3NavHtml(){
    +'<button class="l3-nav-btn'+(l3State.moreOpen?' on':'')+'" data-l3="more" onclick="window.__l3.moreToggle()"><svg class="l3-ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>更多</button>'
    +'<div class="l3-more-panel'+(l3State.moreOpen?' open':'')+'"><div class="l3-more-hd">更多入口</div>';
   for(var i=0;i<L3_MORE.length;i++){
-    h+='<button class="l3-more-item" onclick="window.__l3.moreGo(\''+L3_MORE[i].tab+'\')">'+l3Safe(L3_MORE[i].label)+'</button>';
+    var _it=L3_MORE[i];
+    if(_it.role&&roleNavVisible(_it.role)===false)continue;
+    h+='<button class="l3-more-item"'+(_it.role?(' data-role="'+_it.role+'"'):'')+' onclick="window.__l3.moreGo(\''+_it.tab+'\')">'+l3Safe(_it.label)+'</button>';
   }
   return h+'</div></div>';
 }
@@ -26155,6 +26169,267 @@ try{
 _responsiveCardifyBoot();
 </script>
 <!-- FHES Agent 独立抽屉（不占 tab-content，避免 switchTab 清 active） -->
+<!-- ===== FHES 对话首页 chatHome v1 (2026-12-10) 主理人拍板:仅对话为首页+索引平铺 ===== -->
+<style id="chStyle">
+#chatHome.ch{position:fixed;inset:0;z-index:9000;overflow-y:auto;background:var(--g1bg,#F6FAF9);padding:16px;box-sizing:border-box;font-family:inherit;-webkit-overflow-scrolling:touch}
+.ch-hd{position:relative;text-align:center;padding:8px 0 14px}
+.ch-slogan{font-size:12px;color:#0E7C71;letter-spacing:2px}
+.ch-welcome{font-size:22px;font-weight:800;color:#16332C;margin:6px 0 4px}
+.ch-welcome span{display:block;font-size:13px;font-weight:400;color:#6B7A70;margin-top:4px}
+.ch-more-btn{position:absolute;right:0;top:8px;min-height:44px;padding:0 14px;border:1px solid var(--g1line,#D8E8E3);background:#fff;border-radius:10px;color:#0E7C71;font-weight:700;cursor:pointer}
+.ch-more-panel{position:absolute;right:0;top:56px;z-index:2;background:#fff;border:1px solid var(--g1line,#D8E8E3);border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(14,39,33,.12);min-width:168px;text-align:left}
+.ch-more-panel[hidden]{display:none}
+.ch-more-panel button{display:block;width:100%;min-height:44px;border:none;background:none;text-align:left;padding:0 12px;border-radius:8px;color:#16332C;cursor:pointer;font-size:14px}
+.ch-more-panel button:hover{background:#EAF4EF}
+.ch-ob-hd{font-size:14px;font-weight:700;color:#16332C;margin:6px 0 8px}
+.ch-ob-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--g1line,#D8E8E3);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px;color:#33453E}
+.ch-step{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#EAF4EF;color:#0E7C71;font-size:12px;font-weight:700;flex:0 0 auto}
+.ch-step.done{background:#0E7C71;color:#fff}
+.ch-ob-btn{margin-left:auto;min-height:36px;padding:0 10px;border:1px solid #0E7C71;background:#fff;color:#0E7C71;border-radius:8px;cursor:pointer;font-size:12px}
+.ch-grp-t{font-size:13px;font-weight:700;color:#6B7A70;margin:16px 0 8px}
+.ch-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ch-card{min-height:72px;border:1px solid var(--g1line,#D8E8E3);background:#fff;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:#16332C}
+.ch-card:hover{border-color:#0E7C71;background:#F0FAF7}
+.ch-card-t{font-size:14px;font-weight:700;line-height:1.35}
+.ch-card-s{font-size:11px;color:#7A8B82;line-height:1.35}
+.ch-brief{margin:18px 0;background:#fff;border:1px solid #0E7C71;border-radius:12px;padding:14px}
+.ch-brief[hidden]{display:none}
+.ch-brief-hd{font-size:16px;font-weight:800;color:#0E7C71}
+.ch-brief-sub{font-size:12px;color:#7A8B82;margin:4px 0 10px}
+.ch-brief-body{font-size:13px;color:#33453E;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.ch-brief-note{font-size:11px;color:#B45309;margin:10px 0}
+.ch-brief-acts{display:flex;gap:8px}
+.ch-jump,.ch-close{min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;font-weight:700}
+.ch-jump{border:none;background:#0E7C71;color:#fff}
+.ch-close{border:1px solid var(--g1line,#D8E8E3);background:#fff;color:#33453E}
+.ch-foot{position:sticky;bottom:0;background:linear-gradient(transparent,#F6FAF9 30%);padding:12px 0;text-align:center}
+.ch-brief-btn{min-height:48px;padding:0 20px;border:none;background:#0E7C71;color:#fff;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
+.ch-note{display:block;font-size:11px;color:#7A8B82;margin-top:6px}
+.ch-fab{position:fixed;right:16px;bottom:20px;z-index:9001;min-height:48px;padding:0 18px;border:none;background:#0E7C71;color:#fff;border-radius:24px;font-weight:800;box-shadow:0 6px 18px rgba(14,124,113,.35);cursor:pointer}
+.ch-fab[hidden]{display:none}
+.ch-sec-t{font-size:13px;font-weight:800;color:#0E7C71;margin:14px 0 6px;padding-left:8px;border-left:3px solid #0E7C71}
+.ch-layer-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.ch-layer-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#33453E}
+.ch-layer-name{flex:0 0 42%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-layer-bar{flex:1 1 auto;height:10px;background:#EAF4EF;border-radius:6px;overflow:hidden;min-width:40px}
+.ch-layer-bar i{display:block;height:100%;border-radius:6px}
+.ch-layer-val{flex:0 0 auto;font-size:12px;font-weight:700;color:#0E7C71;white-space:nowrap}
+.ch-empty{font-size:13px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px 10px;margin:6px 0}
+.ch-tag-sum{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.ch-tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;line-height:1.5}
+.ch-tag-main{background:#E0F2FE;color:#075985;border:1px solid #BAE6FD}
+.ch-tag-sup{background:#FCE7F3;color:#9D174D;border:1px solid #FBCFE8}
+.ch-tag-desc{font-size:12px;color:#64748B;margin-left:6px}
+.ch-taglist{display:flex;flex-direction:column;gap:8px;margin:6px 0}
+.ch-tagrow{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:8px 10px}
+.ch-tagname{font-size:13px;font-weight:800;color:#1E293B;margin-bottom:5px}
+.ch-tagline{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ch-part{font-size:12px;color:#B45309;margin-top:5px}
+.ch-empty-inline{font-size:12px;color:#94A3B8}
+/* ===== chatHome V2 侧栏 2026-12-11 ===== */
+#chatHome.ch{display:flex;padding:0;overflow:hidden}
+/* ===== chatHome V3 主区（设计稿 V2 落地 + 真功能零丢失）2026-12-11 ===== */
+.chv3Stage{padding:26px 20px 8px;text-align:center}
+.chv3Hello{margin-bottom:4px}
+.chv3Eyebrow{font-size:11px;color:#0E7C71;font-weight:600;letter-spacing:2px;margin-bottom:12px}
+.chv3Title{font-size:30px;font-weight:500;color:#16332C;line-height:1.3}
+.chv3Title em{font-style:normal;color:#0E7C71}
+.chv3Sub{font-size:13px;color:#6B7A70;margin-top:10px}
+.chv3Seg{display:inline-flex;background:#EAF4EF;border-radius:999px;padding:4px;gap:2px;margin:20px 0 24px}
+.chv3Seg button{border:0;background:transparent;font-size:13px;color:#5B6B61;padding:9px 26px;border-radius:999px;cursor:pointer;min-height:40px;min-width:104px}
+.chv3Seg button.on{background:#fff;color:#0E7C71;font-weight:700;box-shadow:0 1px 3px rgba(16,60,52,.1)}
+.chv3Scenes{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
+.chv3Scene{position:relative;width:186px;min-height:150px;background:#fff;border:1px solid #D8E8E3;border-radius:16px;padding:18px 16px;text-align:left;cursor:pointer;transition:.2s;overflow:hidden;color:#16332C}
+.chv3Scene:hover{transform:translateY(-3px);border-color:#0E7C71;box-shadow:0 8px 28px rgba(16,60,52,.08)}
+.chv3Scene .chv3Go{position:absolute;right:15px;top:15px;font-size:14px;color:#D8E8E3;transition:.2s}
+.chv3Scene:hover .chv3Go{color:#0E7C71}
+.chv3Ic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;margin-bottom:14px}
+.chv3Scene.s1 .chv3Ic{background:#EAF4EF;color:#0E7C71}
+.chv3Scene.s2 .chv3Ic{background:#FBF4E8;color:#B6823A}
+.chv3Scene.s3 .chv3Ic{background:#EEF0FB;color:#5B63B8}
+.chv3Ic svg{width:24px;height:24px}
+.chv3Scene b{display:block;font-size:15px;font-weight:600;color:#16332C;margin-bottom:5px}
+.chv3Scene em{font-style:normal;font-size:11.5px;color:#7A8B82;line-height:1.5}
+.chv3Suggest{max-width:640px;margin:0 auto}
+.chv3Lb{font-size:11px;color:#88948F;margin-bottom:12px;letter-spacing:1px}
+.chv3Chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.chv3Chip{background:#fff;border:1px solid #D8E8E3;color:#3C4E49;font-size:12.5px;padding:9px 15px;border-radius:999px;cursor:pointer;min-height:36px;transition:.16s}
+.chv3Chip:hover{border-color:#0E7C71;color:#0E7C71;background:#F2F8F7}
+.chv3Index{padding:18px 20px 8px;border-top:1px solid var(--g1line,#D8E8E3);margin:14px 0 0}
+.chv3IndexHd{font-size:14px;font-weight:700;color:#16332C;margin-bottom:4px}
+.chv3IndexHd span{display:block;font-size:11.5px;font-weight:400;color:#7A8B82;margin-top:3px}
+.chv3Composer{position:sticky;bottom:0;z-index:2;width:min(720px,calc(100% - 40px));margin:0 auto 12px;background:var(--g1bg,#F6FAF9);padding-top:6px}
+.chv3Cbox{background:#fff;border:1px solid #D8E8E3;border-radius:18px;padding:12px 14px 8px;box-shadow:0 1px 2px rgba(16,60,52,.04),0 8px 28px rgba(16,60,52,.05)}
+.chv3Cbox:focus-within{border-color:#0E7C71}
+.chv3Cbox textarea{width:100%;border:0;outline:0;resize:none;font-family:inherit;font-size:14px;color:#16332C;line-height:1.6;min-height:44px;background:transparent}
+.chv3Cbox textarea::placeholder{color:#A8B2AD}
+.chv3Cbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.chv3Tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chv3Tools button{min-height:34px;padding:0 10px;border:1px solid #D8E8E3;border-radius:8px;background:#fff;color:#3C4E49;font-size:11.5px;cursor:pointer}
+.chv3Tools button:hover{background:#F2F8F7;border-color:#0E7C71;color:#0E7C71}
+.chv3Send{width:38px;height:38px;border-radius:10px;border:0;background:#0E7C71;color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.chv3Hint{text-align:center;font-size:11px;color:#88948F;margin-top:8px}
+.chv3MorePanel{position:absolute;right:24px;bottom:120px;top:auto}
+@media(max-width:920px){.chv3Stage{padding:18px 14px 6px}.chv3Title{font-size:26px}.chv3Composer{width:calc(100% - 24px)}.chv3Index{padding:14px 12px 6px}}
+@media(max-width:560px){.chv3Scene{width:100%;max-width:340px;min-height:0}.chv3Scenes{gap:10px}}
+.chSideV2{width:272px;flex:0 0 272px;background:#FCFDFC;border-right:1px solid var(--g1line,#D8E8E3);display:flex;flex-direction:column;min-height:0;z-index:2}
+.chSvTop{padding:16px 14px 0;flex:0 0 auto}
+.chSvBrand{display:flex;align-items:center;gap:10px;padding:2px 6px 16px}
+.chSvMark{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#0E7C71;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.chSvBt b{display:block;font-size:14px;font-weight:700;color:#16332C}
+.chSvBt em{display:block;font-style:normal;font-size:10.5px;color:#7A8B82;margin-top:2px}
+.chSvNew{width:100%;min-height:44px;border:none;border-radius:10px;background:#0E7C71;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.chSvNew:hover{background:#0A5D55}
+.chSvQuick{margin-top:9px;width:100%;min-height:56px;display:flex;align-items:center;gap:9px;padding:7px 10px;background:#FBF4E8;border:1px solid #EEDFBF;border-radius:11px;cursor:pointer;text-align:left}
+.chSvQuick:hover{background:#F7EDDA}
+.chSvQi{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center}
+.chSvQt{flex:1;min-width:0}
+.chSvQt b{display:block;font-size:12.5px;font-weight:700;color:#16332C}
+.chSvQt em{display:block;font-style:normal;font-size:10.5px;color:#8A7450;margin-top:2px}
+.chSvQa{color:#B6823A;font-size:16px;flex:0 0 auto}
+.chSvScroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 14px 10px;scrollbar-width:thin}
+.chSvG{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#7A8B82;padding:15px 8px 6px}
+.chSvDemo{font-size:9.5px;font-weight:500;color:#9A8462;background:#FBF4E8;border-radius:4px;padding:1px 5px}
+.chSvItem{display:block;width:100%;min-height:44px;line-height:44px;padding:0 10px;border:none;background:transparent;border-radius:9px;text-align:left;font-size:13px;color:#33453E;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chSvItem:hover{background:#EAF4EF}
+.chSvItem.on{background:#E7F2F0;color:#0A5D55;font-weight:700}
+.chSvProg{padding:2px 10px 8px;font-size:11px;color:#0A5D55;font-weight:700}
+.chSvTrack{display:block;height:5px;border-radius:99px;background:#E8EFEC;margin-top:6px;overflow:hidden}
+.chSvTrack i{display:block;height:100%;width:0;border-radius:99px;background:#0E7C71;transition:width .25s}
+.chSvTask{display:flex;align-items:flex-start;gap:8px;width:100%;min-height:46px;padding:7px 10px;border:none;background:transparent;border-radius:9px;cursor:pointer;text-align:left}
+.chSvTask:hover{background:#EAF4EF}
+.chSvTst{width:15px;height:15px;flex:0 0 15px;margin-top:2px;border-radius:50%;border:1.5px solid #B6C4BE;color:#7A8B82;font-size:10px;line-height:12px;text-align:center}
+.chSvTst.done{background:#2E7D5B;border-color:#2E7D5B;color:#fff}
+.chSvTst.doing{border-color:#B6823A;color:#B6823A}
+.chSvTb{flex:1;min-width:0}
+.chSvTb b{display:block;font-size:12px;font-weight:600;color:#16332C;line-height:1.35}
+.chSvTb em{display:block;font-style:normal;font-size:10.5px;color:#7A8B82;margin-top:2px;line-height:1.35}
+.chSvTx{font-size:11px;color:#0E7C71;flex:0 0 auto;align-self:center}
+.chSvScore{border-bottom:1px solid var(--g1line,#D8E8E3)}
+.chSvScore:last-child{border-bottom:none}
+.chSvScore summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:7px 10px;cursor:pointer;list-style:none}
+.chSvScore summary::-webkit-details-marker{display:none}
+.chSvScore summary:hover{background:#EAF4EF}
+.chSvSn{flex:1;min-width:0;font-size:12px;font-weight:600;color:#16332C}
+.chSvSv{font-size:12px;font-weight:700;color:#0A5D55;font-variant-numeric:tabular-nums}
+.chSvSv.none{color:#7A8B82;font-weight:400}
+.chSvSa{color:#7A8B82;transition:.2s}
+.chSvScore[open] .chSvSa{transform:rotate(90deg)}
+.chSvSbody{padding:0 10px 10px 33px}
+.chSvSdesc{font-size:10.5px;color:#7A8B82;line-height:1.5;margin-bottom:7px}
+.chSvMicro{display:flex;gap:4px;align-items:flex-end;height:20px;margin-bottom:7px}
+.chSvMicro i{flex:1;background:#EAF4EF;border-radius:3px 3px 0 0;position:relative;overflow:hidden;min-width:0}
+.chSvMicro i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h);background:#0E7C71;opacity:.8}
+.chSvMicro em{font-style:normal;font-size:10px;color:#7A8B82;white-space:nowrap;margin-left:3px;align-self:center}
+.chSvLink{display:inline-flex;align-items:center;min-height:30px;border:none;background:transparent;color:#0A5D55;font-size:11px;cursor:pointer;padding:0}
+.chSvLink:hover{text-decoration:underline}
+.chSvDemoNote{font-size:10px;color:#9A8462;line-height:1.5;padding:8px 10px 2px}
+.chSvFoot{width:100%;display:flex;align-items:center;min-height:44px;padding:0 10px;border:none;border-top:1px solid var(--g1line,#D8E8E3);background:transparent;font-size:12px;color:#7A8B82;cursor:pointer;flex:0 0 auto}
+.chMainV2{flex:1;min-width:0;overflow-y:auto;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+.chTopV2{height:48px;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;gap:12px;flex:0 0 auto}
+.chTopSlogan{font-size:11px;color:#B6823A}
+.chMenuV2{display:none;width:44px;height:44px;border:none;background:transparent;border-radius:9px;color:#33453E;font-size:19px;cursor:pointer;margin-right:auto}
+.chMenuV2:hover{background:#EAF4EF}
+.chSvScrim{display:none;position:fixed;inset:0;background:rgba(12,32,28,.35);z-index:1}
+.chSvScrim.show{display:block}
+.chSideV2.open{transform:translateX(0)}
+@media(max-width:920px){
+  .chSideV2{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .24s ease;z-index:3;box-shadow:8px 0 30px rgba(14,39,33,.12)}
+  .chMenuV2{display:flex}
+  #chatHome.ch{padding:0}
+  .chTopV2{padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){.chSideV2,.chSvTrack i,.chSvSa{transition:none!important}}
+</style>
+<div id="chatHome" class="ch" role="main" aria-label="询易宝对话首页">
+  <aside class="chSideV2" id="chSideV2" aria-label="侧边导航">
+    <div class="chSvTop">
+      <div class="chSvBrand"><span class="chSvMark">询</span><span class="chSvBt"><b>询祐阁</b><em>询易宝 · 家庭健康赋能</em></span></div>
+      <button type="button" class="chSvNew" onclick="chatHomeShow()">＋ 新的对话</button>
+      <button type="button" class="chSvQuick" id="chSvQuick" onclick="chatHomeTest()">
+        <span class="chSvQi">⚡</span><span class="chSvQt"><b>快测 · 34 项自查</b><em>约 3 分钟，先看清当下状态</em></span><span class="chSvQa">›</span>
+      </button>
+    </div>
+    <div class="chSvScroll" id="chSvScroll">
+      <div class="chSvG">工作台</div>
+      <button type="button" class="chSvItem on" onclick="chatHomeShow()">对话首页</button>
+      <button type="button" class="chSvItem" id="chSvProfile" onclick="chatHomeProfile()">个人资料</button>
+      <button type="button" class="chSvItem" id="chSvFamily" onclick="chatHomeFamily()">家庭档案</button>
+      <button type="button" class="chSvItem" onclick="chatHomeJump()">我的报告</button>
+      <div class="chSvG">任务及进度 <span class="chSvDemo" id="chSvTaskDemo">示例</span></div>
+      <div class="chSvProg"><span id="chSvProgNum">0 / 5 已完成</span><span class="chSvTrack"><i id="chSvProgBar"></i></span></div>
+      <div id="chSvTasks"></div>
+      <div class="chSvG">能量场得分</div>
+      <div class="chSvScores" id="chSvScores"></div>
+      <div class="chSvDemoNote">进度与分值来自你已完成的测评；未测项明确提示，不推算、不补齐、不编造。</div>
+      <div class="chSvG">最近对话</div>
+      <div class="chSvItem" id="chSvRecent">暂无最近对话</div>
+    </div>
+    <button type="button" class="chSvFoot" onclick="chV2GoSetting()">设置</button>
+  </aside>
+  <div class="chMainV2">
+    <div class="chTopV2">
+      <button type="button" class="chMenuV2" id="chMenuV2" onclick="chV2Drawer(true)" aria-label="打开侧边导航" aria-controls="chSideV2" aria-expanded="false">☰</button>
+      <span class="chTopSlogan">询健康之道 · 祐生命之光</span>
+    </div>
+  <section class="chv3Stage">
+    <div class="chv3Hello">
+      <div class="chv3Eyebrow">F H E S · 家 庭 健 康 赋 能</div>
+      <h1 class="chv3Title" id="chv3Title">今天，想从<em>哪儿</em>聊起？</h1>
+      <p class="chv3Sub" id="chv3Sub">选一个入口，或者直接把你的状态说给我听。</p>
+    </div>
+    <div class="chv3Seg" id="chv3Seg">
+      <button type="button" class="on" data-mode="self" onclick="chv3Mode('self')">为我自己</button>
+      <button type="button" data-mode="family" onclick="chv3Mode('family')">为家人</button>
+    </div>
+    <div class="chv3Scenes">
+      <button type="button" class="chv3Scene s1" onclick="chv3Scene('tanwei')"><span class="chv3Go">→</span><span class="chv3Ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><circle cx="11" cy="11" r="2.6"/><path d="M16 16l4.5 4.5"/></svg></span><b>探微</b><em>快速看清当下的身心状态，出一份轻量报告。</em></button>
+      <button type="button" class="chv3Scene s2" onclick="chv3Scene('wendao')"><span class="chv3Go">→</span><span class="chv3Ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.6 16.6 10.4 13.4M13.6 10.6l3.8-3.2"/></svg></span><b>问道</b><em>顺着状态往下问，找到适合你的改善方向。</em></button>
+      <button type="button" class="chv3Scene s3" onclick="chv3Scene('weiyisheng')"><span class="chv3Go">→</span><span class="chv3Ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20a8 8 0 1 1 8-8"/><path d="M12 20c-3-3-3-7 0-11 3 4 3 8 0 11z"/><path d="M20 12h-3"/></svg></span><b>微壹生</b><em>完整的评估与档案，沉淀成可以带走的精报告。</em></button>
+    </div>
+    <div class="chv3Suggest"><div class="chv3Lb">你 也 许 想 聊</div><div class="chv3Chips" id="chv3Chips"></div></div>
+  </section>
+  <section class="ch-brief" id="chBrief" hidden aria-live="polite"></section>
+  <div class="chv3Composer">
+    <div class="chv3Cbox">
+      <textarea id="chv3Inp" rows="1" placeholder="说说你的状态，或选一个入口开始…" aria-label="对话输入框"></textarea>
+      <div class="chv3Cbar">
+        <div class="chv3Tools">
+          <button type="button" onclick="chatHomeTest()">34 项自查</button>
+          <button type="button" onclick="chatHomeMe()">直接测试</button>
+          <button type="button" onclick="chatHomeBrief()">报告摘要</button>
+          <button type="button" id="chMoreBtn" onclick="chatHomeMore()" aria-expanded="false">更多 ▾</button>
+        </div>
+        <button type="button" class="chv3Send" onclick="chv3Ask()" aria-label="发送">➤</button>
+      </div>
+    </div>
+    <div class="chv3Hint">按 Enter 发送 · 内容仅作生活化状态参考，不作诊断</div>
+  </div>
+  <section class="chv3Index" aria-label="34 项主题索引">
+    <div class="chv3IndexHd">34 项主题索引<span>点选任一项，直接进入对应分析；含系统自查与直接测评</span></div>
+  <section class="ch-index" aria-label="主题索引">
+    <div class="ch-grp-t">从最近困扰切入</div>
+    <div class="ch-cards" id="chGrp1"></div>
+    <div class="ch-grp-t">今天想从哪儿聊起</div>
+    <div class="ch-cards" id="chGrp2"></div>
+    <div class="ch-grp-t">你想拿到什么结果</div>
+    <div class="ch-cards" id="chGrp3"></div>
+    <div class="ch-grp-t">系统自查</div>
+    <div class="ch-cards" id="chGrp4"></div>
+  </section>
+  </section>
+  <div class="ch-more-panel chv3MorePanel" id="chMorePanel" hidden>
+    <button type="button" onclick="chatHomeGo('jiadao')">快查 · 34 项</button>
+    <button type="button" onclick="chatHomeGo('tanwei')">探微 · 三阶段</button>
+    <button type="button" onclick="chatHomeGo('wendao')">问道</button>
+    <button type="button" onclick="chatHomeGo('weiyisheng')">微壹生</button>
+    <button type="button" onclick="chatHomeGo('products')">能量站</button>
+    <button type="button" onclick="chatHomeGo('dashboard')">家主页</button>
+    <button type="button" id="chEnt" onclick="chatHomeGo('l3wb')">创业者</button>
+  </div>
+  </div>
+</div>
+<button type="button" id="chReturnFab" class="ch-fab" onclick="chatHomeShow()" hidden>返回对话</button>
 <div id="agDrawer" class="ag-drawer" hidden role="dialog" aria-modal="true" aria-label="FHES AI 助手">
   <div class="ag-drawer-mask" data-ag-close="1"></div>
   <section class="ag-drawer-panel" role="document">
@@ -26170,5 +26445,2235 @@ _responsiveCardifyBoot();
     </div>
   </section>
 </div>
+<script id="chScript">
+/* ===== FHES 对话首页 chatHome v1 (2026-12-10) ===== */
+var CH_TOPIC=null;
+var CH_G1=[{t:'睡不好',s:'作息 · 能量场'},{t:'孩子叛逆',s:'家道 · 亲子'},{t:'夫妻冷战',s:'家道 · 关系'},{t:'家里乱',s:'家道 · 空间'},{t:'心不定',s:'身心 · 三魂七魄'}];
+var CH_G2=[{t:'睡得香不香',s:'入睡快慢 · 深浅 · 梦多'},{t:'有没有精神',s:'日常精力 · 疲惫感'},{t:'心情顺不顺',s:'情绪起伏 · 松弛紧绷'},{t:'吃得香不香',s:'胃口 · 吃饭舒服'},{t:'压力大不大',s:'紧张 · 放松 · 节奏'},{t:'相处顺不顺',s:'人际交往 · 亲近疏远'},{t:'做事有没有劲',s:'行动 · 坚持 · 承诺'},{t:'日子有没有方向',s:'奔头 · 意义感'},{t:'身子骨结实吗',s:'换季适应 · 恢复快慢'}];
+var CH_G3=[{t:'看清这些不舒服是不是互相牵连',s:'看关联'},{t:'拿到一份带得走的报告',s:'出报告',brief:true},{t:'看清家里的生活状态共识',s:'看家庭'},{t:'判断事业与身体怎么平衡',s:'看平衡'},{t:'把状态交给顾问接着看',s:'找顾问'}];
+var CH_G4=[{t:'34 项异常特征自查',s:'系统自查',test:true},{t:'嫌费事？直接测试',s:'快速测评',test:true}];
+function chEsc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function chCard(item,grp){
+  var act=item.brief?'chatHomeBrief()':(item.test?'chatHomeTest()':'chatHomePick(this.dataset.topic,this.dataset.sub)');
+  return '<button type="button" class="ch-card" data-topic="'+chEsc(item.t)+'" data-sub="'+chEsc(item.s)+'" data-grp="'+grp+'" onclick="'+act+'"><span class="ch-card-t">'+chEsc(item.t)+'</span><span class="ch-card-s">'+chEsc(item.s)+'</span></button>';
+}
+function chatHomeRender(){
+  try{
+    var g1=document.getElementById('chGrp1');if(g1)g1.innerHTML=CH_G1.map(function(x){return chCard(x,'g1')}).join('');
+    var g2=document.getElementById('chGrp2');if(g2)g2.innerHTML=CH_G2.map(function(x){return chCard(x,'g2')}).join('');
+    var g3=document.getElementById('chGrp3');if(g3)g3.innerHTML=CH_G3.map(function(x){return chCard(x,'g3')}).join('');
+    var g4=document.getElementById('chGrp4');if(g4)g4.innerHTML=CH_G4.map(function(x){return chCard(x,'g4')}).join('');
+    chatHomeOnboard();
+  }catch(e){}
+}
+function chatHomeOnboard(){
+  var host=document.getElementById('chOnboard');if(!host)return;
+  var step='profile',infoDone=false;
+  try{var st=(typeof onboardState==='function')?onboardState():{step:'profile'};step=String(st.step||'profile')}catch(e){}
+  try{var u=(typeof curUser==='function')?curUser():null;infoDone=!!(u&&(u.name||u.birth||u.gender))}catch(e){}
+  var done=(step==='done');
+  function badge(isDone,n){return '<span class="ch-step'+(isDone?' done':'')+'">'+(isDone?'✓':n)+'</span>'}
+  var h='<div class="ch-ob-hd">先花一分钟，把基础信息备好</div>';
+  h+='<div class="ch-ob-row">'+badge(infoDone,'1')+'<span>个人信息</span><button type="button" class="ch-ob-btn" onclick="chatHomeProfile()">'+(infoDone?'查看':'去完善')+'</button></div>';
+  h+='<div class="ch-ob-row">'+badge(done,'2')+'<span>家庭信息</span><button type="button" class="ch-ob-btn" onclick="chatHomeFamily()">去维护</button></div>';
+  h+='<div class="ch-ob-row">'+badge(done,'3')+'<span>开始测评</span><button type="button" class="ch-ob-btn" onclick="chatHomeMe()">给我个人测</button><button type="button" class="ch-ob-btn" onclick="chatHomeFamilyTest()">给家庭测</button></div>';
+  host.innerHTML=h;
+}
+function chatHomeProfile(){try{closeModal();showBasicInfoForm('me')}catch(e){try{showProfileForm()}catch(e2){}}}
+function chatHomeFamily(){try{closeModal();showBasicInfoForm('me')}catch(e){}}
+function chatHomeMe(){try{chatHomeHide();l3Self()}catch(e){}}
+function chatHomeFamilyTest(){try{chatHomeHide();l3Family()}catch(e){}}
+function chatHomePick(topic,sub){
+  CH_TOPIC={topic:String(topic||''),sub:String(sub||'')};
+  try{
+    if(typeof AI_LLM_ON!=='undefined'&&AI_LLM_ON!==true){showToast('AI 解读暂未开放');return}
+    if(typeof fhesAgentOpen!=='function'){showToast('对话暂不可用');return}
+    fhesAgentOpen();
+    var ta=document.getElementById('aiChatIn');
+    if(ta){ta.value='我想聊聊：'+CH_TOPIC.topic+(CH_TOPIC.sub?('（'+CH_TOPIC.sub+'）'):'');try{ta.focus()}catch(e){}}
+  }catch(e){showToast('进入对话失败')}
+}
+function chatHomeTest(){try{chatHomeHide();goKuaiCha()}catch(e){showToast('打开自查失败')}}
+/* 顾问端双轴标签定稿码表（只读复刻，2026-12-10）：awareDim五层 + 六维码 + 卡点部位 */
+var CH_AWARE={sleep:'体',emotion:'觉',digestion:'体',stress:'环',bowel:'体',rhythm:'体',loneliness:'社'};
+var CH_A_LABEL={'体':'体层','觉':'觉层','行':'行层','社':'社层','环':'环层'};
+var CH_A_CODE={'体':'Y07','觉':'Y08','行':'Y09','社':'Y10','环':'Y11'};
+var CH_L_NAME={'Y07':'体层 · 收信号（最内）','Y08':'觉层 · 看见','Y09':'行层 · 选择','Y10':'社层 · 进入关系','Y11':'环层 · 沁淀回身体'};
+var CH_SUP={shi:'时',qi:'气',xing:'形',shen:'神',chang:'场',kong:'空'};
+var CH_PARTS={sleep:[],emotion:['下颌','颈部','胸部','臀部','双手','内部压力(肩)','咽喉区','心脏中心','恐惧中心','愤怒中心','内疚与羞耻','旧创伤中心'],energy:['内部压力(肩)','生存中心'],digestion:['腹部'],pain:['颈部','肩膀','腰部','膝盖'],respiration:['胸部','腰部','愤怒中心'],skin:[],metabolism:[],immunity:[],cognition:[],social:['下颌','双手','咽喉区','支援中心','拒绝中心','背叛中心'],motivation:['臀部','膝盖'],meaning:['内疚与羞耻'],diet:[],addiction:[],environment:[],stress:['肩膀','外部压力(肩)','生存中心'],seasonal:[],exercise:[],bowel:['腹部'],oral:[],nutrition:[],rhythm:[],weight:[],hair:[],headache:[],stamina:[],activity:[],substance:[],digital:[],loneliness:['心脏中心','支援中心','拒绝中心'],eye:[],posture:[],resilience:['外部压力(肩)','恐惧中心','旧创伤中心','背叛中心']};
+function chatHomeBrief(){
+  try{
+    var topic=(CH_TOPIC&&CH_TOPIC.topic)?CH_TOPIC.topic:'综合状态';
+    var host=document.getElementById('chBrief');if(!host)return;
+    var h='<div class="ch-brief-hd">轻报告摘要 · '+chEsc(topic)+'</div>';
+    h+='<div class="ch-brief-sub">以下标签来自FHES定稿体系与你已完成的自查；未做的项目不推断；非诊断，以完整报告为准。</div>';
+    /* 双轴标签：五层主轴(awareDim) + 六维补充轴(path) + 卡点部位(parts)，全部顾问端定稿码表；异常项来自客户端真实自查 */
+    var abn=[];
+    try{var a=(typeof memberAssessment==='function')?memberAssessment('me'):null;if(a&&a.abnormal&&a.abnormal.length)abn=a.abnormal}catch(e){}
+    var hitMain={},hitSup={},rows=[],skipped=0;
+    for(var i=0;i<abn.length;i++){
+      var it=abn[i];var sid=it&&it.id?it.id:'';
+      var aw=(typeof CH_AWARE==='object'&&CH_AWARE)?CH_AWARE[sid]:'';
+      if(!aw){skipped++;continue;}
+      var main=(typeof CH_A_LABEL==='object'&&CH_A_LABEL[aw])?CH_A_LABEL[aw]:aw;
+      var lname=(typeof CH_A_CODE==='object'&&CH_A_CODE[aw]&&typeof CH_L_NAME==='object')?CH_L_NAME[CH_A_CODE[aw]]:'';
+      /* 六维：causeChainOf 真源取 path[0]，映射中文单字标签 */
+      var sup='';
+      try{if(typeof causeChainOf==='function'){var ch=causeChainOf(sid);var p0=(ch&&ch.path&&ch.path[0])?ch.path[0]:'';if(p0&&typeof CH_SUP==='object'&&CH_SUP[p0])sup=CH_SUP[p0];}}catch(e){}
+      var parts=(typeof CH_PARTS==='object'&&CH_PARTS[sid])?CH_PARTS[sid]:[];
+      hitMain[main]=1;if(sup)hitSup[sup]=1;
+      var phtml=parts.length?('<div class="ch-part">卡点部位：'+chEsc(parts.join('、'))+'</div>'):'';
+      rows.push('<div class="ch-tagrow"><div class="ch-tagname">'+chEsc(it.name||sid)+'</div><div class="ch-tagline"><span class="ch-tag ch-tag-main">'+chEsc(main)+'</span>'+(lname?'<span class="ch-tag-desc">'+chEsc(lname)+'</span>':'')+(sup?'<span class="ch-tag ch-tag-sup">'+chEsc(sup)+'</span>':'')+'</div>'+phtml+'</div>');
+    }
+    var mains=Object.keys(hitMain),sups=Object.keys(hitSup);
+    h+='<div class="ch-sec-t">觉察主轴 · 五层（体 / 觉 / 行 / 社 / 环）</div>';
+    h+='<div class="ch-tag-sum">'+(mains.length?mains.map(function(x){return '<span class="ch-tag ch-tag-main">'+chEsc(x)+'</span>'}).join(''):'<span class="ch-empty-inline">暂无</span>')+'</div>';
+    h+='<div class="ch-sec-t">本源补充轴 · 六维（时 / 气 / 形 / 神 / 场 / 空）</div>';
+    h+='<div class="ch-tag-sum">'+(sups.length?sups.map(function(x){return '<span class="ch-tag ch-tag-sup">'+chEsc(x)+'</span>'}).join(''):'<span class="ch-empty-inline">暂无</span>')+'</div>';
+    h+='<div class="ch-sec-t">关注项 · 标签明细</div>';
+    if(rows.length){
+      h+='<div class="ch-taglist">'+rows.join('')+'</div>';
+      if(skipped)h+='<div class="ch-brief-sub">另有 '+skipped+' 项暂未纳入标签解释（未达定稿证据门槛），不推断、不编造。</div>';
+    }else{
+      h+='<div class="ch-empty">还没有可标注的关注项。完成 34 项自查后，这里会按关注项给出五层 / 六维标签；未达证据门槛的特征不会编造标签。</div>';
+    }
+    /* 进度快照 */
+    var snapshot='暂无可读取的进度数据';
+    try{if(typeof aiFactsSnapshot==='function')snapshot=aiFactsSnapshot()}catch(e){}
+    h+='<div class="ch-sec-t">当前进度</div><div class="ch-brief-body">'+chEsc(snapshot)+'</div>';
+    h+='<div class="ch-brief-note">本摘要按FHES定稿标签体系复述你已完成的自查关注项，未达门槛的项目不推断、不补齐；不含诊断或处方；完整解读请查看正式报告。</div>';
+    h+='<div class="ch-brief-acts"><button type="button" class="ch-jump" onclick="chatHomeJump()">查看完整报告</button><button type="button" class="ch-close" onclick="chatHomeBriefClose()">收起</button></div>';
+    host.innerHTML=h;host.hidden=false;
+    try{host.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
+  }catch(e){showToast('生成摘要失败')}
+}
+function chatHomeBriefClose(){var h=document.getElementById('chBrief');if(h){h.hidden=true;h.innerHTML=''}}
+function chatHomeJump(){
+  try{if(typeof fhesAgentClose==='function')fhesAgentClose();chatHomeHide();if(typeof switchHomeSub==='function')switchHomeSub('report');else if(typeof switchTab==='function')switchTab('dashboard');}
+  catch(e){try{switchTab('dashboard')}catch(e2){}}
+}
+var CH_MORE_OPEN=false;
+function chatHomeMore(){
+  CH_MORE_OPEN=!CH_MORE_OPEN;
+  var p=document.getElementById('chMorePanel');if(!p)return;
+  p.hidden=!CH_MORE_OPEN;
+  var b=document.getElementById('chMoreBtn');if(b)b.setAttribute('aria-expanded',CH_MORE_OPEN?'true':'false');
+}
+function chatHomeGo(tab){
+  try{chatHomeHide();if(typeof switchTab==='function')switchTab(tab)}catch(e){}
+}
+function chatHomeHide(){
+  var h=document.getElementById('chatHome');if(h)h.style.display='none';
+  var f=document.getElementById('chReturnFab');if(f)f.hidden=false;
+}
+function chatHomeShow(){
+  var h=document.getElementById('chatHome');if(h)h.style.display='';
+  var f=document.getElementById('chReturnFab');if(f)f.hidden=true;
+  try{window.scrollTo({top:0})}catch(e){}
+}
+function chatHomeBoot(){
+  var h=document.getElementById('chatHome');if(!h)return;
+  chatHomeRender();
+  try{var ent=document.getElementById('chEnt');if(ent&&typeof roleNavVisible==='function'&&roleNavVisible('entrepreneur')===false)ent.style.display='none'}catch(e){}
+  var logged=false;try{logged=!!(typeof curUser==='function'&&curUser())}catch(e){}
+  if(!logged){h.style.display='none';var f0=document.getElementById('chReturnFab');if(f0)f0.hidden=true;return}
+  chatHomeShow();
+}
+/* 登录后落地：doLogin 走 location.reload，reload 后 boot 自然显示；
+   另监听可能的无刷新登录（auth 容器隐藏）兜底 */
+try{
+  chatHomeBoot();
+  (function(){var n=0;var t=setInterval(function(){try{var h=document.getElementById('chatHome');if(h&&h.style.display==='none'){var logged=!!(typeof curUser==='function'&&curUser());if(logged){chatHomeBoot();clearInterval(t);return}}}catch(e){}if(++n>40)clearInterval(t)},1500)})();
+}catch(e){}
+</script>
+<!-- ===== chatHome V2 侧栏渲染（真实数据驱动，不改 chScript 函数体）2026-12-11 ===== -->
+<div class="chSvScrim" id="chSvScrim" onclick="chV2Drawer(false)"></div>
+<script id="chV2Script">
+/* chV2 侧栏：任务进度 + 能量场得分，全部读客户端真实数据；无数据明确提示，不推算不编造 */
+function chV2Esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function chV2Drawer(open){
+  var sd=document.getElementById('chSideV2');if(!sd)return;
+  if(open)sd.classList.add('open');else sd.classList.remove('open');
+  var sc=document.getElementById('chSvScrim');if(sc)sc.classList.toggle('show',!!open);
+  var b=document.getElementById('chMenuV2');if(b)b.setAttribute('aria-expanded',open?'true':'false');
+}
+function chV2GoSetting(){try{chV2Drawer(false);chV2Go('setting')}catch(e){}}
+function chV2Go(tab){try{chatHomeHide();if(typeof switchTab==='function')switchTab(tab)}catch(e){}}
+function chV2TaskDone(key){
+  try{
+    if(key==='profile'){var u=(typeof curUser==='function')?curUser():null;return !!(u&&(u.name||u.birth||u.gender))}
+    if(key==='family'){var st=(typeof onboardState==='function')?onboardState():{};return st.step==='done'}
+    if(key==='assess'){var a=(typeof memberAssessment==='function')?memberAssessment('me'):null;return !!(a&&a.abnormal&&a.abnormal.length)}
+    if(key==='tanwei'){var t=(typeof memberTanwei==='function')?memberTanwei('me'):null;return !!t}
+  }catch(e){}
+  return false;
+}
+function chV2Tasks(){
+  var defs=[
+    {k:'profile',n:'个人信息',sub:'完善基础信息',act:'chatHomeProfile()',tx:'去完善'},
+    {k:'family',n:'家庭信息',sub:'维护家庭档案',act:'chatHomeFamily()',tx:'去维护'},
+    {k:'assess',n:'34 项快测',sub:'约 3 分钟看清状态',act:'chatHomeTest()',tx:'去测'},
+    {k:'tanwei',n:'探微测评',sub:'生成五层 / 六维数据',act:'chatHomeMe()',tx:'去测'},
+    {k:'invite',n:'邀请家人测评',sub:'聚合家庭能量场',act:'chatHomeFamilyTest()',tx:'邀请'}
+  ];
+  var done=0,h='';
+  for(var i=0;i<defs.length;i++){
+    var d=defs[i],isDone=(d.k==='invite')?false:chV2TaskDone(d.k);
+    if(isDone)done++;
+    var cls=isDone?'done':(d.k==='assess'?'doing':'');
+    var icon=isDone?'✓':(d.k==='assess'?'◐':'○');
+    var tx=isDone?'已完':d.tx;
+    var sub=isDone?('已完成 · 可查看'):d.sub;
+    h+='<button type="button" class="chSvTask" onclick="'+d.act+'"><span class="chSvTst '+cls+'">'+icon+'</span><span class="chSvTb"><b>'+chV2Esc(d.n)+'</b><em>'+chV2Esc(sub)+'</em></span><span class="chSvTx">'+tx+'</span></button>';
+  }
+  var host=document.getElementById('chSvTasks');if(host)host.innerHTML=h;
+  var num=document.getElementById('chSvProgNum');if(num)num.textContent=done+' / 5 已完成';
+  var bar=document.getElementById('chSvProgBar');if(bar)bar.style.width=(done*20)+'%';
+}
+function chV2Micro(vals,names){
+  var h='<div class="chSvMicro">';
+  for(var i=0;i<vals.length;i++)h+='<i style="--h:'+Math.max(0,Math.min(100,vals[i]))+'%"></i>';
+  h+='<em>'+chV2Esc(names)+'</em></div>';
+  return h;
+}
+function chV2Scores(){
+  var h='';
+  /* 五层：layerScore 真实六根聚合；无数据提示去测 */
+  var ls=null;
+  try{if(typeof layerScore==='function')ls=layerScore('me')}catch(e){}
+  if(ls&&ls.scores){
+    var keys=['body','sense','action','social','balance'];
+    var nm={body:'体',sense:'觉',action:'行',social:'社',balance:'环'};
+    var vals=keys.map(function(k){var v=Number(ls.scores[k]||0);return Math.round(v/(k==='balance'?30:15)*100)});
+    h+='<details class="chSvScore" open><summary><span class="chSvSn">五层能量场</span><span class="chSvSv">'+chV2Esc(ls.total)+' 分</span><span class="chSvSa">›</span></summary><div class="chSvSbody"><div class="chSvSdesc">体 / 觉 / 行 / 社 / 环 · 六根体感实测聚合，环层 30 分制、其余 15 分制。</div>'+chV2Micro(vals,'体 觉 行 社 环')+'<button type="button" class="chSvLink" onclick="chatHomeBrief()">如何获得 →</button></div></details>';
+  }else{
+    h+='<details class="chSvScore"><summary><span class="chSvSn">五层能量场</span><span class="chSvSv none">未测评</span><span class="chSvSa">›</span></summary><div class="chSvSbody"><div class="chSvSdesc">需完成六根体感 / 探微测评后聚合，暂不预估。</div><button type="button" class="chSvLink" onclick="chatHomeMe()">去测评 →</button></div></details>';
+  }
+  /* 六维：memberTanwei('me').indices 真实分值 */
+  var tw=null;
+  try{if(typeof memberTanwei==='function')tw=memberTanwei('me')}catch(e){}
+  var idx=(tw&&tw.indices)?tw.indices:null;
+  if(idx&&idx.length){
+    var vals2=idx.map(function(x){var sc=Number(x.score||0);return Math.round(sc)});
+    var names2=idx.map(function(x){return chV2Esc(x.name||'')}).join(' ');
+    h+='<details class="chSvScore"><summary><span class="chSvSn">六维本源</span><span class="chSvSv">'+idx.length+' 维</span><span class="chSvSa">›</span></summary><div class="chSvSbody"><div class="chSvSdesc">时 / 气 / 形 / 神 / 场 / 空 · 探微六指数真实分值。</div>'+chV2Micro(vals2,names2)+'<button type="button" class="chSvLink" onclick="chatHomeBrief()">如何获得 →</button></div></details>';
+  }else{
+    h+='<details class="chSvScore"><summary><span class="chSvSn">六维本源</span><span class="chSvSv none">未测评</span><span class="chSvSa">›</span></summary><div class="chSvSbody"><div class="chSvSdesc">需完成探微测评后读取六指数，暂不预估。</div><button type="button" class="chSvLink" onclick="chatHomeMe()">去测评 →</button></div></details>';
+  }
+  /* 家庭能量场：需家庭成员各自测评聚合，恒提示 + 邀请 */
+  h+='<details class="chSvScore"><summary><span class="chSvSn">家庭能量场</span><span class="chSvSv none">需家人测评</span><span class="chSvSa">›</span></summary><div class="chSvSbody"><div class="chSvSdesc">需家庭成员各自完成测评后聚合，不做单人推算。</div><button type="button" class="chSvLink" onclick="chatHomeFamilyTest()">邀请家人完成 →</button></div></details>';
+  var host=document.getElementById('chSvScores');if(host)host.innerHTML=h;
+}
+function chV2Render(){
+  try{chV2Tasks()}catch(e){}
+  try{chV2Scores()}catch(e){}
+  /* 未登录不显示侧栏内容（与 chatHomeBoot 登录闸一致） */
+  var logged=false;try{logged=!!(typeof curUser==='function'&&curUser())}catch(e){}
+  var sd=document.getElementById('chSideV2');if(sd)sd.style.display=logged?'':'none';
+}
+function chV2Boot(){
+  chV2Render();
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')chV2Drawer(false)});
+  /* 登录闸轮询：登录后补渲染（doLogin reload 后 boot 自然跑；无刷新兜底） */
+  var n=0,t=setInterval(function(){
+    try{var logged=!!(typeof curUser==='function'&&curUser());if(logged){chV2Render();clearInterval(t);return}}catch(e){}
+    if(++n>40)clearInterval(t)
+  },1500);
+}
+try{chV2Boot()}catch(e){}
+</script>
+<script id="chV3Script">
+/* chatHome V3 主区：只做视图与入口编排，全部接回 chScript 既有真函数；四组索引卡保留不动 */
+var CH_V3_MODE='self';
+var CH_V3_CHIPS=[{t:'睡不好，总是醒',s:'作息 · 能量场'},{t:'心里总是不踏实',s:'身心 · 三魂七魄'},{t:'孩子叛逆',s:'家道 · 亲子'},{t:'夫妻冷战',s:'家道 · 关系'},{t:'家里乱、心也乱',s:'家道 · 空间'}];
+function chv3Mode(mode){
+  CH_V3_MODE=(mode==='family')?'family':'self';
+  try{
+    var seg=document.getElementById('chv3Seg');
+    if(seg)[].forEach.call(seg.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute('data-mode')===CH_V3_MODE)});
+    var t=document.getElementById('chv3Title'),sub=document.getElementById('chv3Sub');
+    if(t)t.innerHTML=(CH_V3_MODE==='family')?'想为<em>家里人</em>聊点什么？':'今天，想从<em>哪儿</em>聊起？';
+    if(sub)sub.textContent=(CH_V3_MODE==='family')?'先想想这位家人是谁，再选一个入口慢慢说。':'选一个入口，或者直接把你的状态说给我听。';
+  }catch(e){}
+  try{showToast(CH_V3_MODE==='family'?'已切换：为家人':'已切换：为我自己')}catch(e){}
+}
+function chv3Scene(tab){
+  if(CH_V3_MODE==='family'){try{showToast('已进入家人视角，进入测评后请选择对应家人')}catch(e){}}
+  try{chatHomeGo(tab)}catch(e){}
+}
+function chv3Ask(){
+  var ta=document.getElementById('chv3Inp');var t=(ta&&ta.value||'').trim();
+  if(!t){try{showToast('说说你的状态吧')}catch(e){};return}
+  try{
+    if(typeof AI_LLM_ON!=='undefined'&&AI_LLM_ON!==true){showToast('AI 解读暂未开放');return}
+    if(typeof fhesAgentOpen!=='function'){showToast('对话暂不可用');return}
+    if(ta)ta.value='';
+    fhesAgentOpen();
+    var ai=document.getElementById('aiChatIn');
+    if(ai){ai.value=t;try{ai.focus()}catch(e){}}
+  }catch(e){try{showToast('进入对话失败')}catch(e2){}}
+}
+function chv3Render(){
+  var host=document.getElementById('chv3Chips');if(!host)return;
+  var h='';
+  for(var i=0;i<CH_V3_CHIPS.length;i++){
+    var c=CH_V3_CHIPS[i];
+    h+='<button type="button" class="chv3Chip" data-topic="'+chEsc(c.t)+'" data-sub="'+chEsc(c.s)+'" onclick="chatHomePick(this.dataset.topic,this.dataset.sub)">'+chEsc(c.t)+'</button>';
+  }
+  host.innerHTML=h;
+}
+function chv3Boot(){
+  chv3Render();
+  try{var ta=document.getElementById('chv3Inp');if(ta)ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();chv3Ask()}})}catch(e){}
+}
+try{chv3Boot()}catch(e){}
+</script>
+<style id="chFlowCss">
+/* 对话入口 A 路线 · 快评入口层 2026-12-11 */
+.chqMask{position:fixed;inset:0;z-index:9000;background:rgba(10,32,28,.42);display:flex;align-items:flex-end;justify-content:center}
+.chqSheet{width:min(480px,100%);background:var(--g1bg,#fff);border-radius:18px 18px 0 0;padding:20px 20px 24px;box-shadow:0 -8px 40px rgba(16,60,52,.18);font-family:inherit;color:#16332C}
+.chqHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.chqHd b{font-size:17px;font-weight:600}
+.chqX{border:0;background:transparent;font-size:22px;color:#7A8B82;cursor:pointer;line-height:1;padding:4px 8px}
+.chqSub{font-size:12.5px;color:#7A8B82;margin-bottom:16px}
+.chqSecT{font-size:13px;font-weight:600;color:#0E7C71;margin:14px 0 7px}
+.chqRow{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid #D8E8E3;border-radius:11px;padding:10px 12px;margin-bottom:8px}
+.chqNum{width:22px;height:22px;border-radius:50%;background:#EAF4EF;color:#0E7C71;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:600}
+.chqRow p{font-size:12.5px;color:#3C4E49;line-height:1.6}
+.chqRow p b{color:#16332C}
+.chqRel{background:#FBF4E8;border:1px solid #EBD9B8;border-radius:11px;padding:11px 12px;margin:12px 0}
+.chqRel .t{font-size:12.5px;font-weight:600;color:#8A6222;margin-bottom:7px}
+.chqRel label{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#5C4A2A;margin:5px 0;cursor:pointer;min-height:26px}
+.chqRel input{width:16px;height:16px;accent-color:#0E7C71}
+.chqBtns{display:flex;gap:10px;margin-top:18px}
+.chqGo{flex:1;border:0;border-radius:11px;background:#0E7C71;color:#fff;font-size:14px;font-weight:600;padding:13px;cursor:pointer;min-height:46px}
+.chqSkip{border:1px solid #D8E8E3;border-radius:11px;background:#fff;color:#5B6B61;font-size:13px;padding:13px 16px;cursor:pointer;min-height:46px}
+.chqHint{font-size:11px;color:#88948F;text-align:center;margin-top:11px;line-height:1.6}
+.chqTopics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chqTopic{border:1px solid #D8E8E3;border-radius:999px;background:#fff;color:#3C4E49;font-size:12.5px;padding:9px 14px;cursor:pointer;min-height:38px}
+.chqTopic:hover{border-color:#0E7C71;color:#0E7C71;background:#F2F8F7}
+.chqPick{display:block;width:100%;text-align:left;border:1.5px solid #D8E8E3;border-radius:13px;background:#fff;padding:13px 14px;margin-bottom:10px;cursor:pointer;font-family:inherit;min-height:62px}
+.chqPick:hover{border-color:#0E7C71;background:#F7FBFA}
+.chqPick.b{border-color:#EBD9B8;background:#FFFDF8}
+.chqPick.b:hover{border-color:#C99A47;background:#FBF4E8}
+.chqPick .t{font-size:14px;font-weight:600;color:#16332C;display:block;margin-bottom:3px}
+.chqPick .t em{font-style:normal;font-size:11px;font-weight:500;color:#0E7C71;background:#EAF4EF;border-radius:6px;padding:2px 7px;margin-left:6px}
+.chqPick.b .t em{color:#8A6222;background:#FBF4E8}
+.chqPick .d{font-size:12px;color:#6B7B74;line-height:1.5;display:block}
+@media(max-width:560px){.chqSheet{padding:16px 15px 20px}.chqGo,.chqSkip{min-height:44px}.chqPick{min-height:60px}}
+</style>
+<div id="chQuickLayer" hidden></div>
+<script id="chFlowScript">
+/* 对话入口 A 路线：关键词识别 → 快评入口层 → 现成真题问卷；后定义覆盖旧入口 */
+var CH_TOPIC_SID={sleep:'S01',emotion:'S02',energy:'S03',digestion:'S04',pain:'S05',respiration:'S06',skin:'S07',metabolism:'S08',immunity:'S09',cognition:'S10',social:'S11',motivation:'S12',meaning:'S13',diet:'S14',addiction:'S15',environment:'S16',stress:'S17',seasonal:'S18',exercise:'S19',bowel:'S20',oral:'S21',nutrition:'S22',rhythm:'S23',weight:'S24',hair:'S25',headache:'S26',stamina:'S27',activity:'S28',substance:'S29',digital:'S30',loneliness:'S31',eye:'S32',posture:'S33',resilience:'S34'};
+var CH_KW=[
+  {k:'睡眠',sid:'S01'},{k:'睡不好',sid:'S01'},{k:'失眠',sid:'S01'},{k:'入睡',sid:'S01'},{k:'易醒',sid:'S01'},{k:'多梦',sid:'S01'},
+  {k:'情绪',sid:'S02'},{k:'焦虑',sid:'S02'},{k:'情绪波动',sid:'S02'},
+  {k:'精力',sid:'S03'},{k:'疲惫',sid:'S03'},{k:'没劲',sid:'S03'},
+  {k:'消化',sid:'S04'},{k:'胃',sid:'S04'},{k:'胃口',sid:'S04'},
+  {k:'疼',sid:'S05'},{k:'痛',sid:'S05'},
+  {k:'呼吸',sid:'S06'},{k:'皮肤',sid:'S07'},{k:'代谢',sid:'S08'},{k:'免疫',sid:'S09'},
+  {k:'孩子',sid:'S02'},{k:'叛逆',sid:'S02'},{k:'夫妻',sid:'S11'},{k:'冷战',sid:'S11'},{k:'家里乱',sid:'S16'},
+  {k:'压力',sid:'S17'},{k:'工作',sid:'S17'},{k:'孤独',sid:'S31'},{k:'社交',sid:'S11'},
+  {k:'作息',sid:'S23'},{k:'日新',sid:'S23'}
+];
+var CH_QUICK_REL={S01:['S03','S04'],S02:['S11','S23'],S03:['S01','S27'],S04:['S01','S20'],S17:['S01','S03']};
+var CH_QUICK_SID='';
+function chQuickName(sid){
+  try{if(typeof specName==='function'){var n=specName(sid);if(n)return n}}catch(e){}
+  try{if(typeof BC_ITEM_NAME==='object'&&CODE_TO_SID){for(var s in CODE_TO_SID){if(CODE_TO_SID[s]===sid&&BC_ITEM_NAME[s])return BC_ITEM_NAME[s]}}}catch(e){}
+  return sid;
+}
+function chQuickChain(sid){
+  try{if(typeof chainNameOfSid==='function'&&typeof chainKeyOfSid==='function'){var k=chainKeyOfSid((CODE_TO_SID&&CODE_TO_SID[sid])||sid);if(k&&typeof CHAIN6==='object'){for(var i=0;i<CHAIN6.length;i++){if(CHAIN6[i].k===k)return CHAIN6[i].n||''}}}}catch(e){}
+  return 'FHES 关联链';
+}
+function chMatchTopic(text){
+  var t=String(text||'').trim();if(!t)return '';
+  for(var i=0;i<CH_KW.length;i++){if(t.indexOf(CH_KW[i].k)>=0)return CH_KW[i].sid}
+  return '';
+}
+function chQuickOpen(sid){
+  CH_QUICK_SID=sid||'';
+  var layer=document.getElementById('chQuickLayer');if(!layer)return;
+  var name=chQuickName(CH_QUICK_SID),chain=chQuickChain(CH_QUICK_SID);
+  var rel=(typeof CH_QUICK_REL==='object'&&CH_QUICK_REL[CH_QUICK_SID])?CH_QUICK_REL[CH_QUICK_SID]:[];
+  var h='<div class="chqMask" onclick="if(event.target===this)chQuickClose()"><div class="chqSheet">';
+  h+='<div class="chqHd"><b>针对「'+chEsc(name)+'」，你想怎么进行？</b><button type="button" class="chqX" onclick="chQuickClose()" aria-label="关闭">×</button></div>';
+  h+='<div class="chqSub">两种方式都用 FHES 定稿题库，不是自由聊天。按你想要的结果选一个。</div>';
+  h+='<button type="button" class="chqPick a" onclick="chQuickStart()"><span class="t">快速看清<em>约 3 分钟</em></span><span class="d">前后置专项快评：先记状态本身，再看它带来了什么，直接给结构化结论。</span></button>';
+  h+='<button type="button" class="chqPick b" onclick="chQuickReport()"><span class="t">完整报告<em>逐句作答</em></span><span class="d">逐题问卷 → 五层六维报告 → 方案建议；想要一份可留存的报告选这个。</span></button>';
+  if(rel.length){
+    h+='<div class="chqRel"><div class="t">选「快速看清」时可顺带补测 · '+chEsc(chain)+'（可跳过）</div>';
+    for(var i=0;i<rel.length;i++){h+='<label><input type="checkbox" checked data-cq="'+chEsc(rel[i])+'">'+chEsc(chQuickName(rel[i]))+'</label>'}
+    h+='</div>';
+  }
+  h+='<div class="chqBtns"><button type="button" class="chqSkip" onclick="chQuickTopics()">换个主题</button></div>';
+  h+='<div class="chqHint">不诊断、不病机、不处方；未测项目不推断、不补齐</div>';
+  h+='</div></div>';
+  layer.innerHTML=h;layer.hidden=false;
+}
+function chQuickClose(){var l=document.getElementById('chQuickLayer');if(l){l.innerHTML='';l.hidden=true}}
+function chQuickTopics(){
+  var names=[['S01','睡不好'],['S02','情绪波动'],['S03','精力透支'],['S04','消化不适'],['S11','关系相处'],['S17','压力']];
+  var layer=document.getElementById('chQuickLayer');if(!layer)return;
+  var h='<div class="chqMask" onclick="if(event.target===this)chQuickClose()"><div class="chqSheet">';
+  h+='<div class="chqHd"><b>想先看清哪一项？</b><button type="button" class="chqX" onclick="chQuickClose()" aria-label="关闭">×</button></div>';
+  h+='<div class="chqSub">选一个入口，进入结构化快评（非自由聊天）。</div><div class="chqTopics">';
+  for(var i=0;i<names.length;i++){h+='<button type="button" class="chqTopic" onclick="chQuickOpen(\''+names[i][0]+'\')">'+names[i][1]+'</button>'}
+  h+='</div><div class="chqHint">更多主题可在「快查 · 34 项」中查看</div></div></div>';
+  layer.innerHTML=h;layer.hidden=false;
+}
+function chQuickStart(){
+  var sid=CH_QUICK_SID;if(!sid){chQuickTopics();return}
+  var picked=[];
+  try{var layer=document.getElementById('chQuickLayer');var boxes=layer?layer.querySelectorAll('input[data-cq]'):[];for(var i=0;i<boxes.length;i++){if(boxes[i].checked)picked.push(boxes[i].getAttribute('data-cq'))}}catch(e){}
+  try{sessionStorage.setItem('chQuickRel',JSON.stringify(picked||[]));sessionStorage.setItem('chQuickFrom','chatHome')}catch(e){}
+  chQuickClose();
+  try{chatHomeHide()}catch(e){}
+  try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+  setTimeout(function(){
+    try{if(typeof startSpecSheet==='function')startSpecSheet(sid,true)}
+    catch(e){try{showToast('进入快评失败，请在快查中选择')}catch(e2){}}
+  },120);
+}
+/* B 路线：完整报告——进探微逐题问卷（pre 无阶段锁），答完出五层六维报告+方案 */
+function chQuickReport(){
+  var sid=CH_QUICK_SID||'';
+  try{sessionStorage.setItem('chFullFrom','chatHome');sessionStorage.setItem('chFullSid',sid)}catch(e){}
+  chQuickClose();
+  try{chatHomeHide()}catch(e){}
+  try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+  setTimeout(function(){
+    try{if(typeof startQuiz==='function')startQuiz('pre')}
+    catch(e){try{showToast('进入报告问卷失败，请在探微中选择')}catch(e2){}}
+  },120);
+}
+/* 后定义覆盖：主题 chip 不再弹自由聊天，进入二选一弹层 */
+function chatHomePick(topic,sub){
+  var t=String(topic||'').trim();
+  var sid=chMatchTopic(t)||chMatchTopic(sub);
+  try{CH_TOPIC={topic:t,sub:String(sub||'')}}catch(e){}
+  if(sid){chQuickOpen(sid);return}
+  chQuickTopics();
+}
+/* 后定义覆盖：输入框先做关键词匹配，命中进 A 快评，未命中给主题选择（不再接自由 LLM） */
+function chv3Ask(){
+  var ta=document.getElementById('chv3Inp');var txt=(ta&&ta.value||'').trim();
+  if(!txt){try{showToast('说说状态，或选一个主题')}catch(e){};return}
+  var sid=chMatchTopic(txt);
+  if(ta)ta.value='';
+  if(sid){chQuickOpen(sid);return}
+  chQuickTopics();
+}
+/* 覆盖后重渲染 chip（chv3Boot 已在早前脚本渲染，这里无需重复；保留空实现以防被调用时报错） */
+try{}catch(e){}
+</script>
+<style id="chFunnelCss">
+.chfMask{position:fixed;inset:0;z-index:9100;background:rgba(10,32,28,.44);display:flex;align-items:flex-end;justify-content:center}
+.chfSheet{width:min(480px,100%);background:var(--g1bg,#fff);border-radius:18px 18px 0 0;padding:20px 20px 24px;box-shadow:0 -8px 40px rgba(16,60,52,.18);font-family:inherit;color:#16332C}
+.chfHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.chfHd b{font-size:17px;font-weight:600}
+.chfX{border:0;background:transparent;font-size:22px;color:#7A8B82;cursor:pointer;line-height:1;padding:4px 8px}
+.chfSub{font-size:12.5px;color:#7A8B82;margin-bottom:14px;line-height:1.6}
+.chfPath{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:10px 0 16px}
+.chfNode{font-size:11.5px;color:#3C4E49;background:#F2F8F7;border:1px solid #D8E8E3;border-radius:999px;padding:5px 9px}
+.chfNode.on{color:#0E7C71;border-color:#0E7C71;font-weight:600}
+.chfArr{color:#9AA9A2;font-size:11px}
+.chfPick{display:block;width:100%;text-align:left;border:1.5px solid #D8E8E3;border-radius:13px;background:#fff;padding:13px 14px;margin-bottom:10px;cursor:pointer;font-family:inherit;min-height:62px}
+.chfPick:hover{border-color:#0E7C71;background:#F7FBFA}
+.chfPick.b{border-color:#EBD9B8;background:#FFFDF8}
+.chfPick.b:hover{border-color:#C99A47;background:#FBF4E8}
+.chfPick .t{font-size:14px;font-weight:600;color:#16332C;display:block;margin-bottom:3px}
+.chfPick .t em{font-style:normal;font-size:11px;font-weight:500;color:#0E7C71;background:#EAF4EF;border-radius:6px;padding:2px 7px;margin-left:6px}
+.chfPick.b .t em{color:#8A6222;background:#FBF4E8}
+.chfPick .d{font-size:12px;color:#6B7B74;line-height:1.5;display:block}
+.chfHint{font-size:11px;color:#88948F;text-align:center;margin-top:10px;line-height:1.6}
+.chfBar{position:fixed;left:12px;bottom:12px;z-index:9050;width:min(340px,calc(100% - 24px));background:var(--g1bg,#fff);border:1.5px solid #0E7C71;border-radius:14px;padding:11px 13px;box-shadow:0 6px 24px rgba(16,60,52,.16);font-family:inherit;color:#16332C}
+.chfBar[hidden]{display:none}
+.chfBarHd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.chfBarHd b{font-size:13px;font-weight:600}
+.chfBarX{border:0;background:transparent;font-size:18px;color:#88948F;cursor:pointer;line-height:1}
+.chfDots{display:flex;gap:4px;margin-bottom:9px}
+.chfDot{flex:1;height:5px;border-radius:3px;background:#E2EBE7}
+.chfDot.done{background:#0E7C71}
+.chfDot.cur{background:#8A6222}
+.chfNow{font-size:12px;color:#3C4E49;line-height:1.5;margin-bottom:8px}
+.chfGo{width:100%;border:0;border-radius:10px;background:#0E7C71;color:#fff;font-size:13px;font-weight:600;padding:11px;cursor:pointer;min-height:44px}
+@media(max-width:560px){.chfSheet{padding:16px 15px 20px}.chfPick{min-height:60px}.chfGo{min-height:44px}}
+</style>
+<div id="chFunnelLayer" hidden></div>
+<div id="chFunnelBar" class="chfBar" hidden></div>
+<script id="chFunnelScript">
+/* 递进评估漏斗状态机：①前置→②探微→判据分流→③后置→④兜底→⑤报告 */
+var CH_FUNNEL_KEY='chFunnel';
+var CH_FUNNEL_KW=[
+  {k:'睡不好',sid:'S01'},{k:'失眠',sid:'S01'},{k:'入睡',sid:'S01'},{k:'易醒',sid:'S01'},{k:'多梦',sid:'S01'},
+  {k:'情绪',sid:'S02'},{k:'焦虑',sid:'S02'},{k:'精力',sid:'S03'},{k:'疲惫',sid:'S03'},
+  {k:'消化',sid:'S04'},{k:'胃',sid:'S04'},{k:'疼',sid:'S05'},{k:'痛',sid:'S05'},
+  {k:'呼吸',sid:'S06'},{k:'皮肤',sid:'S07'},{k:'压力',sid:'S17'},{k:'工作',sid:'S17'},
+  {k:'孤独',sid:'S31'},{k:'作息',sid:'S23'},{k:'孩子',sid:'S02'},{k:'夫妻',sid:'S11'}
+];
+var CH_FUNNEL_STEPS=['①前置','②探微','③后置','④兜底','⑤报告'];
+function chFnlMatch(text){var t=String(text||'').trim();if(!t)return '';for(var i=0;i<CH_FUNNEL_KW.length;i++){if(t.indexOf(CH_FUNNEL_KW[i].k)>=0)return CH_FUNNEL_KW[i].sid}return ''}
+function chFnlName(sid){try{if(typeof specName==='function'){var n=specName(sid);if(n)return n}}catch(e){}return sid||'该项'}
+function chFnlLoad(){try{var raw=sessionStorage.getItem(CH_FUNNEL_KEY);return raw?JSON.parse(raw):null}catch(e){return null}}
+function chFnlSave(x){try{sessionStorage.setItem(CH_FUNNEL_KEY,JSON.stringify(x||{}))}catch(e){}}
+function chFnlClear(){try{sessionStorage.removeItem(CH_FUNNEL_KEY)}catch(e){}}
+function chFnlCauseFound(mid){
+  try{
+    var a=(typeof memberAssessment==='function')?memberAssessment(mid||'me'):null;
+    if(!a||!a.abnormal||!a.abnormal.length)return false;
+    var worst='mild';
+    for(var i=0;i<a.abnormal.length;i++){var k=a.abnormal[i]&&a.abnormal[i].severity?a.abnormal[i].severity.key:'mild';if(k==='severe'){worst='severe';break}if(k==='moderate')worst='moderate'}
+    return worst==='severe'||worst==='moderate';
+  }catch(e){return false}
+}
+function chFnlOpen(sid){
+  sid=sid||'';
+  var layer=document.getElementById('chFunnelLayer');if(!layer)return;
+  var name=chFnlName(sid);
+  var h='<div class="chfMask" onclick="if(event.target===this)chFnlClose()"><div class="chfSheet">';
+  h+='<div class="chfHd"><b>针对「'+chEsc(name)+'」，分几步看清楚</b><button type="button" class="chfX" onclick="chFnlClose()" aria-label="关闭">×</button></div>';
+  h+='<div class="chfSub">按 FHES 定稿体系逐级求证：先了解现状，再找六维原因，深度复核防呆，最后出报告。全程不是自由聊天。</div>';
+  h+='<div class="chfPath"><span class="chfNode on">①前置</span><span class="chfArr">→</span><span class="chfNode">②探微</span><span class="chfArr">→</span><span class="chfNode">③后置</span><span class="chfArr">→</span><span class="chfNode">报告</span></div>';
+  h+='<button type="button" class="chfPick a" onclick="chFnlStart(\''+chEsc(sid)+'\',\'A\')"><span class="t">想快点<em>尽早出结论</em></span><span class="d">前置→探微，找到六维原因即出轻量结论；跳过后置与兜底。</span></button>';
+  h+='<button type="button" class="chfPick b" onclick="chFnlStart(\''+chEsc(sid)+'\',\'B\')"><span class="t">要报告<em>完整可留存</em></span><span class="d">走完前置→探微→后置→（按需）兜底，出五层六维报告+阶梯方案。</span></button>';
+  h+='<div class="chfHint">不诊断、不病机、不处方；未测项不推断、不补齐</div>';
+  h+='</div></div>';
+  layer.innerHTML=h;layer.hidden=false;
+}
+function chFnlClose(){var l=document.getElementById('chFunnelLayer');if(l){l.innerHTML='';l.hidden=true}}
+function chFnlStart(sid,mode){
+  var st={sid:sid||'',mode:(mode==='A'?'A':'B'),step:1,done:{}};
+  chFnlSave(st);chFnlClose();
+  try{sessionStorage.setItem('chFullSid',sid||'');sessionStorage.setItem('chFullFrom','chatHome')}catch(e){}
+  chFnlBarRender();
+  chFnlStep1();
+}
+function chFnlStep1(){
+  var st=chFnlLoad();if(!st)return;
+  try{chatHomeHide()}catch(e){}
+  try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+  setTimeout(function(){try{if(typeof startSpecSheet==='function')startSpecSheet(st.sid,false)}catch(e){try{showToast('进入前置调查表失败，请在快查中选择')}catch(e2){}}},120);
+  st.done['1']=true;st.step=2;chFnlSave(st);chFnlBarRender();
+}
+function chFnlStep2(){
+  var st=chFnlLoad();if(!st)return;
+  try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+  try{if(typeof startQuiz==='function')startQuiz('pre')}catch(e){try{showToast('进入探微失败')}catch(e2){}}
+  st.done['2']=true;st.step=3;chFnlSave(st);chFnlBarRender();
+}
+function chFnlStep3(){
+  var st=chFnlLoad();if(!st)return;
+  try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+  setTimeout(function(){try{if(typeof startSpecSheet==='function')startSpecSheet(st.sid,true)}catch(e){try{showToast('进入后置核查失败')}catch(e2){}}},120);
+  st.done['3']=true;st.step=4;chFnlSave(st);chFnlBarRender();
+}
+function chFnlStep4(){
+  var st=chFnlLoad();if(!st)return;
+  try{if(typeof switchTab==='function')switchTab('jiadao')}catch(e){}
+  try{if(typeof jdSub!=='undefined')jdSub=0}catch(e){}
+  try{if(typeof renderJiadao==='function')renderJiadao()}catch(e){}
+  st.done['4']=true;st.step=5;chFnlSave(st);chFnlBarRender();
+}
+function chFnlStep5(kind){
+  var st=chFnlLoad()||{mode:'B'};
+  try{
+    if(kind==='light'){if(typeof chatHomeBrief==='function')chatHomeBrief()}
+    else{if(typeof switchTab==='function')switchTab('dashboard');if(typeof switchHomeSub==='function')switchHomeSub('report')}
+  }catch(e){try{showToast('生成报告失败，请在报告页查看')}catch(e2){}}
+  st.done['5']=true;st.step=6;chFnlSave(st);chFnlBarRender();
+}
+function chFnlNext(){
+  var st=chFnlLoad();if(!st)return;
+  var mid='me';
+  if(st.step===2){chFnlStep2();return}
+  if(st.step===3){
+    var found=chFnlCauseFound(mid);
+    if(st.mode==='A'&&found){chFnlStep5('light');return}
+    chFnlStep3();return;
+  }
+  if(st.step===4){
+    var found2=chFnlCauseFound(mid);
+    if(found2){chFnlStep5(st.mode==='A'?'light':'full');return}
+    chFnlStep4();return;
+  }
+  if(st.step===5){chFnlStep5(st.mode==='A'?'light':'full');return}
+}
+function chFnlBarRender(){
+  var bar=document.getElementById('chFunnelBar');if(!bar)return;
+  var st=chFnlLoad();
+  if(!st||st.step>=6){bar.hidden=true;bar.innerHTML='';return}
+  var cur=Math.min(st.step,5);
+  var h='<div class="chfBarHd"><b>评估进度 · '+(st.mode==='A'?'想快点':'要报告')+'</b><button type="button" class="chfBarX" onclick="this.parentNode.parentNode.hidden=true" aria-label="收起">×</button></div>';
+  h+='<div class="chfDots">';
+  for(var i=1;i<=5;i++){var cls=st.done[String(i)]?'done':(i===cur?'cur':'');h+='<span class="chfDot '+cls+'"></span>'}
+  h+='</div>';
+  var now=CH_FUNNEL_STEPS[cur-1]||'①前置';
+  h+='<div class="chfNow">下一步：<b>'+now+'</b></div>';
+  h+='<button type="button" class="chfGo" onclick="chFnlNext()">继续 · '+now+' →</button>';
+  bar.innerHTML=h;bar.hidden=false;
+}
+/* 后定义覆盖：主题 chip / 输入框进漏斗引导层，不再弹自由聊天 */
+function chatHomePick(topic,sub){
+  var t=String(topic||'').trim();
+  var sid=chFnlMatch(t)||chFnlMatch(sub);
+  try{CH_TOPIC={topic:t,sub:String(sub||'')}}catch(e){}
+  if(sid){chFnlOpen(sid);return}
+  chFnlTopics();
+}
+function chv3Ask(){
+  var ta=document.getElementById('chv3Inp');var txt=(ta&&ta.value||'').trim();
+  if(!txt){try{showToast('说说状态，或选一个主题')}catch(e){};return}
+  var sid=chFnlMatch(txt);
+  if(ta)ta.value='';
+  if(sid){chFnlOpen(sid);return}
+  chFnlTopics();
+}
+function chFnlTopics(){
+  var names=[['S01','睡不好'],['S02','情绪波动'],['S03','精力透支'],['S04','消化不适'],['S17','压力'],['S11','关系相处']];
+  var layer=document.getElementById('chFunnelLayer');if(!layer)return;
+  var h='<div class="chfMask" onclick="if(event.target===this)chFnlClose()"><div class="chfSheet">';
+  h+='<div class="chfHd"><b>想先看哪一项？</b><button type="button" class="chfX" onclick="chFnlClose()" aria-label="关闭">×</button></div>';
+  h+='<div class="chfSub">选一个入口，进入递进评估（非自由聊天）。</div><div class="chfPath">';
+  for(var i=0;i<names.length;i++){h+='<button type="button" class="chfNode" onclick="chFnlOpen(\''+names[i][0]+'\')">'+names[i][1]+'</button>'}
+  h+='</div><div class="chfHint">更多主题可在「快查 · 34 项」中查看</div></div></div>';
+  layer.innerHTML=h;layer.hidden=false;
+}
+(function(){try{chFnlBarRender()}catch(e){}})();
+</script>
+<style id="chDeepCss">
+.chdMask{position:fixed;inset:0;z-index:9200;background:rgba(10,32,28,.44);display:flex;align-items:flex-end;justify-content:center}
+.chdSheet{width:min(480px,100%);background:var(--g1bg,#fff);border-radius:18px 18px 0 0;padding:20px 20px 24px;box-shadow:0 -8px 40px rgba(16,60,52,.18);font-family:inherit;color:#16332C}
+.chdHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.chdHd b{font-size:17px;font-weight:600}
+.chdX{border:0;background:transparent;font-size:22px;color:#7A8B82;cursor:pointer;line-height:1;padding:4px 8px}
+.chdSub{font-size:12.5px;color:#7A8B82;margin-bottom:14px;line-height:1.6}
+.chdLay{display:flex;gap:8px;align-items:center;margin:8px 0 14px;font-size:11.5px;flex-wrap:wrap}
+.chdLay span{background:#F2F8F7;border:1px solid #D8E8E3;border-radius:999px;padding:5px 10px;color:#3C4E49}
+.chdLay span.on{color:#0E7C71;border-color:#0E7C71;font-weight:600}
+.chdLay i{color:#9AA9A2;font-style:normal}
+.chdPick{display:block;width:100%;text-align:left;border:1.5px solid #D8E8E3;border-radius:13px;background:#fff;padding:13px 14px;margin-bottom:10px;cursor:pointer;font-family:inherit;min-height:62px}
+.chdPick:hover{border-color:#0E7C71;background:#F7FBFA}
+.chdPick.wd{border-color:#EBD9B8;background:#FFFDF8}
+.chdPick.wd:hover{border-color:#C99A47;background:#FBF4E8}
+.chdPick .t{font-size:14px;font-weight:600;color:#16332C;display:block;margin-bottom:3px}
+.chdPick .t em{font-style:normal;font-size:11px;font-weight:500;color:#0E7C71;background:#EAF4EF;border-radius:6px;padding:2px 7px;margin-left:6px}
+.chdPick.wd .t em{color:#8A6222;background:#FBF4E8}
+.chdPick .d{font-size:12px;color:#6B7B74;line-height:1.5;display:block}
+.chdFix{font-size:11.5px;color:#8A6222;background:#FBF4E8;border-radius:8px;padding:7px 10px;margin:-4px 0 10px;line-height:1.5}
+.chdFix button{border:0;background:#C99A47;color:#fff;border-radius:7px;padding:5px 10px;font-size:11.5px;cursor:pointer;margin-left:6px}
+.chdBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chdLater{flex:1;min-width:120px;border:1.5px solid #D8E8E3;border-radius:10px;background:#fff;color:#3C4E49;font-size:13px;padding:11px;cursor:pointer;min-height:44px}
+.chdCons{flex:1;min-width:120px;border:0;border-radius:10px;background:#0E7C71;color:#fff;font-size:13px;font-weight:600;padding:11px;cursor:pointer;min-height:44px}
+.chdHint{font-size:11px;color:#88948F;text-align:center;margin-top:10px;line-height:1.6}
+@media(max-width:560px){.chdSheet{padding:16px 15px 20px}.chdPick{min-height:60px}.chdLater,.chdCons{min-height:44px}}
+</style>
+<div id="chDeepLayer" hidden></div>
+<script id="chDeepScript">
+/* 漏斗第⑤步报告后的深度测评引导：探微浅扫→问道/微壹生深度验证+解读 */
+var _chdOrigStep5=(typeof chFnlStep5==='function')?chFnlStep5:null;
+chFnlStep5=function(kind){
+  if(_chdOrigStep5){try{_chdOrigStep5(kind)}catch(e){}}
+  try{sessionStorage.setItem('chDeepFrom','funnel5')}catch(e){}
+  setTimeout(function(){try{chDeepOpen(kind)}catch(e){}},450);
+};
+function chDeepMid(){try{if(typeof quizState!=='undefined'&&quizState&&quizState.memberId)return quizState.memberId}catch(e){}return 'me'}
+function chDeepSid(){try{return sessionStorage.getItem('chFullSid')||''}catch(e){return ''}}
+function chDeepRootsOk(){try{if(typeof rootscanDone==='function')return !!rootscanDone(chDeepMid())}catch(e){}return false}
+function chDeepWendaoOk(){try{if(typeof wendaoDone==='function')return !!wendaoDone(chDeepMid())}catch(e){}return false}
+function chDeepOpen(kind){
+  var layer=document.getElementById('chDeepLayer');if(!layer)return;
+  var roots=chDeepRootsOk(),wendao=chDeepWendaoOk();
+  var h='<div class="chdMask" onclick="if(event.target===this)chDeepClose()"><div class="chdSheet">';
+  h+='<div class="chdHd"><b>报告已出，要不要再深一层？</b><button type="button" class="chdX" onclick="chDeepClose()" aria-label="关闭">×</button></div>';
+  h+='<div class="chdSub">刚才的探微是六维<b>浅扫</b>，先找到方向。若想弄清「为什么是这个分数、从哪一层入手」，可继续做深度验证与解读。</div>';
+  h+='<div class="chdLay"><span class="on">探微 · 浅扫✓</span><i>→</i><span>问道 · 深度适配</span><i>→</i><span>微壹生 · 精报告</span></div>';
+  h+=chDeepPick('wendao','问道 · 深度六维适配','逐题深入六维本源，出个人适配方案',roots,'roots');
+  h+=chDeepPick('weiyisheng','微壹生 · 精报告解读','含评估 + 客户信息的最完整报告与解读',wendao,'wendao');
+  h+='<div class="chdBtns"><button type="button" class="chdLater" onclick="chDeepClose()">暂不，保留报告</button><button type="button" class="chdCons" onclick="chDeepConsult()">找顾问解读 →</button></div>';
+  h+='<div class="chdHint">不诊断、不病机、不处方；未测项不推断、不补齐</div>';
+  h+='</div></div>';
+  layer.innerHTML=h;layer.hidden=false;
+}
+function chDeepPick(stage,name,desc,ok,gate){
+  var h='<button type="button" class="chdPick'+(stage==='weiyisheng'?' wd':'')+'" onclick="chDeepEnter(\''+stage+'\',\''+gate+'\')">';
+  h+='<span class="t">'+chEsc(name)+(ok?'<em>可进入</em>':'<em>需补完</em>')+'</span>';
+  h+='<span class="d">'+chEsc(desc)+'</span></button>';
+  if(!ok){
+    var need=(gate==='roots')?'探微（阶段一）':'问道（阶段二）';
+    h+='<div class="chdFix">'+chEsc(need)+'尚未完成，直接进去会被拦回。'+chDeepFixBtn(gate)+'</div>';
+  }
+  return h;
+}
+function chDeepFixBtn(gate){
+  var fn=(gate==='roots')?'chDeepFixRoots':'chDeepFixWendao';
+  var label=(gate==='roots')?'先补完探微 →':'先补完问道 →';
+  return '<button type="button" onclick="'+fn+'()">'+label+'</button>';
+}
+function chDeepClose(){var l=document.getElementById('chDeepLayer');if(l){l.innerHTML='';l.hidden=true}}
+function chDeepEnter(stage,gate){
+  var ok=(gate==='roots')?chDeepRootsOk():chDeepWendaoOk();
+  if(!ok){try{showToast('请先补完'+(gate==='roots'?'探微':'问道'))}catch(e){};return}
+  try{sessionStorage.setItem('chDeepStage',stage);sessionStorage.setItem('chDeepSid',chDeepSid())}catch(e){}
+  chDeepClose();
+  try{chatHomeHide()}catch(e){}
+  try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+  setTimeout(function(){
+    try{if(typeof startQuiz==='function')startQuiz(stage)}
+    catch(e){try{showToast('进入深度测评失败，请在探微中选择')}catch(e2){}}
+  },120);
+}
+function chDeepFixRoots(){
+  chDeepClose();
+  try{chatHomeHide()}catch(e){}
+  try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+  setTimeout(function(){try{if(typeof startQuiz==='function')startQuiz('pre')}catch(e){}},120);
+}
+function chDeepFixWendao(){
+  if(!chDeepRootsOk()){try{showToast('需先完成探微，再补问道')}catch(e){};chDeepFixRoots();return}
+  chDeepClose();
+  try{chatHomeHide()}catch(e){}
+  try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+  setTimeout(function(){try{if(typeof startQuiz==='function')startQuiz('wendao')}catch(e){}},120);
+}
+function chDeepConsult(){
+  var mid=chDeepMid(),sid=chDeepSid(),stage='';
+  try{stage=sessionStorage.getItem('chDeepStage')||''}catch(e){}
+  try{sessionStorage.setItem('chConsultMid',mid);sessionStorage.setItem('chConsultReport',sid);sessionStorage.setItem('chConsultStage',stage)}catch(e){}
+  var base=(typeof API_BASE==='string')?API_BASE:'https://xunyibao-test.app.workbuddy.host';
+  var sc=(typeof RELAY_SHARECODE==='string')?RELAY_SHARECODE:'7JURFAAY5E';
+  var u=base+'/?sharecode='+encodeURIComponent(sc)+'&k='+encodeURIComponent(mid)+'&report='+encodeURIComponent(sid);
+  if(stage)u+='&stage='+encodeURIComponent(stage);
+  try{window.open(u,'_blank')}catch(e){try{location.href=u}catch(e2){}}
+}
+</script>
+<style id="chFamilyCss">
+.chfWrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chfoldBtn{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:6px 12px;border:1px solid var(--g1line,#D8E8E3);border-radius:999px;background:#fff;color:#0E7C71;font-size:12.5px;cursor:pointer;font-family:inherit}
+.chfoldBtn:hover{background:#F2F8F7;border-color:#0E7C71}
+.chfoldBody[hidden]{display:none}
+.chfoldBody{margin-top:10px}
+.chfamPanel{margin:14px 20px 4px;border:1.5px solid #EBD9B8;border-radius:14px;background:#FFFDF8;padding:15px 16px;font-family:inherit;color:#16332C}
+.chfamPanel[hidden]{display:none}
+.chfamPanel .chfHd{font-size:15px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.chfamPanel .chfHd svg{width:17px;height:17px;stroke:#C99A47;flex:0 0 auto}
+.chfamPanel .chfSub{font-size:11.5px;color:#8A6222;line-height:1.6;margin-bottom:12px}
+.chfamSec{font-size:12px;font-weight:600;color:#8A6222;margin:12px 0 7px;display:flex;align-items:center;gap:6px}
+.chfamSec .num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#C99A47;color:#fff;font-size:11px}
+.chfamMems{display:flex;gap:8px;flex-wrap:wrap}
+.chfamMem{min-height:44px;padding:9px 14px;border:1.5px solid #D8E8E3;border-radius:11px;background:#fff;color:#3C4E49;font-size:13px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px}
+.chfamMem:hover{border-color:#C99A47;background:#FBF4E8}
+.chfamMem.on{border-color:#0E7C71;background:#EAF4EF;color:#0E7C71;font-weight:600}
+.chfamMem .cons{font-size:10.5px;color:#0E7C71}
+.chfamMem .cons.no{color:#B45309}
+.chfamEmpty{font-size:12.5px;color:#6B7B74;line-height:1.6;padding:8px 0}
+.chfamEmpty button{min-height:40px;padding:7px 12px;border:0;border-radius:9px;background:#0E7C71;color:#fff;font-size:12.5px;cursor:pointer;margin-top:6px;font-family:inherit}
+.chfamConsent{font-size:12px;color:#6B7B74;line-height:1.6}
+.chfamConsent .ok{color:#0E7C71;font-weight:600}
+.chfamConsent .warn{color:#B45309;font-weight:600}
+.chfamConsent button{min-height:40px;padding:7px 13px;border:1.5px solid #C99A47;border-radius:9px;background:#fff;color:#8A6222;font-size:12.5px;cursor:pointer;margin-top:6px;font-family:inherit}
+.chfamProd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:4px}
+.chfamProd button{min-height:66px;text-align:left;border:1.5px solid #D8E8E3;border-radius:12px;background:#fff;padding:11px 12px;cursor:pointer;font-family:inherit;color:#16332C;display:flex;align-items:center;gap:10px}
+.chfamProd button:hover{border-color:#0E7C71;background:#F7FBFA}
+.chfamProd button[disabled]{opacity:.5;cursor:not-allowed;border-color:#E2E8F0;background:#F8FAFC}
+.chfamProd .ic{width:34px;height:34px;border-radius:9px;background:#EAF4EF;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.chfamProd .ic svg{width:19px;height:19px;stroke:#0E7C71;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chfamProd .tx b{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
+.chfamProd .tx span{font-size:11px;color:#6B7B74;line-height:1.4;display:block}
+.chfamLock{font-size:11px;color:#B45309;margin-top:8px;line-height:1.6}
+@media(max-width:560px){.chfamPanel{margin:12px 12px 4px;padding:13px 13px}.chfamProd{grid-template-columns:1fr}.chfamMem,.chfamConsent button,.chfamEmpty button{min-height:44px}}
+</style>
+<div id="chFamPanel" class="chfamPanel" hidden></div>
+<script id="chFamilyScript">
+/* 改造①：34 项主题索引默认折叠 */
+function chFoldInit(){
+  var idx=document.querySelector('.chv3Index');if(!idx)return;
+  var body=idx.querySelector('.ch-index');if(!body)return;
+  if(document.getElementById('chfoldBody'))return;
+  var wrap=document.createElement('div');wrap.id='chfoldBody';wrap.className='chfoldBody';
+  body.parentNode.insertBefore(wrap,body);wrap.appendChild(body);wrap.hidden=true;
+  var hd=idx.querySelector('.chv3IndexHd');if(!hd)return;
+  var row=document.createElement('div');row.className='chfWrap';
+  var btn=document.createElement('button');btn.type='button';btn.id='chfoldBtn';btn.className='chfoldBtn';
+  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','chfoldBody');
+  btn.textContent='展开 34 项主题索引';btn.onclick=chFoldToggle;
+  row.appendChild(btn);hd.parentNode.insertBefore(row,hd.nextSibling);
+}
+function chFoldToggle(){
+  var wrap=document.getElementById('chfoldBody'),btn=document.getElementById('chfoldBtn');
+  if(!wrap||!btn)return;
+  var open=!!wrap.hidden;wrap.hidden=!open;
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  btn.textContent=open?'收起 34 项主题索引':'展开 34 项主题索引';
+}
+/* 改造②：家人模式界面增强（后定义覆盖 chv3Mode） */
+var _chOrigMode=(typeof chv3Mode==='function')?chv3Mode:null;
+chv3Mode=function(mode){
+  if(_chOrigMode){try{_chOrigMode(mode)}catch(e){}}
+  try{CH_V3_MODE=(mode==='family')?'family':'self'}catch(e){}
+  try{chFamRender()}catch(e){}
+};
+var CH_FAM_TARGET='';
+function chFamMembers(){
+  try{var fm=(typeof famData==='function')?famData():null;var ms=(fm&&fm.members)||[];
+    return ms.filter(function(m){return m&&m.id!=='me'});}catch(e){return []}
+}
+function chFamConsentOk(m){
+  if(!m)return false;
+  if(m.familyConsentAt)return true;
+  try{if(typeof consentStatusOf==='function'&&consentStatusOf(m)==='granted')return true}catch(e){}
+  return false;
+}
+function chFamMemById(mid){var ms=chFamMembers();for(var i=0;i<ms.length;i++)if(String(ms[i].id)===String(mid))return ms[i];return null}
+function chFamIcon(kind){
+  var p={
+    gate:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',
+    energy:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    child:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+    meet:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 010 5.6M17 14c2.4.7 4 2.8 4 5"/>'
+  };
+  return '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(p[kind]||p.gate)+'</svg></span>';
+}
+function chFamRender(){
+  var panel=document.getElementById('chFamPanel');if(!panel)return;
+  if(typeof CH_V3_MODE==='undefined'||CH_V3_MODE!=='family'){panel.hidden=true;panel.innerHTML='';return}
+  var ms=chFamMembers();
+  if(CH_FAM_TARGET&&!chFamMemById(CH_FAM_TARGET))CH_FAM_TARGET='';
+  var h='';
+  h+='<div class="chfHd"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>为家人测评 · 先确认对象与知情</div>';
+  h+='<div class="chfSub">他人健康信息受《个人信息保护法》保护。为家人测评前，须先确认是哪位家人，并取得其知情同意。</div>';
+  h+='<div class="chfamSec"><span class="num">1</span>为哪位家人测评？</div>';
+  if(!ms.length){
+    h+='<div class="chfamEmpty">家庭档案里还没有家人。请先建档，再为家人测评。<br><button type="button" onclick="chFamGoFamily()">去家庭档案建档 →</button></div>';
+  }else{
+    h+='<div class="chfamMems">';
+    for(var i=0;i<ms.length;i++){
+      var m=ms[i],mid=String(m.id),on=(CH_FAM_TARGET&&String(CH_FAM_TARGET)===mid),ok=chFamConsentOk(m);
+      h+='<button type="button" class="chfamMem'+(on?' on':'')+'" onclick="chFamPick(\''+chEsc(mid)+'\')">'+chEsc(m.name||'家人')+(m.relation?' · '+chEsc(m.relation):'');
+      h+='<span class="cons'+(ok?'':' no')+'">'+(ok?'已知情':'待知情')+'</span></button>';
+    }
+    h+='</div>';
+  }
+  h+='<div class="chfamSec"><span class="num">2</span>知情权确认</div>';
+  var sel=CH_FAM_TARGET?chFamMemById(CH_FAM_TARGET):null;
+  if(!CH_FAM_TARGET){
+    h+='<div class="chfamConsent">请先在上一步选择一位家人。</div>';
+  }else if(chFamConsentOk(sel)){
+    h+='<div class="chfamConsent"><span class="ok">✓ '+chEsc(sel.name||'该家人')+'已完成知情确认</span>，可进入下方测评。</div>';
+  }else{
+    h+='<div class="chfamConsent"><span class="warn">尚未取得 '+chEsc(sel.name||'该家人')+' 的知情同意</span>。请先完成知情确认，再为其测评。<br><button type="button" onclick="chFamConsent(\''+chEsc(String(sel.id))+'\')">完成家人知情确认 →</button></div>';
+  }
+  h+='<div class="chfamSec"><span class="num">3</span>家庭产品与服务（可直接测）</div>';
+  var gate=!!(CH_FAM_TARGET&&chFamConsentOk(sel));
+  h+='<div class="chfamProd">';
+  h+=chFamProdBtn('gate','家道六维测试','六维本源 · 家庭地基评估','chFamGo(\'gate\')',gate);
+  h+=chFamProdBtn('energy','家庭能量测试','五层能量场 · 家庭状态盘点','chFamGo(\'energy\')',gate);
+  h+=chFamProdBtn('child','孩子情绪守护','青少年情绪专项自查','chFamGo(\'child\')',gate);
+  h+=chFamProdBtn('meet','家庭会议 / 家道','家庭共识与相处方式评估','chFamGo(\'meet\')',gate);
+  h+='</div>';
+  if(!gate)h+='<div class="chfamLock">完成家人选择与知情确认后，即可直接测评。未确认前入口暂不可用，以保护家人信息。</div>';
+  panel.innerHTML=h;panel.hidden=false;
+}
+function chFamProdBtn(kind,name,desc,onclick,enabled){
+  return '<button type="button" '+(enabled?'onclick="'+onclick+'"':'disabled aria-disabled="true"')+'>'+chFamIcon(kind)+'<span class="tx"><b>'+chEsc(name)+'</b><span>'+chEsc(desc)+'</span></span></button>';
+}
+function chFamPick(mid){CH_FAM_TARGET=String(mid);chFamRender()}
+function chFamConsent(mid){
+  try{showFamilyConsent(String(mid))}catch(e){try{showToast('请到家庭档案完成家人知情确认')}catch(e2){}}
+}
+function chFamGoFamily(){try{switchTab('dashboard')}catch(e){try{chatHomeGo('dashboard')}catch(e2){}}}
+function chFamGo(kind){
+  var sel=CH_FAM_TARGET?chFamMemById(CH_FAM_TARGET):null;
+  if(!sel||!chFamConsentOk(sel)){try{showToast('请先完成家人选择与知情确认')}catch(e){};return}
+  try{sessionStorage.setItem('chFamTarget',String(sel.id))}catch(e){}
+  try{chatHomeHide()}catch(e){}
+  if(kind==='child'){
+    try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+    setTimeout(function(){try{if(typeof startQuiz==='function')startQuiz('child')}catch(e){}},120);
+    return;
+  }
+  try{if(typeof switchTab==='function')switchTab('jiadao')}catch(e){}
+  if(kind==='energy'||kind==='meet'){
+    setTimeout(function(){try{if(typeof jdSubSet==='function')jdSubSet(kind==='energy'?0:1)}catch(e){}},120);
+  }
+}
+(function(){
+  try{chFoldInit()}catch(e){}
+  try{if(typeof CH_V3_MODE!=='undefined'&&CH_V3_MODE==='family')chFamRender()}catch(e){}
+})();
+</script>
+<style id="chFamFoldCss">
+.chfamPanel .chfHd .chfFold{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 11px;border:1px solid #EBD9B8;border-radius:999px;background:#fff;color:#8A6222;font-size:11.5px;font-weight:500;cursor:pointer;font-family:inherit}
+.chfamPanel .chfHd .chfFold:hover{background:#FBF4E8;border-color:#C99A47}
+.chfamReopen{display:block;margin:10px 20px 4px;min-height:38px;padding:8px 14px;border:1.5px solid #EBD9B8;border-radius:10px;background:#FFFDF8;color:#8A6222;font-size:12.5px;cursor:pointer;font-family:inherit;text-align:left}
+.chfamReopen[hidden]{display:none}
+.chfamReopen:hover{background:#FBF4E8;border-color:#C99A47}
+@media(max-width:560px){.chfamReopen{margin:12px 12px 4px}}
+</style>
+<button type="button" id="chFamReopen" class="chfamReopen" hidden>为家人测评 · 展开 ▾</button>
+<script id="chFamFoldScript">
+/* 家人面板收起：后定义覆盖 chFamRender（函数表达式赋值防提升自覆盖） */
+var CH_FAM_FOLDED=false;
+var _chFamRenderPrev=(typeof chFamRender==='function')?chFamRender:null;
+function chFamFoldSync(){
+  var panel=document.getElementById('chFamPanel'),reopen=document.getElementById('chFamReopen');
+  if(!panel||!reopen)return;
+  var fam=(typeof CH_V3_MODE!=='undefined'&&CH_V3_MODE==='family');
+  if(!fam){panel.hidden=true;reopen.hidden=true;return}
+  if(CH_FAM_FOLDED){panel.hidden=true;reopen.hidden=false;return}
+  reopen.hidden=true;
+}
+function chFamFoldInject(){
+  var hd=(typeof document.querySelector==='function')?document.querySelector('#chFamPanel .chfHd'):null;
+  if(!hd||hd.querySelector('.chfFold'))return;
+  var b=document.createElement('button');b.type='button';b.className='chfFold';
+  b.setAttribute('aria-label','收起家人测评面板');b.setAttribute('aria-controls','chFamPanel');
+  b.textContent='收起 ▴';b.onclick=chFamFold;
+  hd.appendChild(b);
+}
+chFamRender=function(){
+  if(_chFamRenderPrev){try{_chFamRenderPrev()}catch(e){}}
+  try{chFamFoldInject()}catch(e){}
+  try{chFamFoldSync()}catch(e){}
+};
+function chFamFold(){
+  CH_FAM_FOLDED=true;
+  try{chFamFoldSync()}catch(e){}
+  try{showToast('已收起家人测评面板，点下方入口可再展开')}catch(e){}
+}
+function chFamUnfold(){
+  CH_FAM_FOLDED=false;
+  try{chFamRender()}catch(e){}
+}
+(function(){
+  var r=document.getElementById('chFamReopen');
+  if(r){r.onclick=chFamUnfold;r.setAttribute('aria-controls','chFamPanel');r.setAttribute('aria-expanded','false')}
+  try{chFamFoldSync()}catch(e){}
+})();
+</script>
+<style id="chRelayoutCss">
+.chTopicPanel{position:absolute;left:0;right:0;bottom:calc(100% - 6px);z-index:6;max-height:min(56vh,440px);overflow:auto;background:#fff;border:1px solid #D8E8E3;border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -10px 34px rgba(16,60,52,.12)}
+.chTopicPanel[hidden]{display:none}
+.chTopicPanel .chv3Index{border-top:0;margin:0;padding:14px 16px 10px}
+.chTopicPanel .chfWrap{display:none}
+.chv3Stage.chFamOn .chv3Scenes,.chv3Stage.chFamOn .chv3Suggest{display:none}
+.chv3Stage .chfamPanel{margin:12px 0 4px}
+.chv3Stage .chfamReopen{margin:10px 0 4px}
+</style>
+<script id="chRelayoutScript">
+/* ①话题索引：工具栏入口 + 浮层；②家人模式：面板移进主区换屏（后定义覆盖 chv3Mode） */
+function chTopicToggle(){
+  var p=document.getElementById('chTopicPanel'),b=document.getElementById('chTopicBtn');
+  if(!p||!b)return;
+  var open=!!p.hidden;p.hidden=!open;
+  b.setAttribute('aria-expanded',open?'true':'false');
+  b.textContent=open?'收起话题索引 ▴':'话题索引 ▾';
+  if(open){var body=document.getElementById('chfoldBody');if(body&&body.hidden){try{chFoldToggle()}catch(e){}}}
+}
+function chRelayoutSync(){
+  var stage=document.querySelector('.chv3Stage');
+  var fam=(typeof CH_V3_MODE!=='undefined'&&CH_V3_MODE==='family');
+  if(stage&&stage.classList)stage.classList.toggle('chFamOn',fam);
+  try{chFamRender()}catch(e){}
+  try{if(typeof chFamFoldSync==='function')chFamFoldSync()}catch(e){}
+}
+var _chRelModePrev=(typeof chv3Mode==='function')?chv3Mode:null;
+chv3Mode=function(mode){
+  if(_chRelModePrev){try{_chRelModePrev(mode)}catch(e){}}
+  try{chRelayoutSync()}catch(e){}
+};
+function chRelayoutInit(){
+  var stage=document.querySelector('.chv3Stage'),seg=document.getElementById('chv3Seg');
+  var panel=document.getElementById('chFamPanel'),reopen=document.getElementById('chFamReopen');
+  if(stage&&seg&&panel){
+    if(panel.parentNode!==stage)stage.insertBefore(panel,seg.nextSibling);
+    if(reopen&&reopen.parentNode!==stage)stage.insertBefore(reopen,panel.nextSibling);
+  }
+  var tools=document.querySelector('.chv3Tools'),more=document.getElementById('chMoreBtn');
+  if(tools&&more&&!document.getElementById('chTopicBtn')){
+    var b=document.createElement('button');b.type='button';b.id='chTopicBtn';
+    b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','chTopicPanel');
+    b.textContent='话题索引 ▾';b.onclick=chTopicToggle;
+    more.parentNode.insertBefore(b,more.nextSibling);
+  }
+  var composer=document.querySelector('.chv3Composer'),idx=document.querySelector('.chv3Index');
+  if(composer&&idx&&!document.getElementById('chTopicPanel')){
+    var p=document.createElement('div');p.className='chTopicPanel';p.id='chTopicPanel';p.hidden=true;
+    composer.appendChild(p);p.appendChild(idx);
+  }
+  var hd=document.querySelector('.chv3IndexHd');
+  if(hd&&hd.innerHTML)hd.innerHTML=hd.innerHTML.replace('34 项主题索引','话题索引');
+  try{chRelayoutSync()}catch(e){}
+}
+(function(){try{chRelayoutInit()}catch(e){}})();
+</script>
+<script id="chFamBackScript">
+/* 切回家人模式时恢复面板：后定义覆盖 chv3Mode（函数表达式赋值防提升自覆盖） */
+var _chFamBackPrev=(typeof chv3Mode==='function')?chv3Mode:null;
+chv3Mode=function(mode){
+  var wasFamily=(typeof CH_V3_MODE!=='undefined'&&CH_V3_MODE==='family');
+  if(mode==='family'&&!wasFamily){try{CH_FAM_FOLDED=false}catch(e){}}
+  if(_chFamBackPrev){try{_chFamBackPrev(mode)}catch(e){}}
+};
+</script>
+<script id="chFamConsentZScript">
+/* 家人知情确认弹窗层级修复：后定义覆盖 chFamConsent（函数表达式赋值防提升自覆盖） */
+var _chFamConsentPrev=(typeof chFamConsent==='function')?chFamConsent:null;
+function chFamConsentZFix(){
+  var m=document.getElementById('dynModal');
+  if(m&&m.style){m.style.zIndex='9600';if(!m.style.position)m.style.position='fixed';}
+}
+var chFamConsent=function(mid){
+  if(_chFamConsentPrev){try{_chFamConsentPrev(mid)}catch(e){}}
+  setTimeout(function(){try{chFamConsentZFix()}catch(e){}},0);
+};
+</script>
+<style id="chPanelCss">
+.chPanelBg{display:none;position:fixed;inset:0;z-index:9500;background:rgba(8,28,22,.48);backdrop-filter:blur(2px)}
+.chPanelBg.open{display:block}
+.chPanelBox{position:fixed;z-index:9501;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,860px);max-height:82vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 80px rgba(6,30,22,.28);font-family:inherit}
+.chPanelHd{display:flex;align-items:center;gap:10px;padding:15px 20px;border-bottom:1px solid #e8efe9;position:sticky;top:0;background:#fff;z-index:1}
+.chPanelHd b{font-size:16px;color:#163a2d}
+.chPanelClose{margin-left:auto;width:34px;height:34px;border:0;border-radius:9px;background:#f0f5f1;color:#436053;cursor:pointer;font-size:16px;line-height:34px;text-align:center}
+.chPanelClose:hover{background:#e2ece5}
+.chPanelBody{padding:18px 20px 24px;min-height:120px;color:#27483b;font-size:14px;line-height:1.7}
+.chPanelEmpty{padding:18px;border:1px dashed #cfe0d4;border-radius:12px;color:#6a8375;background:#f8fbf8}
+.chPanelPh{padding:8px 2px}
+.chPanelPh h3{margin:0 0 10px;font-size:18px;color:#163a2d}
+.chPanelPh p{margin:0 0 18px;color:#6a8375}
+.chPanelBtn{border:0;border-radius:10px;padding:9px 16px;background:#1c6b4c;color:#fff;cursor:pointer;font-size:14px}
+.chPanelBtn:hover{background:#15553c}
+@media(max-width:560px){.chPanelBox{width:96vw;max-height:88vh}}
+@media(prefers-reduced-motion:reduce){.chPanelBg{backdrop-filter:none}}
+</style>
+<script id="chPanelScript">
+/* ===== FHES 统一浮层壳 P0 (2026-12-11) ===== */
+var CH_PANEL_REG={};
+var CH_PANEL_CUR=null;
+var CH_PANEL_LASTFOCUS=null;
+var _chPanelScrollLock=null;
+function chPanelMount(kind,def){ if(!kind)return; CH_PANEL_REG[kind]=def||{}; }
+function chPanelGuard(kind){
+  var d=CH_PANEL_REG[kind];
+  if(d&&typeof d.guard==='function'){ try{ return !!d.guard(); }catch(e){ return false; } }
+  return true;
+}
+function chPanelEnsureDom(){
+  var bg=document.getElementById('chPanelBg');
+  if(bg)return bg;
+  try{
+    bg=document.createElement('div'); bg.id='chPanelBg'; bg.className='chPanelBg';
+    bg.setAttribute('role','presentation');
+    var box=document.createElement('section'); box.className='chPanelBox';
+    box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','详情面板');
+    var hd=document.createElement('header'); hd.className='chPanelHd';
+    var ttl=document.createElement('b'); ttl.id='chPanelTitle'; hd.appendChild(ttl);
+    var close=document.createElement('button'); close.type='button'; close.id='chPanelClose'; close.className='chPanelClose';
+    close.setAttribute('aria-label','关闭面板'); close.textContent='✕'; hd.appendChild(close);
+    var body=document.createElement('div'); body.id='chPanelBody'; body.className='chPanelBody';
+    box.appendChild(hd); box.appendChild(body); bg.appendChild(box);
+    (document.body||document.documentElement).appendChild(bg);
+    bg.addEventListener('click',function(e){
+      var t=e.target;
+      if(t===bg||(t&&t.id==='chPanelClose')){ chPanelClose(); }
+    });
+  }catch(e){}
+  return bg;
+}
+function chPanelOpen(kind,opts){
+  try{
+    if(!chPanelGuard(kind))return false;
+    var bg=chPanelEnsureDom();
+    if(!bg)return false;
+    var d=CH_PANEL_REG[kind]||{};
+    var title=(d.title||((opts&&opts.title)||'详情'));
+    var t=document.getElementById('chPanelTitle'); if(t)t.textContent=title;
+    var body=document.getElementById('chPanelBody');
+    if(body){
+      var html='';
+      if(typeof d.render==='function'){ try{ html=d.render(kind,opts)||''; }catch(e){ html=''; } }
+      body.innerHTML=html||('<div class="chPanelEmpty">「'+title+'」内容准备中…</div>');
+    }
+    try{CH_PANEL_LASTFOCUS=document.activeElement;}catch(e){CH_PANEL_LASTFOCUS=null;}
+    bg.classList.add('open');
+    CH_PANEL_CUR=kind||null;
+    try{_chPanelScrollLock=document.body.style.overflow;document.body.style.overflow='hidden';}catch(e){}
+    try{var mp=document.getElementById('chMorePanel');if(mp)mp.hidden=true;var mb=document.getElementById('chMoreBtn');if(mb)mb.setAttribute('aria-expanded','false');}catch(e){}
+    try{var c=document.getElementById('chPanelClose');if(c&&c.focus)c.focus();}catch(e){}
+    return true;
+  }catch(e){ return false; }
+}
+function chPanelClose(){
+  try{
+    var bg=document.getElementById('chPanelBg');
+    if(!bg)return;
+    bg.classList.remove('open');
+    CH_PANEL_CUR=null;
+    try{if(_chPanelScrollLock!==null){document.body.style.overflow=_chPanelScrollLock;_chPanelScrollLock=null;}}catch(e){}
+    try{if(CH_PANEL_LASTFOCUS&&CH_PANEL_LASTFOCUS.focus)CH_PANEL_LASTFOCUS.focus();}catch(e){}
+    try{
+      if(typeof CustomEvent==='function'){document.dispatchEvent(new CustomEvent('chpanelclose',{detail:{kind:CH_PANEL_CUR}}));}
+      else if(document.createEvent){var ev=document.createEvent('Event');ev.initEvent('chpanelclose',true,true);document.dispatchEvent(ev);}
+    }catch(e){}
+  }catch(e){}
+}
+if(!window.__chPanelKeysBound){
+  window.__chPanelKeysBound=true;
+  document.addEventListener('keydown',function(e){
+    if(!CH_PANEL_CUR)return;
+    try{
+      var k=(e.key||e.keyCode);
+      if(k==='Escape'||k===27){ chPanelClose(); return; }
+      if(k==='Tab'){
+        var box=document.querySelector('.chPanelBox'); if(!box)return;
+        var items=box.querySelectorAll('button,[href],input,textarea,select,[tabindex]:not([tabindex="-1"])');
+        if(!items||!items.length)return;
+        var first=items[0],last=items[items.length-1],ae=document.activeElement;
+        if(e.shiftKey&&ae===first){ e.preventDefault(); last.focus(); }
+        else if(!e.shiftKey&&ae===last){ e.preventDefault(); first.focus(); }
+      }
+    }catch(e){}
+  });
+}
+</script>
+<script id="chNavScript">
+/* ===== FHES 统一对话首页 P1 入口原地化 (2026-12-11) ===== */
+var CH_NAV_KIND={
+  jiadao:'topics','tanwei':'stage:tanwei','wendao':'stage:wendao','weiyisheng':'stage:weiyisheng',
+  products:'energy','dashboard':'home','l3wb':'role'
+};
+var CH_NAV_TITLE={
+  topics:'话题索引','stage:tanwei':'探微 · 三阶段','stage:wendao':'问道','stage:weiyisheng':'微壹生',
+  energy:'能量站',home:'家主页',role:'角色工作台'
+};
+function chNavPh(title){
+  return '<div class="chPanelPh"><h3>'+title+'</h3>'+
+    '<p>该板块内容正在统一迁入对话首页，入口已就位；原完整功能仍可在页面内继续使用。</p>'+
+    '<button type="button" class="chPanelBtn" onclick="chatHomeShow();chPanelClose()">返回对话首页</button></div>';
+}
+function chNavMountPlaceholders(){
+  if(typeof chPanelMount!=='function')return;
+  for(var k in CH_NAV_TITLE){
+    (function(kind){
+      var ttl=CH_NAV_TITLE[kind];
+      chPanelMount(kind,{title:ttl,render:function(){return chNavPh(ttl);}});
+    })(k);
+  }
+}
+function chNavRewrite(){
+  try{
+    var panel=document.getElementById('chMorePanel'); if(!panel)return;
+    var bs=panel.getElementsByTagName('button');
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i];
+      var oc=(b.getAttribute&&b.getAttribute('onclick'))||'';
+      var m=/chatHomeGo\(\s*['"]([a-z0-9]+)['"]\s*\)/.exec(oc);
+      if(m&&CH_NAV_KIND[m[1]]){
+        var kind=CH_NAV_KIND[m[1]];
+        b.setAttribute('onclick',"chPanelOpen('"+kind+"')");
+        b.setAttribute('data-chpanel-kind',kind);
+      }
+    }
+  }catch(e){}
+}
+function chNavSide(){
+  try{
+    var scroll=document.getElementById('chSvScroll'); if(!scroll)return;
+    if(document.getElementById('chNavEnergy'))return;
+    var wrap=document.createElement('div');
+    var g=document.createElement('div'); g.className='chSvG'; g.textContent='更多服务'; wrap.appendChild(g);
+    var e1=document.createElement('button'); e1.type='button'; e1.className='chSvItem'; e1.id='chNavEnergy';
+    e1.setAttribute('onclick',"chPanelOpen('energy')"); e1.textContent='能量站'; wrap.appendChild(e1);
+    var e2=document.createElement('button'); e2.type='button'; e2.className='chSvItem'; e2.id='chNavRole';
+    e2.setAttribute('onclick',"chPanelOpen('role')"); e2.textContent='角色工作台'; wrap.appendChild(e2);
+    scroll.appendChild(wrap);
+  }catch(e){}
+}
+(function(){
+  try{chNavMountPlaceholders();}catch(e){}
+  try{chNavRewrite();}catch(e){}
+  try{chNavSide();}catch(e){}
+})();
+</script>
+<style id="chP2ACss">
+.chRptTabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #e8efe9}
+.chRptTab{border:1px solid #d5e3d9;background:#f7faf7;color:#3a5a49;border-radius:9px;padding:6px 11px;font-size:13px;cursor:pointer}
+.chRptTab.on{background:#1c6b4c;color:#fff;border-color:#1c6b4c}
+.chRptTab:hover{border-color:#1c6b4c}
+.chRptNote{font-size:12px;color:#7a8f82;background:#f4f8f5;border-radius:8px;padding:8px 10px;margin-bottom:12px;line-height:1.6}
+.chRptBody{min-height:140px}
+.chRptAct{display:inline-block;margin-top:8px;border:0;border-radius:9px;padding:9px 14px;background:#1c6b4c;color:#fff;cursor:pointer;font-size:14px}
+.chRptFoot{margin-top:16px;padding-top:12px;border-top:1px solid #eef2ef;text-align:right}
+.chRptFoot button{border:1px solid #1c6b4c;background:transparent;color:#1c6b4c;border-radius:9px;padding:7px 13px;cursor:pointer;font-size:13px}
+</style>
+<script id="chP2AScript">
+/* ===== FHES 统一对话首页 P2A 报告中心 (2026-12-11) ===== */
+var CH_RPT_TABS=[
+  ['consultant','顾问报告'],['personal','个人自测'],['family','家庭报告'],['quad','四象人生'],
+  ['annual','年度'],['elder','长辈周报'],['spec34','34项综合'],['client','客户评定'],['anomaly','异常反馈']
+];
+function chRptTabsHtml(){
+  var h='<div class="chRptTabs">';
+  for(var i=0;i<CH_RPT_TABS.length;i++){
+    var t=CH_RPT_TABS[i];
+    h+='<button type="button" class="chRptTab'+(i===1?' on':'')+'" data-kind="'+t[0]+'" onclick="chRptSwitch(\''+t[0]+'\')">'+t[1]+'</button>';
+  }
+  return h+'</div>';
+}
+function chRptMid(){ try{return (typeof _rptMid!=='undefined'&&_rptMid)||'me'}catch(e){return 'me'} }
+function chRptUid(){ try{return (typeof curUser==='function'&&(curUser()||{}).id)||''}catch(e){return ''} }
+function chRptEmpty(msg){ return '<div class="chPanelEmpty">'+msg+'</div>'; }
+function chRptRender(kind){
+  var body=document.getElementById('chRptBody');
+  if(!body)return;
+  body.innerHTML=''; // 切 tab 先清空，防串数据
+  var h='';
+  try{
+    if(kind==='personal'){
+      h=(typeof rptPersonalReportHtml==='function')?rptPersonalReportHtml(chRptMid()):chRptEmpty('报告组件暂不可用');
+    }else if(kind==='family'){
+      // 合规：客户看家庭报告沿用家人知情判据，未知情不展示内容
+      var granted=false;
+      try{
+        var fm=(typeof famData==='function')?famData():{members:[]};
+        for(var i=0;i<(fm.members||[]).length;i++){
+          var m=fm.members[i];
+          if(typeof chFamConsentOk==='function'&&chFamConsentOk(m)){granted=true;break}
+          if(m&&m.id!=='me'&&m.familyConsentAt){granted=true;break}
+        }
+      }catch(e){}
+      if(!granted){
+        h=chRptEmpty('家庭报告需先完成家人知情确认。')+'<button type="button" class="chRptAct" onclick="chRptGoFamily()">去完成家人知情确认</button>';
+      }else{
+        h=(typeof rptFamilyReportHtml==='function')?rptFamilyReportHtml():chRptEmpty('家庭报告暂不可用');
+      }
+    }else if(kind==='quad'){
+      h=(typeof renderHumanQuadReport==='function')?renderHumanQuadReport(chRptMid()):chRptEmpty('四象报告暂不可用');
+    }else if(kind==='annual'){
+      var obj=null;
+      try{obj=(typeof fhesBuildAnnualReport==='function')?fhesBuildAnnualReport():null}catch(e){}
+      h=(obj&&obj.html)?obj.html:chRptEmpty('年度报告生成中或数据不足，请稍后再试。');
+    }else if(kind==='elder'){
+      var uid=chRptUid();
+      if(!uid){ h=chRptEmpty('请先登录后再查看长辈周报。'); }
+      else{ h=(typeof fhesElderWeeklyReport==='function')?fhesElderWeeklyReport(uid):chRptEmpty('长辈周报暂不可用'); }
+    }else if(kind==='client'){
+      var snap=null;
+      try{ if(typeof load==='function'&&typeof KEYS!=='undefined'&&KEYS.syncReport){ var rp=load(KEYS.syncReport)||{}; snap=rp.snap||null; } }catch(e){}
+      if(!snap){ h=chRptEmpty('尚未生成客户评定表——完成探微/问道评估后此处会自动呈现，当前不推断、不编造。'); }
+      else{ h=(typeof buildClientReport==='function')?buildClientReport(snap):chRptEmpty('客户评定表暂不可用'); }
+    }else if(kind==='consultant'){
+      h='<div class="chPanelPh"><h3>顾问报告</h3><p>顾问报告含完整解读与建议，在独立视图中查看与打印。</p>'+
+        '<button type="button" class="chRptAct" onclick="chPanelClose();try{openReportView()}catch(e){}">打开顾问报告</button></div>';
+    }else if(kind==='spec34'){
+      h='<div class="chPanelPh"><h3>34 项详细自查综合报告</h3><p>逐项前置/后置对照与证据级解读，在探微报告视图中打开。</p>'+
+        '<button type="button" class="chRptAct" onclick="chPanelClose();try{specReportShow(\''+chRptMid()+'\')}catch(e){}">打开34项报告</button></div>';
+    }else if(kind==='anomaly'){
+      h='<div class="chPanelPh"><h3>异常反馈</h3><p>如出现明显不适或异常信号，可在此上报，便于顾问及时跟进；紧急情况请优先联系正规医疗机构。</p>'+
+        '<button type="button" class="chRptAct" onclick="chPanelClose();try{cliAnomalyReportOpen()}catch(e){}">异常上报</button></div>';
+    }else{
+      h=chRptEmpty('请选择报告类型');
+    }
+  }catch(e){ h=chRptEmpty('报告加载失败，请稍后重试'); }
+  body.innerHTML=h||chRptEmpty('暂无报告内容');
+}
+function chRptSwitch(kind){
+  var tabs=document.querySelectorAll('.chRptTab');
+  if(tabs){ for(var i=0;i<tabs.length;i++){ try{tabs[i].className=tabs[i].getAttribute('data-kind')===kind?'chRptTab on':'chRptTab'}catch(e){} } }
+  chRptRender(kind);
+}
+function chRptGoFamily(){
+  try{ chPanelClose(); if(typeof chFamGo==='function'){chFamGo('gate')} else if(typeof chv3Mode==='function'){chv3Mode('family')} }catch(e){}
+}
+function chRptReportsHtml(){
+  return '<div class="chRptNote">报告仅作生活化状态参考，非医疗评估；未测项明确标注、不推算、不补齐、不编造。</div>'+
+    chRptTabsHtml()+
+    '<div class="chRptBody" id="chRptBody"></div>'+
+    '<div class="chRptFoot"><button type="button" onclick="try{openRptConsent()}catch(e){}">授权顾问查看 · 管理</button></div>';
+}
+// 后定义覆盖：注册 reports kind
+if(typeof chPanelMount==='function'){
+  chPanelMount('reports',{title:'报告中心',render:function(){ return chRptReportsHtml(); }});
+}
+// 入口原地化：侧栏「我的报告」从跳旧 tab 改为原地开报告中心
+function chP2ABindEntry(){
+  try{
+    var bs=document.getElementsByTagName('button');
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i];
+      var oc=(b.getAttribute&&b.getAttribute('onclick'))||'';
+      if(oc.replace(/\s/g,'')==='chatHomeJump()'){
+        b.setAttribute('onclick',"chPanelOpen('reports')");
+        b.setAttribute('data-chpanel-kind','reports');
+      }
+    }
+  }catch(e){}
+}
+chP2ABindEntry();
+// 默认渲染第一个内容 tab（个人自测），面板打开后由 render 骨架带出
+var _chRptOrigOpen=(typeof chPanelOpen==='function')?chPanelOpen:null;
+if(_chRptOrigOpen){
+  chPanelOpen=function(kind,opts){
+    var r=_chRptOrigOpen(kind,opts);
+    if(r&&kind==='reports'){ setTimeout(function(){ try{chRptRender('personal')}catch(e){} },0); }
+    return r;
+  };
+}
+</script>
+<style id="chP2BCss">
+.chP2BNote{font-size:12px;color:#7a8f82;background:#f4f8f5;border-radius:8px;padding:8px 10px;margin-bottom:12px;line-height:1.6}
+.chP2BSubTabs{display:flex;gap:6px;margin:0 0 10px}
+.chP2BSubTab{border:1px solid #d5e3d9;background:#f7faf7;color:#3a5a49;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}
+.chP2BSubTab.on{background:#1c6b4c;color:#fff;border-color:#1c6b4c}
+.chP2BBody{min-height:120px;overflow:auto}
+.chP2BBody .tbl{width:100%;border-collapse:collapse}
+.chP2BBody .tbl th,.chP2BBody .tbl td{border-bottom:1px solid #e8efe9;padding:6px;font-size:13px}
+.chP2BRow{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px dashed #e2ebe4;font-size:14px}
+.chP2BAct{display:inline-block;margin:6px 6px 0 0;border:0;border-radius:9px;padding:9px 14px;background:#1c6b4c;color:#fff;cursor:pointer;font-size:14px}
+.chP2BAct.sec{background:#f7faf7;color:#1c6b4c;border:1px solid #1c6b4c}
+.chP2BScope{display:inline-block;border:1px solid #d5e3d9;background:#f7faf7;color:#3a5a49;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer;margin:0 5px 6px 0}
+.chP2BScope.on{background:#1c6b4c;color:#fff;border-color:#1c6b4c}
+.chP2BEmpty{font-size:13px;color:#7a8f82;padding:16px 8px;text-align:center;line-height:1.7}
+</style>
+<script id="chP2BScript">
+/* ===== FHES 统一对话首页 P2B 会议打卡 (2026-12-11) ===== */
+
+/* ---- 通用：hook modal 捕获 html（不改写业务，只截获其呈现内容）---- */
+function chP2BCaptureModal(fn){
+  var orig=(typeof modal==='function')?modal:null;
+  if(!orig){ try{fn()}catch(e){} return ''; }
+  var captured='';
+  try{
+    modal=function(h){ captured=(typeof h==='string')?h:((h!=null)?String(h):''); };
+    fn();
+  }catch(e){}
+  finally{ modal=orig; }
+  // 关壳改写：原 html 里的 closeModal() 改为关统一壳（避免关错层/被 chatHome 盖）
+  try{ captured=String(captured||'').replace(/closeModal\(\)/g,'chPanelClose()'); }catch(e){}
+  return captured;
+}
+function chP2BEmpty(msg){ return '<div class="chP2BEmpty">'+msg+'</div>'; }
+function chP2BNowUid(){ try{return (typeof curUser==='function'&&(curUser()||{}).id)||''}catch(e){return ''} }
+
+/* ================= 会议面板 meeting ================= */
+function chP2BMeetingSummary(){
+  var h='<div class="chP2BNote">会议陪跑在独立视图进行（含共识纪要 / 额度核销 / 签署）。此处为只读摘要，操作按钮会回到完整会议面板。</div>';
+  if(!chP2BNowUid()) h+='<div class="chP2BEmpty">请先登录后再发起家庭会议陪跑。</div>';
+  var st={};try{st=(typeof fhesMeetingState!=='undefined'&&fhesMeetingState)||{}}catch(e){}
+  var book='';try{book=(typeof fhesMeetingLatestBookingRef==='function'&&fhesMeetingLatestBookingRef())||''}catch(e){}
+  var cons=st.consensus||{};
+  var pts=(Array.isArray(cons.points)?cons.points:[]).length;
+  var sigs=(Array.isArray(cons.signatures)?cons.signatures:[]).length;
+  var used=(st.quotaUsed!=null)?st.quotaUsed:0;
+  h+='<div class="chP2BRow"><span>预约引用</span><b>'+(book?book:'（未预约）')+'</b></div>';
+  h+='<div class="chP2BRow"><span>共识点</span><b>'+pts+' 条</b></div>';
+  h+='<div class="chP2BRow"><span>签署</span><b>'+sigs+' 份</b></div>';
+  h+='<div class="chP2BRow"><span>已核销对谈额度</span><b>'+used+' 次</b></div>';
+  h+='<div style="margin-top:12px">'
+    +'<button type="button" class="chP2BAct" onclick="chPanelClose();try{fhesMeetingMinutesOpen()}catch(e){}">打开会议陪跑</button>'
+    +'<button type="button" class="chP2BAct sec" onclick="chPanelClose();try{fhesMeetingBook()}catch(e){}">预约面对面</button>'
+    +'</div>';
+  return h;
+}
+function chP2BMeetingHtml(){ return chP2BMeetingSummary(); }
+
+/* ================= 打卡面板 checkin ================= */
+var CH_P2B_CK_TABS=[['summary','本月汇总'],['cal','打卡日历']];
+var CH_P2B_CK_SCOPE='';
+var CH_P2B_CK_FREQ='daily';
+function chP2BCkTabsHtml(){
+  var h='<div class="chP2BSubTabs">';
+  for(var i=0;i<CH_P2B_CK_TABS.length;i++){
+    var t=CH_P2B_CK_TABS[i];
+    h+='<button type="button" class="chP2BSubTab'+(i===0?' on':'')+'" data-k="'+t[0]+'" onclick="chP2BCkSwitch(\''+t[0]+'\')">'+t[1]+'</button>';
+  }
+  return h+'</div>';
+}
+function chP2BCkScopes(){
+  var out=[];
+  try{
+    var o=(typeof loadCheckin==='function')?loadCheckin():{};
+    Object.keys(o||{}).forEach(function(k){ if(k&&k.indexOf('sku:')===0) out.push(k); });
+    if(typeof PRODUCTS!=='undefined'&&PRODUCTS){ for(var i=0;i<PRODUCTS.length;i++){var c=PRODUCTS[i]&&PRODUCTS[i].cat;if(c&&out.indexOf(c)<0&&out.indexOf('sku:'+c)<0)out.push(c);} }
+  }catch(e){}
+  return out.slice(0,20);
+}
+function chP2BCkFallback(){
+  var o={};try{o=(typeof loadCheckin==='function')?loadCheckin():{}}catch(e){}
+  var keys=Object.keys(o||{}).filter(function(k){return k&&k.indexOf('sku:')===0});
+  if(!keys.length) return chP2BEmpty('尚无打卡记录——完成测评拿到方案或在产品页开始练习后，这里会自动汇总；当前不推算、不编造。');
+  var ym=(function(){var n=new Date();return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)})();
+  var h='<div style="font-size:13px;font-weight:700;margin:6px 0">🎯 本月打卡</div>';
+  for(var i=0;i<keys.length;i++){
+    var k=keys[i],nm=k.slice(4),c=0,tc=false;
+    try{var sv=fhesSkuView(k.slice(4));if(sv&&sv.name)nm=sv.name}catch(e){}
+    try{c=(typeof checkinCount==='function')?checkinCount(k,ym):0}catch(e){}
+    try{tc=(typeof todayChecked==='function')?todayChecked(k):false}catch(e){}
+    h+='<div class="chP2BRow"><span>'+nm+'</span><b>'+c+' 天'+(tc?' · 今日✓':'')+'</b></div>';
+  }
+  return h;
+}
+function chP2BCkCalHtml(){
+  var scopes=chP2BCkScopes();
+  if(!scopes.length) return chP2BEmpty('暂无可打卡的项目——开始练习或购买服务后，可在此逐日打卡；当前不编造。');
+  if(!CH_P2B_CK_SCOPE) CH_P2B_CK_SCOPE=scopes[0];
+  var h='<div style="font-size:12px;color:#7a8f82;margin-bottom:6px">选择项目与周期：</div>';
+  for(var i=0;i<scopes.length;i++){
+    var s=scopes[i];
+    h+='<button type="button" class="chP2BScope'+(s===CH_P2B_CK_SCOPE?' on':'')+'" onclick="chP2BCkSetScope(\''+s.replace(/'/g,"\\'")+'\')">'+s.replace(/^sku:/,'')+'</button>';
+  }
+  h+='<div style="margin:2px 0 10px">'
+    +'<button type="button" class="chP2BScope'+(CH_P2B_CK_FREQ==='daily'?' on':'')+'" onclick="chP2BCkSetFreq(\'daily\')">每日</button>'
+    +'<button type="button" class="chP2BScope'+(CH_P2B_CK_FREQ==='weekly'?' on':'')+'" onclick="chP2BCkSetFreq(\'weekly\')">每周</button>'
+    +'<button type="button" class="chP2BScope'+(CH_P2B_CK_FREQ==='monthly'?' on':'')+'" onclick="chP2BCkSetFreq(\'monthly\')">每月</button>'
+    +'<button type="button" class="chP2BScope" onclick="chP2BCkRender(\'cal\')">刷新</button></div>';
+  var cal='';
+  try{ cal=chP2BCaptureModal(function(){ if(typeof openCheckinCal==='function') openCheckinCal(CH_P2B_CK_SCOPE,CH_P2B_CK_FREQ); }); }catch(e){}
+  h+=cal||chP2BEmpty('该周期暂无打卡数据。');
+  return h;
+}
+function chP2BCkRender(kind){
+  var body=document.getElementById('chP2BBody');
+  if(!body)return;
+  var h='';
+  if(kind==='cal'){ h=chP2BCkCalHtml(); }
+  else{
+    h=chP2BCaptureModal(function(){ if(typeof openCheckinSummary==='function') openCheckinSummary(); });
+    if(!h) h=chP2BCkFallback();
+  }
+  body.innerHTML=h||chP2BEmpty('暂无内容');
+}
+function chP2BCkSwitch(kind){
+  var tabs=document.querySelectorAll('.chP2BSubTab');
+  if(tabs){for(var i=0;i<tabs.length;i++){try{tabs[i].className=tabs[i].getAttribute('data-k')===kind?'chP2BSubTab on':'chP2BSubTab'}catch(e){}}}
+  chP2BCkRender(kind);
+}
+function chP2BCkSetScope(s){ CH_P2B_CK_SCOPE=s; chP2BCkRender('cal'); }
+function chP2BCkSetFreq(f){ CH_P2B_CK_FREQ=f; chP2BCkRender('cal'); }
+function chP2BCheckinHtml(){
+  return '<div class="chP2BNote">打卡仅用于自主练习追踪与顾问同步参考；未练习的项目明确标注，不推算、不补齐、不编造。</div>'
+    +chP2BCkTabsHtml()+'<div class="chP2BBody" id="chP2BBody"></div>';
+}
+
+/* ---- 后定义覆盖：注册两 kind ---- */
+if(typeof chPanelMount==='function'){
+  chPanelMount('meeting',{title:'家庭会议陪跑',render:function(){ return chP2BMeetingHtml(); }});
+  chPanelMount('checkin',{title:'打卡与任务',render:function(){ return chP2BCheckinHtml(); }});
+}
+
+/* ---- 入口原地化：已有旧按钮改写 + 侧栏补两入口 ---- */
+function chP2BBindEntry(){
+  try{
+    var bs=document.getElementsByTagName('button');
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i];var oc=(b.getAttribute&&b.getAttribute('onclick'))||'';
+      if(/fhesMeetingMinutesOpen\s*\(\s*\)/.test(oc)){ b.setAttribute('onclick',"chPanelOpen('meeting')"); b.setAttribute('data-chpanel-kind','meeting'); }
+      else if(/openCheckinSummary\s*\(\s*\)|openCheckinHub\s*\(\s*\)/.test(oc)){ b.setAttribute('onclick',"chPanelOpen('checkin')"); b.setAttribute('data-chpanel-kind','checkin'); }
+    }
+  }catch(e){}
+  // 侧栏「更多服务」组补两轻入口（若容器在）
+  try{
+    var sc=document.getElementById('chSvScroll');
+    if(sc && !document.getElementById('chP2BMeetNav')){
+      var sec=document.createElement('div');
+      sec.innerHTML='<div style="padding:8px 10px 4px;color:#8a9c90;font-size:12px">陪跑与打卡</div>'
+        +'<button type="button" id="chP2BMeetNav" data-chpanel-kind="meeting" onclick="chPanelOpen(\'meeting\')" style="display:block;width:100%;text-align:left;border:0;background:transparent;color:#3a5a49;padding:8px 10px;cursor:pointer;font-size:14px">🤝 家庭会议陪跑</button>'
+        +'<button type="button" id="chP2BCkNav" data-chpanel-kind="checkin" onclick="chPanelOpen(\'checkin\')" style="display:block;width:100%;text-align:left;border:0;background:transparent;color:#3a5a49;padding:8px 10px;cursor:pointer;font-size:14px">✅ 打卡与任务</button>';
+      sc.appendChild(sec);
+    }
+  }catch(e){}
+}
+chP2BBindEntry();
+
+/* ---- 覆盖 chPanelOpen：链式包住 P2A 覆盖，打开时刷新内容 ---- */
+var _chP2BOrigOpen=(typeof chPanelOpen==='function')?chPanelOpen:null;
+if(_chP2BOrigOpen){
+  chPanelOpen=function(kind,opts){
+    var r=_chP2BOrigOpen(kind,opts);
+    if(r&&kind==='meeting'){ setTimeout(function(){try{chP2BMeetingSummary()}catch(e){}},0); }
+    if(r&&kind==='checkin'){ setTimeout(function(){try{chP2BCkRender('summary')}catch(e){}},0); }
+    return r;
+  };
+}
+</script>
+<style id="chP2CCss">
+.chP2CNote{font-size:12px;color:#7a8f82;background:#f4f8f5;border-radius:8px;padding:8px 10px;margin-bottom:12px;line-height:1.7}
+.chP2CMem{border:1px solid #e2ebe4;border-radius:10px;padding:10px;margin-bottom:9px;background:#fbfdfb}
+.chP2CMemHd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.chP2CMemNm{font-weight:700;color:#2f4a3b;font-size:15px}
+.chP2CBadge{font-size:11px;border-radius:6px;padding:2px 7px;border:1px solid #d5e3d9;color:#3a5a49;background:#f7faf7}
+.chP2CBadge.ok{color:#1c6b4c;border-color:#a7d5ba;background:#eef8f1}
+.chP2CBadge.no{color:#9F1239;border-color:#FBCFE8;background:#FFF1F2}
+.chP2CAct{display:inline-block;margin:4px 6px 0 0;border:0;border-radius:8px;padding:7px 11px;background:#1c6b4c;color:#fff;cursor:pointer;font-size:13px}
+.chP2CAct.sec{background:#f7faf7;color:#1c6b4c;border:1px solid #1c6b4c}
+.chP2CAct.dis{background:#eef1ee;color:#9aa79e;border:1px solid #dde5de;cursor:not-allowed}
+.chP2CDetail{margin-top:8px;padding-top:8px;border-top:1px dashed #e2ebe4;font-size:13px}
+.chP2CEmpty{font-size:13px;color:#7a8f82;padding:16px 8px;text-align:center;line-height:1.7}
+.chP2CFoot{margin-top:14px;padding-top:12px;border-top:1px solid #eef2ef}
+</style>
+<script id="chP2CScript">
+/* ===== FHES 统一对话首页 P2C 家族健康档案 (2026-12-11) ===== */
+
+function chP2CEmpty(msg){ return '<div class="chP2CEmpty">'+msg+'</div>'; }
+function chP2CEsc(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function chP2CStatus(m){
+  if(!m)return 'no';
+  try{ if(typeof chFamConsentOk==='function'&&chFamConsentOk(m)) return 'ok'; }catch(e){}
+  return 'no';
+}
+function chP2CWithdrawn(m){
+  try{ if(typeof consentStatusOf==='function'&&typeof CONSENT_STATUS!=='undefined'&&consentStatusOf(m)===CONSENT_STATUS.WITHDRAWN) return true; }catch(e){}
+  return false;
+}
+function chP2CBadgeHtml(m){
+  if(chP2CWithdrawn(m)) return '<span class="chP2CBadge no">已撤回·冻结</span>';
+  if(chP2CStatus(m)==='ok') return '<span class="chP2CBadge ok">已授权</span>';
+  return '<span class="chP2CBadge">未确认</span>';
+}
+function chP2CMembers(){
+  var out=[];
+  try{ var fm=(typeof famData==='function')?famData():{members:[]}; out=(fm&&fm.members)||[]; }catch(e){}
+  return out;
+}
+function chP2CFamRender(){
+  var box=document.getElementById('chP2CFamList');
+  if(!box)return;
+  var ms=chP2CMembers();
+  if(!ms.length){ box.innerHTML=chP2CEmpty('尚未添加家庭成员——完成 family 绑定后，可在此查看成员档案与知情状态；当前不推算、不编造。'); return; }
+  var h='';
+  for(var i=0;i<ms.length;i++){
+    var m=ms[i];if(!m)continue;
+    var mid=String(m.id||'');
+    var status=chP2CStatus(m);
+    var frozen=chP2CWithdrawn(m);
+    h+='<div class="chP2CMem"><div class="chP2CMemHd"><span class="chP2CMemNm">'+chP2CEsc(m.name||mid)+(m.relation?(' · '+chP2CEsc(m.relation)):'')+'</span>'+chP2CBadgeHtml(m)+'</div>';
+    if(frozen){
+      h+='<div style="font-size:12px;color:#9F1239">该成员已撤回授权，档案已脱敏冻结，未授权不可查看。</div>';
+    }else if(status==='ok'){
+      h+='<button type="button" class="chP2CAct" onclick="chP2CViewProfile(\''+mid.replace(/'/g,"\\'")+'\')">查看健康档案</button>'
+        +'<button type="button" class="chP2CAct sec" onclick="chP2CBasic(\''+mid.replace(/'/g,"\\'")+'\')">完善基础信息</button>'
+        +'<button type="button" class="chP2CAct sec" onclick="chP2CWithdraw(\''+mid.replace(/'/g,"\\'")+'\')">撤回授权</button>';
+    }else{
+      h+='<div style="font-size:12px;color:#7a8f82;margin-bottom:4px">未完成知情确认，暂不展示档案内容。</div>'
+        +'<button type="button" class="chP2CAct" onclick="chP2CConsent(\''+mid.replace(/'/g,"\\'")+'\')">完成知情确认</button>';
+    }
+    h+='<div class="chP2CDetail" id="chP2CD_'+i+'"></div></div>';
+  }
+  box.innerHTML=h;
+}
+function chP2CConsent(mid){
+  try{
+    if(typeof requireFamilyConsent==='function') requireFamilyConsent(mid,function(){try{chP2CFamRender()}catch(e){}});
+    else if(typeof showFamilyConsent==='function') showFamilyConsent(mid);
+  }catch(e){}
+}
+function chP2CViewProfile(mid){
+  var d=document.getElementById('chP2CD_0');
+  // 找到对应成员行详情容器：按成员 id 顺序定位
+  var ms=chP2CMembers(),idx=-1;
+  for(var i=0;i<ms.length;i++){if(String(ms[i]&&ms[i].id)===String(mid)){idx=i;break}}
+  d=document.getElementById('chP2CD_'+idx);
+  if(!d)return;
+  var h='';
+  try{ h=(typeof renderHealthProfile==='function')?renderHealthProfile(false,{}):''; }catch(e){}
+  d.innerHTML=h||chP2CEmpty('顾问尚未发布报告或档案数据不足——不推断、不编造。');
+}
+function chP2CBasic(mid){
+  chPanelClose();
+  setTimeout(function(){try{ if(typeof showBasicInfoForm==='function') showBasicInfoForm(mid); }catch(e){} },0);
+}
+function chP2CWithdraw(mid){
+  chPanelClose();
+  setTimeout(function(){try{ if(typeof doWithdrawFamilyConsent==='function') doWithdrawFamilyConsent(mid); }catch(e){} },0);
+}
+function chP2CManage(kind){
+  chPanelClose();
+  setTimeout(function(){
+    try{
+      if(kind==='profile'&&typeof showProfileForm==='function') showProfileForm();
+      else if(kind==='new'&&typeof newFamilyGroup==='function') newFamilyGroup('新家庭组');
+      else if(kind==='merge'&&typeof famMergeFamilyGroup==='function') famMergeFamilyGroup('','');
+    }catch(e){}
+  },0);
+}
+function chP2CFamilyHtml(){
+  return '<div class="chP2CNote">家庭成员信息受《个人信息保护法》约束：查看档案须先取得本人（未成年人由监护人）单独同意；撤回授权＝脱敏冻结，不删除历史轨迹。客户界面不推断、不编造未测项。</div>'
+    +'<div id="chP2CFamList"></div>'
+    +'<div class="chP2CFoot">'
+      +'<button type="button" class="chP2CAct sec" onclick="chP2CManage(\'profile\')">个人信息</button>'
+      +'<button type="button" class="chP2CAct sec" onclick="chP2CManage(\'new\')">新建家庭组</button>'
+      +'<button type="button" class="chP2CAct sec" onclick="chP2CManage(\'merge\')">合并家庭组</button>'
+    +'</div>';
+}
+// 后定义覆盖：注册 family kind
+if(typeof chPanelMount==='function'){
+  chPanelMount('family',{title:'家庭档案',render:function(){ return chP2CFamilyHtml(); }});
+}
+// 入口原地化
+function chP2CBindEntry(){
+  try{
+    var bs=document.getElementsByTagName('button');
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i];var oc=(b.getAttribute&&b.getAttribute('onclick'))||'';
+      if(/switchHomeSub\(['"]family['"]\)/.test(oc)||/renderFamilyDetail\s*\(\s*\)/.test(oc)){
+        b.setAttribute('onclick',"chPanelOpen('family')");
+        b.setAttribute('data-chpanel-kind','family');
+      }
+    }
+  }catch(e){}
+}
+chP2CBindEntry();
+// 链式保护：包住 P2A/P2B 的 chPanelOpen 覆盖
+var _chP2COrigOpen=(typeof chPanelOpen==='function')?chPanelOpen:null;
+if(_chP2COrigOpen){
+  chPanelOpen=function(kind,opts){
+    var r=_chP2COrigOpen(kind,opts);
+    if(r&&kind==='family'){ setTimeout(function(){try{chP2CFamRender()}catch(e){}} ,0); }
+    return r;
+  };
+}
+</script>
+<style id="chP2DCss">
+.chP2DNote{font-size:12px;color:#7a8f82;background:#f4f8f5;border-radius:8px;padding:8px 10px;margin-bottom:12px;line-height:1.7}
+.chP2DGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-bottom:12px}
+.chP2DCard{border:1px solid #e2ebe4;border-radius:11px;padding:11px;background:#fbfdfb}
+.chP2DCard b{color:#2f4a3b;font-size:14px}
+.chP2DCard p{font-size:12px;color:#7a8f82;margin:5px 0;line-height:1.5}
+.chP2DAct{display:inline-block;margin:6px 6px 0 0;border:0;border-radius:9px;padding:8px 13px;background:#1c6b4c;color:#fff;cursor:pointer;font-size:13px}
+.chP2DAct.sec{background:#f7faf7;color:#1c6b4c;border:1px solid #1c6b4c}
+.chP2DRole{border:1px solid #e2ebe4;border-radius:12px;padding:13px;margin-bottom:10px;background:#fbfdfb}
+.chP2DRole h4{margin:0 0 5px;color:#2f4a3b;font-size:15px}
+.chP2DRole p{font-size:12px;color:#7a8f82;line-height:1.6;margin:0 0 8px}
+.chP2DBadge{font-size:11px;border-radius:6px;padding:2px 7px;border:1px solid #d5e3d9;color:#3a5a49;background:#f7faf7}
+.chP2DBadge.ok{color:#1c6b4c;border-color:#a7d5ba;background:#eef8f1}
+.chP2DEmpty{font-size:13px;color:#7a8f82;padding:16px 8px;text-align:center;line-height:1.7}
+</style>
+<script id="chP2DScript">
+/* ===== FHES 统一对话首页 P2D 能量站角色卡 (2026-12-11) ===== */
+function chP2DEsc(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function chP2DEmpty(msg){ return '<div class="chP2DEmpty">'+msg+'</div>'; }
+
+/* ---------- 能量站（轻展示 + 完整视图入口）---------- */
+function chP2DEnergyHtml(){
+  var h='<div class="chP2DNote">能量站提供家庭健康产品与练习方案。此处为轻览；购买、下单、方案交付请在完整视图进行。未测评项不推断、不编造。</div>';
+  // 得分摘要（只读现成判据）
+  var score='未测评';
+  try{ var ls=(typeof layerScore==='function')?layerScore('me'):null; if(ls&&ls.total!=null)score=ls.total+' 分'; }catch(e){}
+  h+='<div class="chP2DRole"><h4>我的能量场</h4><p>五层能量场：'+chP2DEsc(score)+'（体 / 觉 / 行 / 社 / 环 · 六根体感实测聚合）</p>'
+    +'<button type="button" class="chP2DAct sec" onclick="chPanelClose();setTimeout(function(){try{chatHomeMe()}catch(e){}},0)">去测评 →</button></div>';
+  // 产品轻展示（只读遍历 PRODUCTS）
+  var prods=[];
+  try{ prods=(typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]; }catch(e){}
+  if(!prods.length){ h+=chP2DEmpty('暂无可展示的产品方案——请在完整能量站查看；当前不编造。'); }
+  else{
+    h+='<div class="chP2DGrid">';
+    for(var i=0;i<prods.length;i++){
+      var p=prods[i]||{};
+      var nm=p.name||p.title||'未命名方案';
+      var cat=p.cat||p.category||'';
+      var desc=p.desc||p.descShort||p.summary||'';
+      h+='<div class="chP2DCard"><b>'+chP2DEsc(nm)+'</b>'+(cat?('<p>'+chP2DEsc(cat)+'</p>'):'')
+        +(desc?('<p>'+chP2DEsc(String(desc).slice(0,60))+'</p>'):'')+'</div>';
+    }
+    h+='</div>';
+  }
+  h+='<button type="button" class="chP2DAct" onclick="chPanelClose();setTimeout(function(){try{switchTab(\'products\')}catch(e){}},0)">进入能量站完整视图 →</button>';
+  return h;
+}
+
+/* ---------- 角色工作台（三卡 + 进入重流程）---------- */
+function chP2DSvcStatus(){
+  var ok=false;try{ ok=(typeof canShowSvc==='function')&&canShowSvc(); }catch(e){}
+  return ok?'<span class="chP2DBadge ok">执业已授权</span>':'<span class="chP2DBadge">未授权 · 需机构审核</span>';
+}
+function chP2DRoleHtml(){
+  var h='<div class="chP2DNote">角色工作台按身份授权展示：创业者 / 家庭 / 服务者三档。进入后在独立工作台完成操作，客户界面不越权展示。</div>';
+  h+='<div class="chP2DRole"><h4>🚀 创业者 · L3</h4><p>事业搭建与经营工具，在 L3 工作台完成。</p>'
+    +'<button type="button" class="chP2DAct" onclick="chPanelClose();setTimeout(function(){try{openRolePage(\'L3\')}catch(e){try{switchTab(\'l3wb\')}catch(e2){}}},0)">进入 L3 工作台 →</button></div>';
+  h+='<div class="chP2DRole"><h4>🏠 家庭 · L2</h4><p>家庭经营与共识工具，在 L2 工作台完成。</p>'
+    +'<button type="button" class="chP2DAct" onclick="chPanelClose();setTimeout(function(){try{openRolePage(\'L2\')}catch(e){try{switchTab(\'l2wb\')}catch(e2){}}},0)">进入 L2 工作台 →</button></div>';
+  h+='<div class="chP2DRole"><h4>🧭 服务者 · L4 '+chP2DSvcStatus()+'</h4><p>执业身份、服务交付与履历：授权由机构侧审核下发，仅展示与你相关的内容。</p>'
+    +'<button type="button" class="chP2DAct" onclick="chPanelClose();setTimeout(function(){try{openRolePage(\'L4\')}catch(e){try{switchTab(\'svcwb\')}catch(e2){}}},0)">进入 L4 工作台 →</button></div>';
+  return h;
+}
+
+// 覆盖 P1 占位注册
+if(typeof chPanelMount==='function'){
+  chPanelMount('energy',{title:'能量站',render:function(){ return chP2DEnergyHtml(); }});
+  chPanelMount('role',{title:'角色工作台',render:function(){ return chP2DRoleHtml(); }});
+}
+// 链式保护（保留前序覆盖）
+var _chP2DOrigOpen=(typeof chPanelOpen==='function')?chPanelOpen:null;
+if(_chP2DOrigOpen){
+  chPanelOpen=function(kind,opts){ return _chP2DOrigOpen(kind,opts); };
+}
+</script>
+<style id="chLegacyCss">
+/* P3：仅客户端登录态隐藏旧 tab 导航（body 无此类时=未登录，旧 tab 可见可登录） */
+body.chLegacyClient #tabNav .tab-btn:not([data-ag]),
+body.chLegacyClient #bottomNav .bn-item:not([data-ag]){display:none !important}
+</style>
+<script id="chLegacyScript">
+/* ===== FHES 统一对话首页 P3 旧页隐藏 + 深链兼容 (2026-12-11) ===== */
+/* 原则：只加 class 不删 DOM；旧 tab 保留做引擎；失败开放(读不到就不隐藏) */
+function chLegacyNavSync(){
+  try{
+    var logged=false;
+    try{ logged=!!(typeof curUser==='function'&&curUser()); }catch(e){ logged=false; }
+    var b=document.body||document.documentElement;
+    if(!b||!b.classList)return;               // DOM 不可用 → 不隐藏(失败开放)
+    if(logged)b.classList.add('chLegacyClient');
+    else b.classList.remove('chLegacyClient');
+  }catch(e){}
+}
+/* 覆盖 chatHomeShow：每次回对话首页同步隐藏态（函数表达式赋值防提升自覆盖） */
+var _chLegacyPrevShow=(typeof chatHomeShow==='function')?chatHomeShow:null;
+chatHomeShow=function(){
+  if(_chLegacyPrevShow){try{_chLegacyPrevShow()}catch(e){}}
+  try{chLegacyNavSync()}catch(e){}
+};
+/* 深链别名：CH_NAV_KIND(7项) + P2 已注册 kind 的历史别名，避免老链接空白 */
+var CH_LEGACY_ALIAS={
+  report:'reports',reports:'reports',family:'family',meet:'meeting',meeting:'meeting',
+  checkin:'checkin',task:'checkin',energy:'energy',role:'role',home:'dashboard',
+  topics:'jiadao',index:'jiadao'
+};
+var CH_LEGACY_DEEP_DONE=false;
+function chLegacyDeepLink(){
+  try{
+    if(CH_LEGACY_DEEP_DONE)return false;
+    var q=(typeof location!=='undefined'&&location&&location.search)||'';
+    var m=/[?&]tab=([a-z0-9:_]+)/i.exec(q);
+    if(!m)return false;
+    var tab=(m[1]||'').toLowerCase();
+    var kind=null;
+    // 优先 P1 主映射；其次别名：别名值若也是 tab 则再跳一次 CH_NAV_KIND，否则本身就是 kind
+    try{ if(typeof CH_NAV_KIND==='object'&&CH_NAV_KIND[tab])kind=CH_NAV_KIND[tab]; }catch(e){}
+    if(!kind&&CH_LEGACY_ALIAS[tab]){
+      var av=CH_LEGACY_ALIAS[tab];
+      try{ kind=(typeof CH_NAV_KIND==='object'&&CH_NAV_KIND[av])?CH_NAV_KIND[av]:av; }
+      catch(e){ kind=av; }
+    }
+    if(!kind)return false;
+    var logged=false;
+    try{ logged=!!(typeof curUser==='function'&&curUser()); }catch(e){}
+    if(!logged)return false;                    // 未登录：留给登录后 boot 兜底
+    CH_LEGACY_DEEP_DONE=true;
+    try{if(typeof chatHomeShow==='function')chatHomeShow()}catch(e){}
+    try{if(typeof chPanelOpen==='function')chPanelOpen(kind)}catch(e){}
+    return true;
+  }catch(e){ return false; }
+}
+/* 启动：boot 之后补一次隐藏同步 + 深链；登录后 boot 会再触发（幂等靠 DONE） */
+(function(){
+  try{chLegacyNavSync()}catch(e){}
+  try{chLegacyDeepLink()}catch(e){}
+})();
+</script>
+<script id="chAuthGuardScript">
+/* ===== FHES 未登录漏出旧页修复 (2026-12-11) ===== */
+/* 未登录一律：藏对话首页 + 强制登录层置顶 + 藏旧 appContainer；失败开放按未登录 */
+function chAuthGuard(){
+  var logged=false;
+  try{ logged=!!(typeof curUser==='function'&&curUser()); }catch(e){ logged=false; }
+  if(logged)return;                              // 已登录：不干预
+  try{
+    var h=document.getElementById('chatHome');if(h)h.style.display='none';
+    var ao=document.getElementById('authOverlay');
+    if(ao){ ao.style.display='flex'; try{ao.style.zIndex='9601';}catch(e){} }
+    var app=document.getElementById('appContainer');if(app)app.style.display='none';
+    try{if(typeof switchAuthTab==='function')switchAuthTab('sms')}catch(e){}
+  }catch(e){}
+}
+/* 覆盖 chatHomeBoot：上游 boot 后再兜底（函数表达式赋值防提升自覆盖） */
+var _chAuthGuardPrevBoot=(typeof chatHomeBoot==='function')?chatHomeBoot:null;
+chatHomeBoot=function(){
+  if(_chAuthGuardPrevBoot){try{_chAuthGuardPrevBoot()}catch(e){}}
+  try{chAuthGuard()}catch(e){}
+};
+/* 覆盖 chatHomeHide：任何回旧页路径都兜底（已登录时 guard 不拦截，正常流程不受影响） */
+var _chAuthGuardPrevHide=(typeof chatHomeHide==='function')?chatHomeHide:null;
+chatHomeHide=function(){
+  if(_chAuthGuardPrevHide){try{_chAuthGuardPrevHide()}catch(e){}}
+  try{chAuthGuard()}catch(e){}
+};
+/* 启动：立即兜底一次 */
+(function(){try{chAuthGuard()}catch(e){}})();
+</script>
+<script id="chFamLinkScript">
+/* 家人四入口跳转归位：后定义覆盖 chFamGo（函数表达式赋值防提升自覆盖）。
+   gate → 探微「家庭地基评估」(twSub=1)；energy → 探微「家能量周自查」(twSub=2)；
+   meet → 原「家庭会议陪跑」fhesMeetingMinutesOpen；child → 原链路不变。
+   门禁/收尾动作逐字沿用原函数，不绕过合规。 */
+var chFamGo=function(kind){
+  var sel=CH_FAM_TARGET?chFamMemById(CH_FAM_TARGET):null;
+  if(!sel||!chFamConsentOk(sel)){try{showToast('请先完成家人选择与知情确认')}catch(e){};return}
+  try{sessionStorage.setItem('chFamTarget',String(sel.id))}catch(e){}
+  try{chatHomeHide()}catch(e){}
+  if(kind==='child'){
+    try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+    setTimeout(function(){try{if(typeof startQuiz==='function')startQuiz('child')}catch(e){}},120);
+    return;
+  }
+  if(kind==='meet'){
+    setTimeout(function(){
+      try{if(typeof fhesMeetingMinutesOpen==='function'){fhesMeetingMinutesOpen();return}}catch(e){}
+      try{if(typeof switchTab==='function')switchTab('products')}catch(e){}
+    },80);
+    return;
+  }
+  var idx=(kind==='energy')?2:1;
+  try{if(typeof switchTab==='function')switchTab('tanwei')}catch(e){}
+  setTimeout(function(){try{if(typeof twSubSet==='function')twSubSet(idx)}catch(e){}},120);
+};
+</script>
+<style id="chServicesCss">
+.chSvcOv{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 12px}
+.chSvcOv span{font-size:12px;color:var(--text-light,#5B6B61);background:#EAF4EF;border-radius:999px;padding:4px 10px}
+.chSvcGrp{padding:6px 20px}
+.chSvcGrp>h4{margin:10px 0 8px;font-size:14px;font-weight:600;color:#163a2d}
+.chSvcCard{border:1px solid var(--border,#E6EBE4);border-radius:12px;padding:14px;margin:0 0 10px;background:#fff}
+.chSvcCard .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chSvcCard .nm{font-size:15px;font-weight:600;color:#163a2d;flex:1;min-width:0}
+.chSvcCard .badge{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.chSvcCard .badge.act{color:#0F766E;background:#EAF4EF}
+.chSvcCard .badge.soon{color:#9A5B18;background:#FFF7ED}
+.chSvcCard .badge.used,.chSvcCard .badge.none{color:#64748B;background:#F1F5F9}
+.chSvcCard .meta{font-size:12px;color:var(--text-light,#5B6B61);margin-top:6px;font-variant-numeric:tabular-nums}
+.chSvcCard .act-row{margin-top:10px}
+.chSvcCard button{min-height:44px;padding:8px 16px;font-size:14px;font-weight:600;border-radius:10px;border:0;cursor:pointer;background:var(--color-brand-deep,#1F7A5C);color:#fff}
+.chSvcCard button[disabled]{background:#E5E7EB;color:#94A3B8;cursor:not-allowed}
+.chSvcCard button.ghost{background:#fff;color:var(--color-brand-deep,#1F7A5C);border:1px solid var(--border,#E6EBE4)}
+.chSvcEmpty{padding:28px 20px;text-align:center;color:var(--text-light,#5B6B61);font-size:14px}
+.chNavSvcItem{min-height:44px}
+</style>
+<script id="chServicesScript">
+/* ===== FHES 激活码后服务互动界面（2026-12-11 · 星衡设计）=====
+   只读既有判据 entLoad()/roleGrantOf()/canShowSvc()，不改账本/门禁/云核验本体。
+   挂载到统一浮层壳 chPanelMount('services')，并注入侧栏入口 + 激活成功引导。 */
+var CH_SVC_STATE={act:'可用',soon:'即将到期',used:'次数已用完',none:'未开通'};
+var CH_SVC_BADGE={act:'●',soon:'○',used:'—',none:'◌'};
+
+function chSvcEntList(){
+  var out=[];
+  try{
+    if(typeof entLoad!=='function')return out;
+    var m=entLoad(),now=Date.now();
+    for(var k in m){
+      if(!Object.prototype.hasOwnProperty.call(m,k))continue;
+      var e=m[k]||{};
+      var quota=Number(e.quota)||0,used=Number(e.usedCount)||0;
+      var exp=Number(e.expiry)||0;
+      var st='act';
+      if(quota>0&&used>=quota){st='used';}
+      else if(exp>0&&(exp-now)>0&&(exp-now)<=30*86400000){st='soon';}
+      else if(exp>0&&exp<=now){st='used';}
+      var right=String(e.right||'');
+      var name=(typeof ENT_BY_ID!=='undefined'&&ENT_BY_ID[k]&&typeof FHES_SKU!=='undefined'&&FHES_SKU[k]&&FHES_SKU[k].name)?FHES_SKU[k].name:(e.sku||k);
+      out.push({sku:k,name:name,right:right,state:st,quota:quota,used:used,expiry:e.expiryDate||''});
+    }
+  }catch(e){}
+  return out;
+}
+function chSvcRoleList(){
+  var roles=[{k:'family',n:'家庭主理人'},{k:'entrepreneur',n:'事业经营者'},{k:'advisor',n:'服务顾问 / 机构'}];
+  var out=[];
+  for(var i=0;i<roles.length;i++){
+    var r=roles[i],g=null;
+    try{g=(typeof roleGrantOf==='function')?roleGrantOf(r.k):null}catch(e){}
+    var st='none';
+    if(g&&g.granted===true)st='act';
+    else if(g&&(g.why==='stale'||g.why==='offline'))st='soon';
+    out.push({k:r.k,n:r.n,state:st,tip:(g&&g.validTo)?String(g.validTo):''});
+  }
+  return out;
+}
+function chSvcEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function chSvcRightLabel(right){
+  var map={report:'报告',book:'预约',plan:'方案'};
+  var arr=String(right||'').split(',').filter(Boolean).map(function(x){return map[x]||x});
+  return arr.length?arr.join(' · '):'服务';
+}
+function chSvcEntCard(e){
+  var dis=(e.state==='used'||e.state==='none');
+  var meta=chSvcRightLabel(e.right);
+  if(e.quota>0)meta+=' · 剩 '+Math.max(0,e.quota-e.used)+'/'+e.quota+' 次';
+  if(e.expiry)meta+=' · 至 '+chSvcEsc(e.expiry);
+  var act=dis
+    ? '<button type="button" disabled>'+CH_SVC_STATE[e.state]+'</button>'
+    : '<button type="button" onclick="chSvcEnter(\''+chSvcEsc(e.sku)+'\',\''+chSvcEsc(e.right)+'\')">进入服务</button>';
+  return '<div class="chSvcCard"><div class="hd"><span class="nm">'+chSvcEsc(e.name)+'</span>'
+    +'<span class="badge '+e.state+'">'+CH_SVC_BADGE[e.state]+' '+CH_SVC_STATE[e.state]+'</span></div>'
+    +'<div class="meta">'+chSvcEsc(meta)+'</div><div class="act-row">'+act+'</div></div>';
+}
+function chSvcRoleCard(r){
+  var dis=(r.state==='none');
+  var act=dis
+    ? '<button type="button" class="ghost" onclick="chPanelOpen(\'role\')">查看如何开通</button>'
+    : '<button type="button" onclick="chPanelOpen(\'role\')">进入工作台</button>';
+  return '<div class="chSvcCard"><div class="hd"><span class="nm">'+chSvcEsc(r.n)+'</span>'
+    +'<span class="badge '+r.state+'">'+CH_SVC_BADGE[r.state]+' '+CH_SVC_STATE[r.state]+'</span></div>'
+    +'<div class="meta">'+(r.state==='act'?(r.tip?('有效期至 '+chSvcEsc(r.tip)):'已开通'):(r.state==='soon'?'需联网核验授权码':'尚未开通该角色'))+'</div>'
+    +'<div class="act-row">'+act+'</div></div>';
+}
+function chSvcBindCard(){
+  var bound='',code='';
+  try{var u=curUser()||{};code=u.boundCode||'';bound=u.boundId||''}catch(e){}
+  if(bound||code)return '<div class="chSvcCard"><div class="hd"><span class="nm">绑定顾问</span><span class="badge act">● 已绑定</span></div>'
+    +'<div class="meta">顾问：'+chSvcEsc(bound||'已绑定')+(code?(' · 邀请码 '+chSvcEsc(code)):'')+'</div></div>';
+  return '<div class="chSvcCard"><div class="hd"><span class="nm">绑定顾问</span><span class="badge none">◌ 未绑定</span></div>'
+    +'<div class="meta">使用邀请码绑定顾问后可获得专属陪跑</div></div>';
+}
+function chSvcEnter(sku,right){
+  if(String(right||'').indexOf('report')>=0){try{chPanelOpen('reports');return}catch(e){}}
+  try{chPanelOpen('meeting');return}catch(e){}
+}
+function chServicesHtml(){
+  var ents=chSvcEntList(),roles=chSvcRoleList();
+  var active=0,soon=0,left=0;
+  for(var i=0;i<ents.length;i++){if(ents[i].state==='act'){active++;left+=Math.max(0,ents[i].quota-ents[i].used)}else if(ents[i].state==='soon')soon++}
+  for(var j=0;j<roles.length;j++){if(roles[j].state==='act')active++;else if(roles[j].state==='soon')soon++}
+  var h='<div class="chSvcOv"><span>已开通 '+active+' 项</span><span>即将到期 '+soon+' 项</span><span>剩余可用 '+left+' 次</span></div>';
+  h+='<div class="chSvcGrp"><h4>已开通服务</h4>';
+  if(ents.length){for(var a=0;a<ents.length;a++)h+=chSvcEntCard(ents[a])}
+  else{h+='<div class="chSvcEmpty">尚未开通产品服务。<button type="button" class="ghost" onclick="chPanelOpen(\'energy\')">查看如何开通</button></div>'}
+  h+='</div>';
+  h+='<div class="chSvcGrp"><h4>角色权限</h4>';
+  for(var b=0;b<roles.length;b++)h+=chSvcRoleCard(roles[b]);
+  h+='</div>';
+  h+='<div class="chSvcGrp"><h4>绑定关系</h4>'+chSvcBindCard()+'</div>';
+  return h;
+}
+/* 注册 services kind（浮层壳已加载后定义覆盖） */
+if(typeof chPanelMount==='function'){
+  chPanelMount('services',{title:'我的服务',render:function(){return chServicesHtml()}});
+}
+/* 侧栏入口：链式覆盖 chNavSide，追加「我的服务」按钮 */
+var _chSvcPrevNav=(typeof chNavSide==='function')?chNavSide:null;
+chNavSide=function(){
+  if(_chSvcPrevNav){try{_chSvcPrevNav()}catch(e){}}
+  try{
+    var scroll=document.getElementById('chSvScroll');if(!scroll)return;
+    var btn=document.getElementById('chNavServices');if(btn)return;
+    var host=scroll.querySelector('.chSvWrap')||scroll;
+    var b=document.createElement('button');b.type='button';b.className='chSvItem chNavSvcItem';b.id='chNavServices';
+    b.setAttribute('onclick',"chPanelOpen('services')");b.textContent='我的服务';
+    host.appendChild(b);
+  }catch(e){}
+};
+/* 激活成功后引导：链式挂 activateVerify，仅在其成功后追加浮层入口提示 */
+var _chSvcPrevActivate=(typeof activateVerify==='function')?activateVerify:null;
+if(_chSvcPrevActivate){
+  activateVerify=function(){
+    var r=_chSvcPrevActivate.apply(this,arguments);
+    try{
+      var b=document.getElementById('activateResult');
+      if(b&&/成功|已激活|开通/.test(b.textContent||'')){
+        var tip=document.createElement('div');tip.className='tanwei-note';tip.style.cssText='margin-top:8px;color:#0F766E;font-weight:600';
+        tip.innerHTML='已开通服务，可到 <button type="button" class="ghost" style="min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;color:#0F766E;cursor:pointer" onclick="chPanelOpen(\'services\')">我的服务</button> 查看与使用';
+        b.appendChild(tip);
+      }
+    }catch(e){}
+    return r;
+  };
+}
+</script>
+<style id="chNavMineCss">
+/* 侧栏收敛：首屏只留 3 高频；被并入「我的」的项与低频信息默认隐藏 */
+#chSvScroll .chSvItem#chSvProfile,
+#chSvScroll .chSvItem#chSvFamily,
+#chSvScroll > button.chSvItem:not(.on){display:none}
+/* 动态注入的「更多服务」整组（能量站/角色/我的服务）收敛进「我的」，不在首屏直显 */
+#chSvScroll .chSvG#chSvMoreTitle,
+#chSvScroll > .chSvWrap,
+#chSvScroll .chSvItem[id^="chNav"]{display:none}
+/* 工作台标题下仅保留对话首页；任务/能量场/最近对话归入可折叠区 */
+#chSvScroll .chSvFoldBody{display:none}
+#chSvScroll .chSvFoldBody.open{display:block}
+.chSvFoldTitle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;
+  padding:8px 6px;border:0;background:none;color:var(--text-light,#5B6B61);font-size:12px;cursor:pointer;text-align:left}
+.chSvFoldTitle .chSvFoldArrow{transition:transform .18s ease}
+.chSvFoldTitle[aria-expanded="true"] .chSvFoldArrow{transform:rotate(90deg)}
+/* 底部「我的」按钮 */
+.chSvFoot.chNavMineFoot{min-height:48px;font-weight:700}
+/* 「我的」聚合浮层卡片 */
+.chMineOv{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 12px}
+.chMineOv span{font-size:12px;color:var(--text-light,#5B6B61);background:#EAF4EF;border-radius:999px;padding:4px 10px}
+.chMineGrp{padding:6px 20px}
+.chMineGrp>h4{margin:10px 0 8px;font-size:14px;font-weight:600;color:#163a2d}
+.chMineCard{border:1px solid var(--border,#E6EBE4);border-radius:12px;padding:14px;margin:0 0 10px;background:#fff}
+.chMineCard .hd{display:flex;align-items:center;gap:8px}
+.chMineCard .ic{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#EAF4EF;color:#0E7C71;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.chMineCard .nm{font-size:15px;font-weight:600;color:#163a2d;flex:1;min-width:0}
+.chMineCard .meta{font-size:12px;color:var(--text-light,#5B6B61);margin:6px 0 10px}
+.chMineCard button{min-height:44px;padding:8px 16px;font-size:14px;font-weight:600;border-radius:10px;border:0;
+  cursor:pointer;background:var(--color-brand-deep,#0E7C71);color:#fff}
+.chMineCard button.ghost{background:#fff;color:var(--color-brand-deep,#0E7C71);border:1px solid var(--border,#E6EBE4)}
+@media(max-width:560px){.chMineCard button{width:100%}}
+</style>
+<script id="chNavMineScript">
+/* ===== FHES 侧栏收敛与「我的」聚合（2026-12-12 · 星衡设计）=====
+   首屏只留3高频；「我的」浮层内嵌档案/码/服务/报告/设置。
+   只读既有判据，后定义覆盖+链式保护修复失效按钮，不改账本/门禁/路由本体。 */
+var _chMinePrevSetting=(typeof chV2GoSetting==='function')?chV2GoSetting:null;
+var _chMinePrevProfile=(typeof chatHomeProfile==='function')?chatHomeProfile:null;
+var _chMinePrevFamily=(typeof chatHomeFamily==='function')?chatHomeFamily:null;
+var _chMinePrevJump=(typeof chatHomeJump==='function')?chatHomeJump:null;
+
+/* 状态概览：复用服务界面判据，只读、失败开放为 0 */
+function chMineStat(){
+  var active=0;
+  try{
+    if(typeof chSvcEntList==='function'){
+      var ents=chSvcEntList();
+      for(var i=0;i<ents.length;i++)if(ents[i].state==='act')active++;
+    }
+    if(typeof chSvcRoleList==='function'){
+      var roles=chSvcRoleList();
+      for(var j=0;j<roles.length;j++)if(roles[j].state==='act')active++;
+    }
+  }catch(e){}
+  return active;
+}
+function chMineEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+function chMineCard(ic,nm,meta,btnLabel,fn){
+  return '<div class="chMineCard"><div class="hd"><span class="ic">'+ic+'</span><span class="nm">'+chMineEsc(nm)+'</span></div>'
+    +'<div class="meta">'+chMineEsc(meta)+'</div>'
+    +'<button type="button" onclick="'+fn+'">'+chMineEsc(btnLabel)+'</button></div>';
+}
+function chMineHtml(){
+  var n=chMineStat();
+  var h='<div class="chMineOv"><span>我的服务 '+n+' 项已开通</span><span>资料 · 码 · 服务 · 报告</span></div>';
+  h+='<div class="chMineGrp"><h4>我的资料与码</h4>';
+  h+=chMineCard('档','个人与家庭档案','编辑个人信息、维护家庭成员与家庭组','管理档案',"chPanelOpen('family')");
+  h+=chMineCard('码','我的码','产品码 · 角色码 · 邀请码绑定状态','查看我的码',"chPanelOpen('services')");
+  h+='</div>';
+  h+='<div class="chMineGrp"><h4>我的服务与报告</h4>';
+  h+=chMineCard('服','我的服务','已开通权益、剩余次数与到期状态','进入服务',"chPanelOpen('services')");
+  h+=chMineCard('报','我的报告','评估摘要与正式报告','查看报告',"chPanelOpen('reports')");
+  h+='</div>';
+  h+='<div class="chMineGrp"><h4>设置</h4>';
+  h+=chMineCard('设','账户与安全','云端账户、数据导出、退出登录、授权码转移','前往设置',"openHomeMine()");
+  h+='</div>';
+  return h;
+}
+/* 注册「我的」浮层 kind */
+if(typeof chPanelMount==='function'){
+  chPanelMount('mine',{title:'我的',render:function(){return chMineHtml()}});
+}
+/* 修复：设置 → 我的浮层 */
+chV2GoSetting=function(){
+  if(_chMinePrevSetting){try{_chMinePrevSetting()}catch(e){}}
+  try{
+    if(typeof chV2Drawer==='function')chV2Drawer(false);
+    if(typeof chPanelOpen==='function')return chPanelOpen('mine');
+  }catch(e){}
+};
+/* 修复：个人资料 / 家庭档案 → 家族健康档案浮层（原传 'me' 查无成员走死路） */
+chatHomeProfile=function(){
+  try{if(typeof chPanelOpen==='function')return chPanelOpen('family')}catch(e){}
+  if(_chMinePrevProfile){try{_chMinePrevProfile()}catch(e){}}
+};
+chatHomeFamily=function(){
+  try{if(typeof chPanelOpen==='function')return chPanelOpen('family')}catch(e){}
+  if(_chMinePrevFamily){try{_chMinePrevFamily()}catch(e){}}
+};
+/* 修复：我的报告 → 报告中心浮层（原跳被隐藏的旧 dashboard） */
+chatHomeJump=function(){
+  try{if(typeof chPanelOpen==='function')return chPanelOpen('reports')}catch(e){}
+  if(_chMinePrevJump){try{_chMinePrevJump()}catch(e){}}
+};
+/* 折叠区开关：任务/能量场/最近对话默认收起，点击展开 */
+function chMineFoldToggle(btn){
+  try{
+    var body=btn.parentNode.querySelector('.chSvFoldBody');
+    if(!body)return;
+    var open=body.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open?'true':'false');
+  }catch(e){}
+}
+/* 底部按钮文案：设置 → 我的（DOM 就绪后执行，不改动其它结构） */
+(function(){
+  try{
+    var foot=document.querySelector('.chSvFoot');
+    if(foot){foot.textContent='我的';if(foot.className.indexOf('chNavMineFoot')<0)foot.className+=' chNavMineFoot';}
+    var scroll=document.getElementById('chSvScroll');
+    if(scroll){
+      /* 把「任务及进度 / 能量场得分 / 最近对话」三个分组标题+内容包进折叠区 */
+      var gs=scroll.querySelectorAll('.chSvG');
+      var targets=[];
+      for(var i=0;i<gs.length;i++){
+        var t=(gs[i].textContent||'');
+        if(t.indexOf('任务及进度')>=0||t.indexOf('能量场得分')>=0||t.indexOf('最近对话')>=0)targets.push(gs[i]);
+      }
+      for(var k=0;k<targets.length;k++){
+        var g=targets[k];
+        if(!g.parentNode)continue;
+        if(g.parentNode.getAttribute&&g.parentNode.getAttribute('data-chmine-fold'))continue;
+        /* 先收集该分组标题之后、下一个 .chSvG 之前的内容节点 */
+        var content=[],node=g.nextSibling;
+        while(node){
+          if(node.nodeType===1&&node.classList&&node.classList.contains('chSvG'))break;
+          if(node.nodeType===1&&node.classList&&node.classList.contains('chSvFold'))break;
+          content.push(node);node=node.nextSibling;
+        }
+        var wrap=document.createElement('div');wrap.className='chSvFold';wrap.setAttribute('data-chmine-fold','1');
+        var btn=document.createElement('button');btn.type='button';btn.className='chSvFoldTitle';
+        btn.setAttribute('onclick','chMineFoldToggle(this)');btn.setAttribute('aria-expanded','false');
+        btn.innerHTML='<span>'+g.textContent+'</span><span class="chSvFoldArrow">›</span>';
+        var body=document.createElement('div');body.className='chSvFoldBody';
+        g.parentNode.insertBefore(wrap,g);
+        wrap.appendChild(btn);wrap.appendChild(body);
+        body.appendChild(g); /* 原标题作为内容小标题 */
+        for(var c=0;c<content.length;c++)body.appendChild(content[c]);
+      }
+    }
+  }catch(e){}
+})();
+</script>
+<style id="chMineRefineCss">
+/* 「我的」浮层 — 账号菜单式（参照附件）：身份区 / 权益条 / 功能列表行 */
+.chMr{width:100%;max-width:520px;margin:0 auto;padding:6px 0 12px;font-size:14px}
+.chMrHead{display:flex;align-items:center;gap:12px;padding:14px 20px 12px;border-bottom:1px solid var(--border,#E6EBE4)}
+.chMrAvatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:var(--color-brand-deep,#0E7C71);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.chMrId{flex:1;min-width:0}
+.chMrName{font-size:16px;font-weight:700;color:#16332C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chMrTier{display:inline-block;margin-top:4px;font-size:11px;color:#0E7C71;background:#EAF4EF;border-radius:999px;padding:2px 9px}
+.chMrBenefit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--border,#E6EBE4)}
+.chMrBenefit .num{font-size:13px;color:#16332C;font-weight:600}
+.chMrBenefit .num b{font-size:18px;color:#0E7C71;font-variant-numeric:tabular-nums}
+.chMrBenefit button{min-height:44px;padding:8px 14px;font-size:13px;font-weight:600;border-radius:10px;cursor:pointer;border:1px solid var(--border,#E6EBE4);background:#fff;color:#0E7C71}
+.chMrBenefit button.pri{background:var(--color-brand-deep,#0E7C71);color:#fff;border-color:var(--color-brand-deep,#0E7C71)}
+.chMrList{padding:6px 0}
+.chMrRow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 20px;border:0;background:none;cursor:pointer;text-align:left;color:var(--text,#16332C)}
+.chMrRow:hover,.chMrRow:focus-visible{background:#F4F8F6;outline:none}
+.chMrRow:focus-visible{box-shadow:inset 0 0 0 2px #0E7C71}
+.chMrRow .ic{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#EAF4EF;color:#0E7C71;
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.chMrRow .tt{flex:1;min-width:0;font-size:14px;font-weight:600}
+.chMrRow .sub{font-size:12px;color:var(--text-light,#7A8B82);text-align:right;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chMrRow .ar{color:#9AA8A2;font-size:16px;flex:0 0 auto}
+.chMrSep{height:1px;background:var(--border,#E6EBE4);margin:6px 20px}
+@media(max-width:560px){.chMrRow .sub{max-width:45%}}
+</style>
+<script id="chMineRefineScript">
+/* ===== FHES「我的」浮层精修（2026-12-12 · 星衡 · 参照附件账号菜单）=====
+   身份区 / 权益条 / 功能列表行；只读既有判据，不虚构数据。
+   后定义覆盖 chMineHtml，重新注册 mine kind（chPanelMount 直接覆盖同 kind）。 */
+function chMrEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+function chMrIdentity(){
+  var name='我',tier='',level='';
+  try{var u=curUser();if(u&&u.name)name=u.name}catch(e){}
+  try{var t=currentTier();if(t&&t.name)tier=t.name}catch(e){}
+  try{var lv=fhesLevelState();for(var k in lv){if(k.charAt(0)==='L'&&lv[k]===true){level=k;break}}}catch(e){}
+  var badge=tier||level||'体验用户';
+  return '<div class="chMrHead"><span class="chMrAvatar">'+chMrEsc(String(name).charAt(0)||'我')+'</span>'
+    +'<span class="chMrId"><span class="chMrName">'+chMrEsc(name)+'</span>'
+    +'<span class="chMrTier">'+chMrEsc(badge)+'</span></span></div>';
+}
+function chMrBenefit(){
+  var n=0;
+  try{n=(typeof chMineStat==='function')?chMineStat():0}catch(e){}
+  return '<div class="chMrBenefit"><span class="num">已开通服务 <b>'+n+'</b> 项</span>'
+    +'<button type="button" class="pri" onclick="chPanelOpen(\'energy\')">升级套餐</button>'
+    +'<button type="button" onclick="chPanelOpen(\'services\')">我的服务</button></div>';
+}
+function chMrRow(ic,tt,sub,fn){
+  return '<button type="button" class="chMrRow" onclick="'+fn+'">'
+    +'<span class="ic">'+ic+'</span><span class="tt">'+chMrEsc(tt)+'</span>'
+    +(sub?('<span class="sub">'+chMrEsc(sub)+'</span>'):'')
+    +'<span class="ar">›</span></button>';
+}
+function chMineHtml(){
+  var h='<div class="chMr">';
+  h+=chMrIdentity();
+  h+=chMrBenefit();
+  h+='<div class="chMrList">';
+  h+=chMrRow('档','个人与家庭档案','编辑资料 · 维护成员',"chPanelOpen('family')");
+  h+=chMrRow('码','我的码','产品码 · 角色码 · 邀请码',"chPanelOpen('services')");
+  h+=chMrRow('报','我的报告','评估摘要 · 正式报告',"chPanelOpen('reports')");
+  h+='<div class="chMrSep"></div>';
+  h+=chMrRow('设','账户与安全','云端 · 导出 · 授权码转移',"openHomeMine()");
+  h+=chMrRow('退','退出登录','',"doLogout()");
+  h+='</div></div>';
+  return h;
+}
+/* 重新注册 mine kind（注册表直接覆盖；浮层标题沿用「我的」） */
+if(typeof chPanelMount==='function'){
+  chPanelMount('mine',{title:'我的',render:function(){return chMineHtml()}});
+}
+</script>
+<script id="chMenuFixScript">
+/* FHES 更多菜单 5 项占位入口 → 真实入口（B 方案 2026-12-12 · 星衡）
+   仅运行时改写 #chMorePanel 按钮 onclick；不改任何现成函数体/DOM/CSS；幂等。 */
+(function(){
+  var REAL={
+    'topics':'chatHomeTest()',
+    'stage:tanwei':"chv3Scene('tanwei')",
+    'stage:wendao':"chv3Scene('wendao')",
+    'stage:weiyisheng':"chv3Scene('weiyisheng')",
+    'home':"chatHomeGo('dashboard')"
+  };
+  var TABKIND={jiadao:'topics',tanwei:'stage:tanwei',wendao:'stage:wendao',weiyisheng:'stage:weiyisheng',dashboard:'home'};
+  function fixOne(b){
+    var kind='';
+    try{kind=(b&&b.getAttribute&&b.getAttribute('data-chpanel-kind'))||''}catch(e){}
+    if(!kind){
+      var oc='';try{oc=(b&&b.getAttribute&&b.getAttribute('onclick'))||''}catch(e){}
+      var m=/chPanelOpen\(\s*['\"]([^'\"]+)['\"]\s*\)/.exec(oc);
+      if(m){kind=m[1]}
+      else{
+        var m2=/chatHomeGo\(\s*['\"]([a-z0-9]+)['\"]\s*\)/.exec(oc);
+        if(m2){kind=TABKIND[m2[1]]||''}
+      }
+    }
+    if(kind&&REAL[kind]&&b&&b.setAttribute){
+      try{b.setAttribute('onclick',REAL[kind]);b.setAttribute('data-chmenu-real','1')}catch(e){}
+    }
+  }
+  function fixAll(){
+    try{
+      var panel=document.getElementById('chMorePanel');if(!panel)return;
+      var bs=panel.getElementsByTagName('button');
+      for(var i=0;i<bs.length;i++)fixOne(bs[i]);
+    }catch(e){}
+  }
+  fixAll();
+  try{
+    if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',fixAll)}
+    else{setTimeout(fixAll,0)}
+  }catch(e){}
+})();
+</script>
+<style id="chReturnFixCss">
+/* 方案A：返回对话浮标置顶 + 半透明小按钮 2026-12-12 */
+#chReturnFab{position:fixed !important;right:12px !important;bottom:14px !important;z-index:2147483600 !important;min-height:40px !important;padding:0 12px !important;font-size:12px !important;background:rgba(14,124,113,.82) !important;color:#fff !important;border-radius:20px !important;box-shadow:0 3px 12px rgba(14,124,113,.30) !important;backdrop-filter:blur(4px);opacity:.9}
+#chReturnFab:hover{opacity:1 !important;background:rgba(14,124,113,.95) !important}
+#chReturnFab[hidden]{display:none !important}
+</style>
+<script id="chReturnFixScript">
+/* 方案A：清场后回对话首页 —— 不动任何现成函数体，仅覆盖浮标 onclick 2026-12-12 */
+(function(){
+  var CLOSE_FNS=['chPanelClose','fhesAgentClose','closeReportView','closeModal','chQuickClose','chDeepClose','closeRolePage','closeNotifCenter','closeIdentityPanel','fhesArchiveClose'];
+  function chReturnHome(){
+    for(var i=0;i<CLOSE_FNS.length;i++){
+      try{ if(typeof window[CLOSE_FNS[i]]==='function') window[CLOSE_FNS[i]](); }catch(e){}
+    }
+    try{ if(typeof window.chV2Drawer==='function') window.chV2Drawer(false); }catch(e){}
+    try{ if(typeof window.chatHomeShow==='function') window.chatHomeShow(); }catch(e){}
+  }
+  try{
+    var fab=document.getElementById('chReturnFab');
+    if(fab) fab.setAttribute('onclick','chReturnHome()');
+  }catch(e){}
+  window.chReturnHome=chReturnHome;
+})();
+</script>
 </body>
 </html>
