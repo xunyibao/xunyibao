@@ -1,0 +1,66 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>01 · 最新模型</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>06 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      量化体系：四层链路，把每个面都变成可比的分数
+    </Text>
+
+    {/* 四层链路横向流程 */}
+    <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch', marginTop: 22, height: 150 }}>
+      {[
+        { n: '第 1 层', t: '建模面出分', d: 'X6维 · Y6根+5层 · Z10维', c: '#DCEFEA', big: '27' },
+        { n: '第 2 层', t: '5 条交叉主轴', d: '肉身/信号/心智/人际/环境', c: '#CDE6E0', big: '5' },
+        { n: '第 3 层', t: '六链归属', d: 'body…career 正交标签', c: '#BEDDD5', big: '6' },
+        { n: '第 4 层', t: '三组指数', d: '个人/家庭/社会 2+2+2', c: '#A9CFC7', big: '3' },
+      ].map((s, i) => (
+        <Box key={i} style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', padding: 14, background: s.c, borderRadius: 10, borderLeft: '4px solid #087F80' }}>
+          <Text style={{ fontSize: 13, color: '#24423E' }}>{s.n}</Text>
+          <Text style={{ fontSize: 46, fontWeight: 'bold', color: '#123032', lineHeight: 1.05, fontFamily: 'Barlow Condensed, sans-serif' }}>{s.big}</Text>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#123032', marginTop: 2 }}>{s.t}</Text>
+          <Text style={{ fontSize: 12, color: '#24423E', marginTop: 4, lineHeight: 1.3 }}>{s.d}</Text>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 下部：左定义 + 右判定 */}
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 28, marginTop: 20 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>关键口径：5 条主轴，不是无限组合</Text>
+        <Text style={{ fontSize: 15, color: '#1D3739', lineHeight: 1.6 }}>
+          立方体是觉察隐喻，不是数学计算模型。交叉点按 5 条主轴定义——每条主轴 = 同一层 X/Y/Z 三种说法 + 对应 raw 字段；三轴分等权合成，缺项标注 coverage，全缺记"暂无数据"。
+        </Text>
+        <Box style={{ padding: 12, background: '#FFF4EF', borderRadius: 8 }}>
+          <Text style={{ fontSize: 14, color: '#B96A54', lineHeight: 1.5 }}>不做 6×11×10 笛卡尔积膨胀；三组指数按六链 2+2+2 均分，无重叠、可追溯。</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>统一五档判定 · 缺数据不假填</Text>
+        <Box style={{ flexDirection: 'row', gap: 6 }}>
+          {[
+            { t: '满格', v: '≥85', c: '#2D8B6F', fg: '#FFFFFF' },
+            { t: '充足', v: '70–84', c: '#DCF5E4', fg: '#166534' },
+            { t: '预警', v: '50–69', c: '#FDECC8', fg: '#92610A' },
+            { t: '失衡', v: '<50', c: '#E8892B', fg: '#FFFFFF' },
+            { t: '暂无', v: 'null', c: '#E2E8F0', fg: '#475569' },
+          ].map((g, i) => (
+            <Box key={i} style={{ flex: 1, padding: '10px 4px', background: g.c, borderRadius: 6, alignItems: 'center' }}>
+              <Text style={{ fontSize: 13, color: g.fg, fontWeight: 'bold' }}>{g.t}</Text>
+              <Text style={{ fontSize: 13, color: g.fg, marginTop: 3 }}>{g.v}</Text>
+            </Box>
+          ))}
+        </Box>
+        <Text style={{ fontSize: 15, color: '#1D3739', lineHeight: 1.6, marginTop: 2 }}>
+          真值优先 → estimated + coverage 降级 → 全缺 null；每项输出带 basis（从哪算）与 source（实测/估算）。所有分值均为"生活化状态量化，参考非诊断"。
+        </Text>
+      </Box>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>06</Text>
+    </Box>
+  </Box>
+</Slide>

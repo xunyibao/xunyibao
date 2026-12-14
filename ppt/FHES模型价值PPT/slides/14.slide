@@ -1,0 +1,50 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>03 · 后续如何进化</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>14 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      进化五阶段（0→4）全部上线：模型从文档变成可运行的系统
+    </Text>
+
+    {/* 五阶段阶梯 */}
+    <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end', marginTop: 26, height: 250 }}>
+      {[
+        { n: '0', t: '规格冻结', d: 'schema + 措辞契约 + 状态机 + 判据', h: 170 },
+        { n: '1', t: '规则数据层', d: 'MODEL_RULES + A 级 7 项种子', h: 190 },
+        { n: '2', t: '进化界面', d: '四区 modelevo 页 + 权限', h: 210 },
+        { n: '3', t: '解释引擎', d: '只读工具 + AI 工作台 + 合规闸', h: 230 },
+        { n: '4', t: '回路闭环', d: '提案→审核→留痕→回退', h: 250 },
+      ].map((s, i) => (
+        <Box key={i} style={{ flex: 1, height: s.h, flexDirection: 'column', justifyContent: 'flex-end', padding: 14, background: i === 4 ? '#087F80' : ['#E2F1ED','#CDE6E0','#BEDDD5','#A9CFC7'][i], borderRadius: '10px 10px 0 0' }}>
+          <Text style={{ fontSize: 40, fontWeight: 'bold', color: i === 4 ? '#FFFFFF' : '#123032', lineHeight: 1, fontFamily: 'Barlow Condensed, sans-serif' }}>{s.n}</Text>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: i === 4 ? '#FFFFFF' : '#123032', marginTop: 6 }}>{s.t}</Text>
+          <Text style={{ fontSize: 12, color: i === 4 ? '#DCEFEA' : '#24423E', marginTop: 6, lineHeight: 1.4 }}>{s.d}</Text>
+          <Box style={{ marginTop: 8, height: 3, background: i === 4 ? '#70ADA0' : '#087F80', borderRadius: 2 }} />
+        </Box>
+      ))}
+    </Box>
+
+    {/* 底部说明 */}
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 20, marginTop: 20 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>已实现的关键能力</Text>
+        <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.7 }}>
+          改规则不再发版（复用云端覆盖层）；解释随规则变更、回退即复原；权限分级（senior 不可写、无提案拒审）；R11 三类留痕 update / rollback / reset 全程可追溯。
+        </Text>
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 8 }}>
+        <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#B96A54', fontFamily: 'Source Han Serif SC, serif' }}>如实标注，不虚报</Text>
+        <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.7 }}>
+          上线取证为代码 marker + 逐字节全等层面；真实云端端到端（需 JWT + 浏览器）未做，不声称通过。五个阶段均"已上线"，尚无"阶段 5"。
+        </Text>
+      </Box>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>14</Text>
+    </Box>
+  </Box>
+</Slide>

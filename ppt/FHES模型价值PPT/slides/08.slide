@@ -1,0 +1,54 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>02 · 如何应用</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>08 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      三大场景，承接客户从"想看看"到"要改善"的不同目的
+    </Text>
+
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 20, marginTop: 22 }}>
+      {[
+        { n: '探微', sub: '快速报告', c: '#087F80', who: '想快速了解现状的人', out: '异常特征 + 六维/五层量化分', use: '建立基线，发现"哪里不对劲"', big: '快' },
+        { n: '问道', sub: '适配改善', c: '#3E9E93', who: '带着具体问题找方向的人', out: '断点归因 + 下一步服务建议', use: '从"哪个异常"走到"先调哪里"', big: '准' },
+        { n: '微壹生', sub: '精报告', c: '#70ADA0', who: '要系统评估+客户信息建档的人', out: '完整评估 + 客户信息 + 分层口径', use: '顾问建档、长期跟踪的起点', big: '全' },
+      ].map((s, i) => (
+        <Box key={i} style={{ flex: 1, flexDirection: 'column', background: '#F4FAF8', borderRadius: 10, overflow: 'hidden', border: '1px solid #E2F1ED' }}>
+          {/* 顶部色块 */}
+          <Box style={{ background: s.c, padding: '18px 20px', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Source Han Serif SC, serif' }}>{s.n}</Text>
+            <Box style={{ flex: 1 }} />
+            <Text style={{ fontSize: 38, fontWeight: 'bold', color: 'rgba(255,255,255,0.45)', fontFamily: 'Source Han Serif SC, serif' }}>{s.big}</Text>
+          </Box>
+          <Box style={{ padding: '18px 20px', flex: 1, flexDirection: 'column', gap: 14 }}>
+            <Text style={{ fontSize: 15, color: '#087F80', fontWeight: 'bold' }}>{s.sub}</Text>
+            <Box>
+              <Text style={{ fontSize: 13, color: '#5A7576' }}>适合谁</Text>
+              <Text style={{ fontSize: 15, color: '#1D3739', marginTop: 3, lineHeight: 1.45 }}>{s.who}</Text>
+            </Box>
+            <Box>
+              <Text style={{ fontSize: 13, color: '#5A7576' }}>产出什么</Text>
+              <Text style={{ fontSize: 15, color: '#1D3739', marginTop: 3, lineHeight: 1.45 }}>{s.out}</Text>
+            </Box>
+            <Box>
+              <Text style={{ fontSize: 13, color: '#5A7576' }}>用来做什么</Text>
+              <Text style={{ fontSize: 15, color: '#1D3739', marginTop: 3, lineHeight: 1.45 }}>{s.use}</Text>
+            </Box>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 底部结论条 */}
+    <Box style={{ background: '#E2F1ED', borderRadius: 8, padding: '14px 22px', marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <Text style={{ fontSize: 16, color: '#123032', fontWeight: 'bold', fontFamily: 'Source Han Serif SC, serif' }}>动态组卷</Text>
+      <Text style={{ fontSize: 15, color: '#24423E', flex: 1, lineHeight: 1.5 }}>动态 ≤64 题按分层与异常信号取题，另有 456 题预评库作深度补充——既不做超长问卷，也不凭空断言。</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>08</Text>
+    </Box>
+  </Box>
+</Slide>

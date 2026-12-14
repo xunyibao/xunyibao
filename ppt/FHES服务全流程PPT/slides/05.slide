@@ -1,0 +1,42 @@
+<Slide style={{ background: '#FFFFFF', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Text style={{ fontSize: 14, color: '#5A7576', marginBottom: 8 }}>01 · 闭环与产品</Text>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', paddingBottom: 8, borderBottom: '1px solid #C8DFD9' }}>
+      三大测评场景：从快速自测到精报告
+    </Text>
+    {/* 主体 */}
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 32, flex: 1, marginTop: 18, alignItems: 'stretch' }}>
+      {/* 左：色块标题区 */}
+      <Box style={{ width: 300, background: '#087F80', borderRadius: 10, padding: 26, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Box>
+          <Text style={{ fontSize: 15, color: '#B9D4CF', letterSpacing: 2 }}>ASSESSMENT</Text>
+          <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Source Han Serif SC, serif', marginTop: 10, lineHeight: 1.3 }}>先测一测，<br />才有下一步</Text>
+        </Box>
+        <Box style={{ flexDirection: 'column', gap: 12 }}>
+          <Text style={{ fontSize: 15, color: '#E2F1ED', lineHeight: 1.6 }}>三大场景同一套底库：34 项活感特征（S01–S34）、六大维度、五层能量场。</Text>
+          <Box style={{ width: 44, height: 2, background: '#70ADA0' }} />
+          <Text style={{ fontSize: 14, color: '#B9D4CF', lineHeight: 1.6 }}>动态出题 ≤64 题；按人生期与年龄段分层，个体算法覆盖优先。</Text>
+        </Box>
+      </Box>
+      {/* 右：三场景详述 */}
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 14, justifyContent: 'space-around' }}>
+        {[
+          { n: '01', t: '探微', sub: '快速报告', d: '快速定位身心根基的异常信号，先看"哪里不对劲"', out: '产出：严重度 + 六维分 + 快速报告', color: '#087F80' },
+          { n: '02', t: '问道', sub: '适配改善', d: '把异常落到生活原因与练习调整，回答"为什么会这样"', out: '产出：生活归因 + 适配方案 + 练习场', color: '#3E9087' },
+          { n: '03', t: '微壹生', sub: '精报告', d: '评估 + 客户信息一体，形成可持续跟踪的长期基线', out: '产出：五层能量场 + 趋势基线 + 客户档案', color: '#5FA399' },
+        ].map((s, i) => (
+          <Box key={i} style={{ flexDirection: 'row', gap: 18, alignItems: 'center', padding: 18, background: '#F4FAF8', borderRadius: 10, borderLeft: '4px solid ' + s.color }}>
+            <Box style={{ width: 56, height: 56, borderRadius: 28, background: s.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Source Han Serif SC, serif' }}>{s.t.charAt(0)}</Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 4 }}>
+              <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#1D3739' }}>{s.t} <span style={{ fontSize: 14, color: '#5A7576', fontWeight: 'normal' }}>· {s.sub}</span></Text>
+              <Text style={{ fontSize: 16, color: '#1D3739' }}>{s.d}</Text>
+              <Text style={{ fontSize: 14, color: '#087F80' }}>{s.out}</Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  </Box>
+</Slide>

@@ -1,0 +1,60 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>01 · 最新模型</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>05 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      把"同名不同义"理顺：三套口径 + 五套"层"
+    </Text>
+
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 32, marginTop: 20 }}>
+      {/* 左：三套口径 */}
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 14, justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>三套口径 · 正交，不是冲突</Text>
+        {[
+          { c: '溯源', q: '从哪根来', f: 'TQ_TO_ROOT + 六根→层 + tip' },
+          { c: '归属', q: '记在哪条链', f: '_IX_CHAIN + CHAIN6_SID' },
+          { c: '解释', q: '用什么话对客说', f: '报告文案 + QW_REASON' },
+        ].map((r, i) => (
+          <Box key={i} style={{ padding: '24px 18px', background: '#F4FAF8', borderRadius: 8, borderLeft: '4px solid #70ADA0' }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}>
+              <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1D3739' }}>{r.c}</Text>
+              <Text style={{ fontSize: 16, color: '#087F80' }}>{r.q}</Text>
+            </Box>
+            <Text style={{ fontSize: 15, color: '#5A7576', marginTop: 10 }}>{r.f}</Text>
+          </Box>
+        ))}
+        <Box style={{ padding: 18, background: '#FFF4EF', borderRadius: 8 }}>
+          <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#B96A54', marginBottom: 6 }}>治理结论</Text>
+          <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.6 }}>过去被误判为"冲突"的三套口径，实际各答一个问题——撤销待办、不改 tip，把 7 处口径误判逐一闭环。</Text>
+        </Box>
+      </Box>
+
+      {/* 右：五套层 */}
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 10, justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>五套"层" · 各有其名</Text>
+        {[
+          { n: '①', t: '五层能量场', d: '体 / 觉 / 行 / 社 / 环 — 异常显化的表层承载' },
+          { n: '②', t: '六维本源', d: '气 / 形 / 神 / 场 / 时 / 空 — 根因从哪来' },
+          { n: '③', t: '身心觉察 L1–L5', d: '觉察工具内部分层，独立不并入' },
+          { n: '④', t: '归因六维', d: '形体/生理/环境/情志/能量/关系 — 单部位归因假设' },
+          { n: '⑤', t: '模型 layer 字段', d: 'body/sense/social/balance — 表层实现字段' },
+        ].map((r, i) => (
+          <Box key={i} style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: '17px 16px', background: i % 2 === 0 ? '#F4FAF8' : '#FFFFFF', border: '1px solid #E2F1ED', borderRadius: 8 }}>
+            <Text style={{ fontSize: 20, color: '#087F80', fontWeight: 'bold', width: 30 }}>{r.n}</Text>
+            <Box style={{ flex: 1 }}>
+              <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1D3739' }}>{r.t}</Text>
+              <Text style={{ fontSize: 14, color: '#5A7576', marginTop: 4, lineHeight: 1.4 }}>{r.d}</Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 12 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>05</Text>
+    </Box>
+  </Box>
+</Slide>

@@ -1,0 +1,51 @@
+<Slide style={{ background: '#FFFFFF', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Text style={{ fontSize: 14, color: '#5A7576', marginBottom: 8 }}>02 · 双端如何协同</Text>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', paddingBottom: 8, borderBottom: '1px solid #C8DFD9' }}>
+      客户端：专属服务是唯一大本营
+    </Text>
+    {/* 主体：左内容地图 + 右说明 */}
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 30, flex: 1, marginTop: 14, alignItems: 'stretch' }}>
+      <Box style={{ width: 560, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <svg width={550} height={420} viewBox='0 0 550 420'>
+          {/* 三档 */}
+          <rect x={10} y={10} width={165} height={48} rx={10} fill='#E2F1ED' stroke='#70ADA0' strokeWidth={1.5} />
+          <text x={92} y={40} textAnchor='middle' fontSize={17} fill='#1D3739' fontFamily='Source Han Sans SC, sans-serif'>为我自己</text>
+          <rect x={192} y={10} width={165} height={48} rx={10} fill='#E2F1ED' stroke='#70ADA0' strokeWidth={1.5} />
+          <text x={274} y={40} textAnchor='middle' fontSize={17} fill='#1D3739' fontFamily='Source Han Sans SC, sans-serif'>为家人</text>
+          <rect x={374} y={10} width={165} height={48} rx={10} fill='#087F80' />
+          <text x={456} y={40} textAnchor='middle' fontSize={17} fontWeight='bold' fill='#FFFFFF' fontFamily='Source Han Sans SC, sans-serif'>专属服务</text>
+          {/* 大本营容器 */}
+          <rect x={10} y={78} width={529} height={330} rx={12} fill='#F4FAF8' stroke='#087F80' strokeWidth={2} />
+          <text x={30} y={108} fontSize={16} fontWeight='bold' fill='#087F80' fontFamily='Source Han Sans SC, sans-serif'>#v17ServiceHub · 一处归口</text>
+          {[
+            { y: 122, t: '站内通知入口', d: '铃铛同源 · 服务卡触达' },
+            { y: 178, t: '进行中的任务', d: '顾问服务卡 · 一键进探微/问道/微壹生' },
+            { y: 234, t: '陪跑服务时间轴', d: '首次沟通 / 第2周陪跑 / 阶段复查 三段' },
+            { y: 290, t: '本周小事打卡', d: '顾问指派 · 21天计划 · 完成率' },
+            { y: 346, t: '长辈小结 / 复评趋势', d: '大字一页小结 · 语音朗读 · 复评对比' },
+          ].map((r, i) => (
+            <g key={i}>
+              <rect x={30} y={r.y} width={489} height={48} rx={8} fill='#FFFFFF' stroke='#C8DFD9' strokeWidth={1} />
+              <text x={46} y={r.y + 22} fontSize={16} fontWeight='bold' fill='#1D3739' fontFamily='Source Han Sans SC, sans-serif'>{r.t}</text>
+              <text x={46} y={r.y + 39} fontSize={13} fill='#5A7576' fontFamily='Source Han Sans SC, sans-serif'>{r.d}</text>
+            </g>
+          ))}
+        </svg>
+      </Box>
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, justifyContent: 'center' }}>
+        {[
+          { t: '一处归口', d: '服务卡、陪跑时间轴、通知、打卡、复评全进一个专区，不另起第四套结构。' },
+          { t: '三档切换', d: '对话首页「为自己 / 为家人 / 专属服务」三档，切回时首页完全复原。' },
+          { t: '一屏一个主行动', d: '每阶段只给 1 个主 CTA，按钮统一映射到现有函数，不写业务逻辑。' },
+          { t: '不造假数据', d: '无任务/无节点显示真实空态，不画假进度、假日期。' },
+        ].map((r, i) => (
+          <Box key={i} style={{ flexDirection: 'column', gap: 3, padding: 12, background: '#F4FAF8', borderRadius: 8 }}>
+            <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#087F80' }}>{r.t}</Text>
+            <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.45 }}>{r.d}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  </Box>
+</Slide>

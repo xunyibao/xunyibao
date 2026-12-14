@@ -1,0 +1,32 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 10, height: '100%', background: '#087F80' }} />
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', paddingBottom: 20, borderBottom: '1px solid #C8DFD9' }}>
+      目录
+    </Text>
+    <Text style={{ fontSize: 16, color: '#5A7576', marginTop: 14, letterSpacing: 1 }}>CONTENTS</Text>
+
+    <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0 }}>
+      {[
+        { n: '01', t: '最新模型', sub: '骨架 · 口径 · 量化体系', p: '03' },
+        { n: '02', t: '如何应用', sub: '场景 · 产品 · 双端 · Agent', p: '07' },
+        { n: '03', t: '后续进化', sub: '五阶段 · 回路 · 待验证', p: '13' },
+        { n: '04', t: '行业价值', sub: '可数出来的六组数字', p: '17' },
+      ].map((it, i) => (
+        <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 28, paddingTop: 26, paddingBottom: 26, borderBottom: '1px solid #E2F1ED' }}>
+          <Text style={{ fontSize: 52, fontWeight: 'bold', color: '#70ADA0', fontFamily: 'Barlow Condensed, sans-serif', width: 90 }}>{it.n}</Text>
+          <Box style={{ flex: 1, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif' }}>{it.t}</Text>
+            <Text style={{ fontSize: 15, color: '#5A7576' }}>{it.sub}</Text>
+          </Box>
+          <Text style={{ fontSize: 24, color: '#087F80', fontFamily: 'Barlow Condensed, sans-serif' }}>{it.p}</Text>
+        </Box>
+      ))}
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 20 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>02</Text>
+    </Box>
+  </Box>
+</Slide>

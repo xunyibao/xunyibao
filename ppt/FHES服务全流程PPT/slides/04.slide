@@ -1,0 +1,54 @@
+<Slide style={{ background: '#FFFFFF', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Text style={{ fontSize: 14, color: '#5A7576', marginBottom: 8 }}>01 · 闭环与产品</Text>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', paddingBottom: 8, borderBottom: '1px solid #C8DFD9' }}>
+      五个服务层，对应客户每一步的问题
+    </Text>
+    {/* 主体：左阶梯 + 右详述 */}
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 36, flex: 1, marginTop: 12, alignItems: 'stretch' }}>
+      {/* 左：五层阶梯 SVG */}
+      <Box style={{ width: 400, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        <Text style={{ fontSize: 14, color: '#5A7576', alignSelf: 'flex-start' }}>五个服务层 · 从建立基线到长期陪伴</Text>
+        <svg width={390} height={410} viewBox='0 0 390 410'>
+          {[
+            { y: 330, w: 360, x: 15, t: 'L1 测评发现' },
+            { y: 262, w: 320, x: 35, t: 'L2 解读归因' },
+            { y: 194, w: 280, x: 55, t: 'L3 陪同改善' },
+            { y: 126, w: 240, x: 75, t: 'L4 打卡执行' },
+            { y: 58, w: 200, x: 95, t: 'L5 长期跟踪' },
+          ].map((L, i) => {
+            const cols = ['#70ADA0', '#5FA399', '#3E9087', '#1E857D', '#087F80'];
+            return (
+              <g key={i}>
+                <rect x={L.x} y={L.y} width={L.w} height={60} rx={8} fill={cols[i]} />
+                <text x={L.x + L.w / 2} y={L.y + 37} textAnchor='middle' fontSize={19} fontWeight='bold' fill='#FFFFFF' fontFamily='Source Han Sans SC, sans-serif'>{L.t}</text>
+              </g>
+            );
+          })}
+          <text x={16} y={404} fontSize={13} fill='#5A7576' fontFamily='Source Han Sans SC, sans-serif'>← 越往上，越接近长期陪伴</text>
+        </svg>
+      </Box>
+      {/* 右：五层详述 */}
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 18, justifyContent: 'space-around' }}>
+        {[
+          { q: '我哪里不对劲？', a: '探微 / 问道 / 微壹生 / 34 项自查', m: '严重度 · 六维分 · 五层能量场分' },
+          { q: '为什么会这样？', a: '把异常翻译成生活原因，不下结论', m: '异常严重度 · 关联维度 · 前后基线' },
+          { q: '我具体改什么？', a: '匹配生活方式方案与专项服务', m: '方案周期 · 交付项 · 禁忌校验' },
+          { q: '我今天做什么？', a: '每周小事 · 21 天打卡 · 家庭会议', m: '完成率 · 连续天数 · 未打天数' },
+          { q: '我有没有变好？', a: '14/30/60 天复评 · 趋势 · 异常池', m: '指标变化 · 复评记录 · 预警' },
+        ].map((r, i) => (
+          <Box key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingBottom: 10, borderBottom: i < 4 ? '1px solid #E2F1ED' : 'none' }}>
+            <Box style={{ width: 26, height: 26, borderRadius: 13, background: '#E2F1ED', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
+              <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#087F80' }}>{i + 1}</Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 3 }}>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1D3739' }}>{r.q}</Text>
+              <Text style={{ fontSize: 15, color: '#1D3739' }}>{r.a}</Text>
+              <Text style={{ fontSize: 13, color: '#5A7576' }}>凭据：{r.m}</Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  </Box>
+</Slide>

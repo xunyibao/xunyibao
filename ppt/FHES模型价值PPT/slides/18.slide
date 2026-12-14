@@ -1,0 +1,47 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>04 · 行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>18 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      FHES 的行业价值：把"说不清的身体感受"变成可比的分数
+    </Text>
+
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 40, alignItems: 'center', marginTop: 14 }}>
+      {/* 左：从→到 */}
+      <Box style={{ width: 380, flexDirection: 'column', gap: 16 }}>
+        <Box style={{ padding: 18, background: '#F4FAF8', borderRadius: 10, border: '1px solid #E2F1ED' }}>
+          <Text style={{ fontSize: 13, color: '#5A7576', letterSpacing: 1 }}>传统健康测评的常见形态</Text>
+          <Text style={{ fontSize: 18, color: '#24423E', marginTop: 8, lineHeight: 1.6, fontFamily: 'Source Han Serif SC, serif' }}>固定问卷 → 一个总分 → 一次性报告 → 到此为止</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 30, color: '#087F80', fontWeight: 'bold' }}>↓</Text>
+        </Box>
+        <Box style={{ padding: 18, background: '#087F80', borderRadius: 10 }}>
+          <Text style={{ fontSize: 13, color: '#C7DAD6', letterSpacing: 1 }}>FHES 的做法</Text>
+          <Text style={{ fontSize: 18, color: '#FFFFFF', marginTop: 8, lineHeight: 1.6, fontFamily: 'Source Han Serif SC, serif' }}>动态分层 → 多维量化 → 机制解释 → 服务闭环 → 复评追踪</Text>
+        </Box>
+      </Box>
+
+      {/* 右：三条价值主张 */}
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 14 }}>
+        {[
+          { k: '对个人', d: '不是"你得了几分"，而是"哪个维度的哪个断点可以先动"——把模糊不适翻译成可行动的状态语言。' },
+          { k: '对顾问', d: '从凭经验谈，到有据可依：34 项特征 + 14 项量化分 + 机制解释 + 分层口径，让每次解读可追溯、可复核。' },
+          { k: '对行业', d: '把非标的生活化健康服务，沉淀为一套可计算、可解释、可持续进化的模型框架——让"陪跑"有统一语言。' },
+        ].map((r, i) => (
+          <Box key={i} style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start', padding: 18, background: i === 2 ? '#E2F1ED' : '#F4FAF8', borderRadius: 10, borderLeft: '4px solid #087F80' }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#087F80', width: 90, fontFamily: 'Source Han Serif SC, serif' }}>{r.k}</Text>
+            <Text style={{ fontSize: 15, color: '#1D3739', lineHeight: 1.6, flex: 1 }}>{r.d}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>18</Text>
+    </Box>
+  </Box>
+</Slide>

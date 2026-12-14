@@ -1,0 +1,46 @@
+<Slide style={{ background: '#FFFFFF', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Text style={{ fontSize: 14, color: '#5A7576', marginBottom: 8 }}>03 · 通知触发与确认</Text>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', paddingBottom: 8, borderBottom: '1px solid #C8DFD9' }}>
+      触发：服务信息编码进通知首行
+    </Text>
+    {/* 主体：左编码结构 + 右说明 */}
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 30, flex: 1, marginTop: 14, alignItems: 'stretch' }}>
+      <Box style={{ width: 590, display: 'flex', flexDirection: 'column', justifyContent: 'space-around', gap: 6 }}>
+        {/* SVC 标记卡 */}
+        <Box style={{ border: '1px solid #C8DFD9', borderRadius: 10, padding: 16, background: '#F4FAF8' }}>
+          <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#087F80', marginBottom: 8 }}>FHES-SVC:1 · 可执行服务卡</Text>
+          <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.5, fontFamily: 'monospace' }}>
+            {"⟦FHES-SVC:1⟧{\"scene\":\"tanwei\",\"label\":\"2 周复查\",\"minutes\":2,\"due\":\"2026-12-18\"}"}
+          </Text>
+          <Text style={{ fontSize: 13, color: '#5A7576', marginTop: 6 }}>字段：scene（场景）· label ≤12字 · minutes · due（可空）</Text>
+        </Box>
+        {/* NODE 标记卡 */}
+        <Box style={{ border: '1px solid #C8DFD9', borderRadius: 10, padding: 16, background: '#F4FAF8' }}>
+          <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#3E9087', marginBottom: 8 }}>FHES-NODE:1 · 陪跑服务节点</Text>
+          <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.5, fontFamily: 'monospace' }}>
+            {"⟦FHES-NODE:1⟧{\"stage\":\"week2\",\"method\":\"微信\",\"next\":\"...\",\"conclusion\":\"先调睡眠时段\"}"}
+          </Text>
+          <Text style={{ fontSize: 13, color: '#5A7576', marginTop: 6 }}>字段：stage（intro/week2/review）· method · next · conclusion ≤120字</Text>
+        </Box>
+        {/* 后端约束 */}
+        <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 12, background: '#FFF4EF', borderRadius: 8, borderLeft: '4px solid #E98770' }}>
+          <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.45 }}>后端字段只有 owner_id / title / body / fromAdvisor / dedup_key / limit_bucket——所以服务信息只能写进 body 首行，不建表、不加后端字段。</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, justifyContent: 'space-around' }}>
+        {[
+          { t: '写在前一行', d: '标记必须是通知 body 首行，前端按行扫描解析。' },
+          { t: '字段白名单', d: '只取约定字段、不执行任何 HTML/JS，顾问输入一律转义。' },
+          { t: '去重前缀', d: '服务卡用 svc::，陪跑节点用 svcnode::，沿用既有去重口径。' },
+          { t: '失败降级', d: '非法 JSON / 未知版本 / 非法场景 → 降级纯文本，不抛错。' },
+        ].map((r, i) => (
+          <Box key={i} style={{ flexDirection: 'column', gap: 3, padding: 12, background: '#F4FAF8', borderRadius: 8 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#087F80' }}>{r.t}</Text>
+            <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.4 }}>{r.d}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  </Box>
+</Slide>

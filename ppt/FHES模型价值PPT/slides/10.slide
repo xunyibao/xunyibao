@@ -1,0 +1,49 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>02 · 如何应用</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>10 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      同一套模型，按"年龄段 × 人生期"选不同评估材料
+    </Text>
+
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 32, marginTop: 18 }}>
+      {/* 左：案例对照 */}
+      <Box style={{ width: 470, flexDirection: 'column', gap: 14, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>一个真实会误判的例子</Text>
+        <Box style={{ padding: 20, background: '#FFF4EF', borderRadius: 10, borderLeft: '4px solid #E98770' }}>
+          <Text style={{ fontSize: 17, color: '#1D3739', fontWeight: 'bold', lineHeight: 1.5 }}>60 岁以上、仍在创业的人</Text>
+          <Text style={{ fontSize: 15, color: '#B96A54', marginTop: 8, lineHeight: 1.6 }}>若只看年龄/家庭阶段 → 判 C 融通（退休口径）→ 活力诉求被降权，与"仍在事业冲刺"矛盾。</Text>
+        </Box>
+        <Box style={{ padding: 20, background: '#F4FAF8', borderRadius: 10, borderLeft: '4px solid #087F80' }}>
+          <Text style={{ fontSize: 17, color: '#087F80', fontWeight: 'bold', lineHeight: 1.5 }}>混合判定后 → B 破局</Text>
+          <Text style={{ fontSize: 15, color: '#1D3739', marginTop: 8, lineHeight: 1.6 }}>lifeBand=senior 但 stillWorking=true，年龄修正只叠加长辈身体项提示，不降 insight / influence 权重。</Text>
+        </Box>
+      </Box>
+
+      {/* 右：分层规则 */}
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 10, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>分层规则：人生期优先 · 年龄段修正</Text>
+        {[
+          { tag: 'A 筑基', who: 'youth/adult + study/career', d: '身心和谐 · 活力打底' },
+          { tag: 'B 破局', who: 'adult + transition/family/care', d: '洞察 · 影响力（突破）' },
+          { tag: 'C 融通', who: 'senior + retire 且未在职', d: '丰盈 · 影响力（圆满）' },
+          { tag: 'B 破局', who: 'senior + career 且仍在职', d: '事业话术 + 年龄友好措辞' },
+        ].map((r, i) => (
+          <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: '13px 16px', background: i === 3 ? '#E2F1ED' : (i % 2 === 0 ? '#F4FAF8' : '#FFFFFF'), border: '1px solid #E2F1ED', borderRadius: 8 }}>
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#087F80', width: 76 }}>{r.tag}</Text>
+            <Text style={{ fontSize: 14, color: '#1D3739', width: 250 }}>{r.who}</Text>
+            <Text style={{ fontSize: 14, color: '#5A7576', flex: 1 }}>{r.d}</Text>
+          </Box>
+        ))}
+        <Text style={{ fontSize: 14, color: '#5A7576', lineHeight: 1.6, marginTop: 4 }}>5 个登记字段（lifeBand / lifeStage / stillWorking / familyPhase / layerNote），客户自述为准、系统不自动推断；不改三套权重数值、不生产新题。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 12 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>10</Text>
+    </Box>
+  </Box>
+</Slide>

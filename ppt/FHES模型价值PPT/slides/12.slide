@@ -1,0 +1,63 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>02 · 如何应用</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>12 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      Agent 化：把模型能力暴露给真模型，但规则仍由人写
+    </Text>
+
+    {/* 调用链 */}
+    <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch', marginTop: 22, height: 112 }}>
+      {[
+        { n: '1', t: '用户提问', d: '"我为什么睡不好"' },
+        { n: '2', t: '真模型决策', d: '主动触发工具调用' },
+        { n: '3', t: '只读工具', d: 'get_model_explanation' },
+        { n: '4', t: '确定性引擎', d: '读生效规则出解释' },
+        { n: '5', t: '合规闸 + 回复', d: '四元组可追溯' },
+      ].map((s, i) => (
+        <Box key={i} style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', padding: 12, background: '#F4FAF8', borderRadius: 8, borderTop: '4px solid #087F80' }}>
+          <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#087F80', fontFamily: 'Barlow Condensed, sans-serif', lineHeight: 1 }}>{s.n}</Text>
+          <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#123032', marginTop: 5 }}>{s.t}</Text>
+          <Text style={{ fontSize: 12, color: '#5A7576', marginTop: 4, lineHeight: 1.3 }}>{s.d}</Text>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 下部三块 */}
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 20, marginTop: 20 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 10, justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>已打通的能力</Text>
+        {[
+          '5 个只读工具进 function calling 白名单，真模型联调 15/15 通过',
+          '解释引擎只读生效规则，输出带 ruleId / evidence / caseIds / version',
+          '措辞契约 + 黑名单双层拦截，医疗断言整条不输出',
+        ].map((t, i) => (
+          <Box key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 12, background: '#F4FAF8', borderRadius: 8 }}>
+            <Text style={{ fontSize: 16, color: '#087F80', fontWeight: 'bold' }}>✓</Text>
+            <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.55, flex: 1 }}>{t}</Text>
+          </Box>
+        ))}
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 10, justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#B96A54', fontFamily: 'Source Han Serif SC, serif' }}>守住的边界</Text>
+        {[
+          'LLM 只在 AI 工作台复述，不生成新规则文案',
+          '未生效 / C 级 / 无权威出处条目一律不进解释',
+          '用户问"这是什么病"→ 统一回"只做生活化状态解释，不提供诊断"',
+        ].map((t, i) => (
+          <Box key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 12, background: '#FFF4EF', borderRadius: 8 }}>
+            <Text style={{ fontSize: 16, color: '#B96A54', fontWeight: 'bold' }}>!</Text>
+            <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.55, flex: 1 }}>{t}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>12</Text>
+    </Box>
+  </Box>
+</Slide>

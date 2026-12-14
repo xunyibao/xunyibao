@@ -1,0 +1,49 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    {/* 页眉 */}
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>01 · 最新模型</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>03 / 20</Text>
+    </Box>
+
+    {/* 标题 */}
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      一句话：FHES 已是一套「可计算、可解释、可进化」的健康状态模型
+    </Text>
+
+    {/* 主体：左巨型数字 + 右结论 */}
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 48, alignItems: 'center', marginTop: 16 }}>
+      <Box style={{ width: 400, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 200, fontWeight: 'bold', color: '#087F80', lineHeight: 1, fontFamily: 'Barlow Condensed, sans-serif' }}>14</Text>
+        <Box style={{ width: 200, height: 3, background: '#E98770', marginTop: 10, marginBottom: 16 }} />
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif' }}>项量化分已上线</Text>
+        <Text style={{ fontSize: 15, color: '#5A7576', marginTop: 8, textAlign: 'center' }}>6 项基础 + 5 条交叉主轴 + 3 组指数</Text>
+      </Box>
+
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 18 }}>
+        {[
+          { k: '可计算', d: '34 项特征 → 六维 / 五层 / 十维 → 六指数 → 六链，全程 0–100 分与五档判定。' },
+          { k: '可解释', d: 'V2.1 补上「由何而起」的诱发机制链，写进报告叙事，只解释、不诊断。' },
+          { k: '可进化', d: '规则进覆盖层、改规则不发版；五阶段进化回路已全部上线并留痕可回退。' },
+        ].map((it, i) => (
+          <Box key={i} style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start', padding: 20, background: '#F4FAF8', borderRadius: 8, borderLeft: '4px solid #087F80' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif', width: 108 }}>{it.k}</Text>
+            <Text style={{ fontSize: 17, color: '#1D3739', lineHeight: 1.6, flex: 1 }}>{it.d}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    {/* 结论条 */}
+    <Box style={{ background: '#087F80', borderRadius: 8, padding: '16px 24px', marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: 'bold', flex: 1, fontFamily: 'Source Han Serif SC, serif' }}>
+        这套模型的价值，不在于"测一次"，而在于把模糊的身体感受变成可追踪、可对比、可行动的状态语言。
+      </Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 16 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>03</Text>
+    </Box>
+  </Box>
+</Slide>

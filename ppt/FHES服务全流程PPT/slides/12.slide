@@ -1,0 +1,9 @@
+<Slide style={{ background: '#123032', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', gap: 20 }}>
+    <Box style={{ position: 'absolute', top: -80, right: -80, width: 460, height: 460, background: 'radial-gradient(circle at 50% 50%, rgba(112,173,160,0.18) 0%, rgba(112,173,160,0) 70%)', borderRadius: 230 }} />
+    <Text style={{ fontSize: 130, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif', lineHeight: 1 }}>03</Text>
+    <Box style={{ width: 90, height: 3, background: '#70ADA0' }} />
+    <Text style={{ fontSize: 52, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Source Han Serif SC, serif' }}>通知触发与确认</Text>
+    <Text style={{ fontSize: 20, color: '#B9D4CF', lineHeight: 1.6 }}>一条通知如何被触发、送达铃铛、再到客户点开变成行动，<br />这是整条闭环的"连接线"。</Text>
+  </Box>
+</Slide>

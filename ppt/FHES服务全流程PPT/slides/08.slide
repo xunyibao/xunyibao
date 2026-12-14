@@ -1,0 +1,9 @@
+<Slide style={{ background: '#123032', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', gap: 20 }}>
+    <Box style={{ position: 'absolute', top: -80, right: -80, width: 460, height: 460, background: 'radial-gradient(circle at 50% 50%, rgba(112,173,160,0.18) 0%, rgba(112,173,160,0) 70%)', borderRadius: 230 }} />
+    <Text style={{ fontSize: 130, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif', lineHeight: 1 }}>02</Text>
+    <Box style={{ width: 90, height: 3, background: '#70ADA0' }} />
+    <Text style={{ fontSize: 52, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Source Han Serif SC, serif' }}>双端如何协同</Text>
+    <Text style={{ fontSize: 20, color: '#B9D4CF', lineHeight: 1.6 }}>客户在专属服务里行动，顾问在客户主档里推动，<br />两端通过通知与数据回填串成一条服务链。</Text>
+  </Box>
+</Slide>

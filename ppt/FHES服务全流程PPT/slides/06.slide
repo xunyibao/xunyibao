@@ -1,0 +1,49 @@
+<Slide style={{ background: '#FFFFFF', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Text style={{ fontSize: 14, color: '#5A7576', marginBottom: 8 }}>01 · 闭环与产品</Text>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', paddingBottom: 8, borderBottom: '1px solid #C8DFD9' }}>
+      十项产品，如何承接异常信号
+    </Text>
+    {/* 五类图例 */}
+    <Box style={{ flexDirection: 'row', gap: 14, marginTop: 10, marginBottom: 6 }}>
+      {[['B 解读', '#087F80'], ['C 陪同改善', '#3E9087'], ['C/E 跟踪', '#5FA399'], ['高危闸', '#E98770']].map((c, i) => (
+        <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Box style={{ width: 12, height: 12, borderRadius: 3, background: c[1] }} />
+          <Text style={{ fontSize: 14, color: '#5A7576' }}>{c[0]}</Text>
+        </Box>
+      ))}
+    </Box>
+    {/* 表格壳：包描边卡 */}
+    <Box style={{ flex: 1, border: '1px solid #C8DFD9', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      {/* 表头 */}
+      <Box style={{ flexDirection: 'row', background: '#087F80', paddingTop: 7, paddingBottom: 7, paddingLeft: 16, paddingRight: 16 }}>
+        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', width: 250 }}>产品 / 类别</Text>
+        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', width: 200 }}>触发异常</Text>
+        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', flex: 1 }}>客户落点 → 顾问协同</Text>
+      </Box>
+      {/* 数据行 */}
+      {[
+        { n: '身体信号解读', c: 'B 解读', t: '消化/疼痛/皮肤等 ≥2', l: '报告「找原因」→ 客户主档推荐专项', h: false },
+        { n: '顾问精读 · 一对一', c: 'B 解读', t: '情绪/睡眠 ≥2 或意根≥10', l: '报告「请顾问解读」→ 跟进录入+推卡', h: false },
+        { n: '身心觉察 · 情绪身体', c: 'B+D', t: '情绪/睡眠/压力等 ≥2', l: '21 天身心打卡 → 主档推荐该专项', h: false },
+        { n: '人宅同构 · 居住环境', c: 'B 深度', t: '睡眠/情绪 ≥2，人工评估后', l: '能量站深度专项卡 → 客户主档推荐', h: true },
+        { n: '精力回充 · 安睡计划', c: 'C 改善', t: '睡眠/作息/恢复 ≥2', l: '专属服务「21 天计划」→ 建任务看完成率', h: false },
+        { n: '经络疏通 · 十次服务', c: 'C 改善', t: '疼痛/精力 ≥3 或身根≥10', l: '交付安排 → 交付登记+进度跟踪（校验禁忌）', h: true },
+        { n: '专注力成长计划', c: 'C 改善', t: '孩子 focus < 70', l: '家庭档成员卡 → 客户主档复核后发布', h: false },
+        { n: '青少年情绪守护', c: 'C 改善', t: 'mood<70/中重度先转介', l: '家庭档成员卡 → 异常池转介优先', h: true },
+        { n: '长辈安康陪伴', c: 'C/E 跟踪', t: '长辈 stamina/sleep<65', l: '家庭档「年度陪伴」→ 复评节点+续费', h: false },
+        { n: '家族年度顾问', c: 'E 跟踪', t: '家庭建档上云即命中', l: '专属服务卡 → 客户主档席位+四季回顾', h: true },
+      ].map((r, i) => (
+        <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 5, paddingBottom: 5, paddingLeft: 16, paddingRight: 16, background: i % 2 === 0 ? '#FFFFFF' : '#F4FAF8', borderLeft: '3px solid ' + (r.h ? '#E98770' : '#70ADA0') }}>
+          <Box style={{ width: 250, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1D3739' }}>{r.n}</Text>
+            <Text style={{ fontSize: 13, color: r.h ? '#B96A54' : '#087F80' }}>{r.c}{r.h ? ' · 人工评估/转介优先' : ''}</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#1D3739', width: 200 }}>{r.t}</Text>
+          <Text style={{ fontSize: 15, color: '#1D3739', flex: 1 }}>{r.l}</Text>
+        </Box>
+      ))}
+    </Box>
+    <Text style={{ fontSize: 13, color: '#5A7576', marginTop: 4 }}>数据源：顾问端 PRODUCT_LIB 十项 SKU；价格与适应/禁忌保持真源口径。橘色标记为需人工评估或先转介，不直接推产品。</Text>
+  </Box>
+</Slide>

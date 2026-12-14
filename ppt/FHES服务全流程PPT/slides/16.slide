@@ -1,0 +1,15 @@
+<Slide style={{ background: '#123032', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 28 }}>
+    <Box style={{ position: 'absolute', top: -100, left: -60, width: 480, height: 480, background: 'radial-gradient(circle at 50% 50%, rgba(112,173,160,0.16) 0%, rgba(112,173,160,0) 70%)', borderRadius: 240 }} />
+    {/* 询印章 */}
+    <Box style={{ position: 'relative', width: 64, height: 64, borderRadius: 14, background: '#E2F1ED', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>询</Text>
+    </Box>
+    <Text style={{ position: 'relative', fontSize: 46, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Source Han Serif SC, serif', textAlign: 'center', lineHeight: 1.35 }}>
+      测评不是终点，<br />走完下一步才是。
+    </Text>
+    <Box style={{ position: 'relative', width: 70, height: 3, background: '#70ADA0' }} />
+    <Text style={{ position: 'relative', fontSize: 18, color: '#B9D4CF', letterSpacing: 1 }}>询健康之道，祐生命之光</Text>
+    <Text style={{ position: 'relative', fontSize: 14, color: '#7FA39E', marginTop: 10 }}>询祐阁 · 询易宝家庭健康赋能系统 · 2026.12</Text>
+  </Box>
+</Slide>

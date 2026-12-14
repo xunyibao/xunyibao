@@ -1,0 +1,46 @@
+<Slide style={{ background: '#FFFFFF', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    {/* 页眉 */}
+    <Text style={{ fontSize: 14, color: '#5A7576', marginBottom: 8 }}>01 · 闭环与产品</Text>
+    {/* 标题 */}
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', paddingBottom: 14, borderBottom: '1px solid #C8DFD9' }}>
+      闭环模型：测察解调陪练复升
+    </Text>
+    {/* 正文：环形闭环 SVG */}
+    <Box style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <svg width={1040} height={402} viewBox='0 0 1040 402'>
+        <ellipse cx={520} cy={200} rx={352} ry={130} fill='none' stroke='#C8DFD9' strokeWidth={1.5} strokeDasharray='6 6' />
+        {/* 方向箭头 */}
+        <polygon points='690,92 706,96 694,108' fill='#70ADA0' />
+        <polygon points='895,222 896,238 882,232' fill='#70ADA0' />
+        <polygon points='350,308 334,304 346,292' fill='#70ADA0' />
+        <polygon points='145,178 144,162 158,168' fill='#70ADA0' />
+        {/* 中心主题 */}
+        <text x={520} y={186} textAnchor='middle' fontSize={26} fontWeight='bold' fill='#1D3739' fontFamily='Source Han Serif SC, serif'>以异常特征为入口</text>
+        <text x={520} y={222} textAnchor='middle' fontSize={17} fill='#5A7576' fontFamily='Source Han Sans SC, sans-serif'>生活方式改善闭环</text>
+        {[
+          { c: '①', v: '测', d: '发现异常', x: 520, y: 50 },
+          { c: '②', v: '察', d: '量化归因', x: 803, y: 94 },
+          { c: '③', v: '解', d: '找到原因', x: 920, y: 200 },
+          { c: '④', v: '调', d: '改善方案', x: 803, y: 306 },
+          { c: '⑤', v: '陪', d: '顾问跟进', x: 520, y: 350 },
+          { c: '⑥', v: '练', d: '打卡执行', x: 237, y: 306 },
+          { c: '⑦', v: '复', d: '复评对比', x: 120, y: 200 },
+          { c: '⑧', v: '升', d: '下一阶段', x: 237, y: 94 },
+        ].map((n, i) => (
+          <g key={i} transform={'translate(' + n.x + ',' + n.y + ')'}>
+            <rect x={-78} y={-30} width={156} height={60} rx={12} fill='#E2F1ED' stroke='#087F80' strokeWidth={1.5} />
+            <text x={0} y={-1} textAnchor='middle' fontSize={23} fontWeight='bold' fill='#087F80' fontFamily='Source Han Serif SC, serif'>{n.c} {n.v}</text>
+            <text x={0} y={20} textAnchor='middle' fontSize={14} fill='#1D3739' fontFamily='Source Han Sans SC, sans-serif'>{n.d}</text>
+          </g>
+        ))}
+      </svg>
+    </Box>
+    {/* 结论条 */}
+    <Box style={{ background: '#087F80', borderRadius: 8, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24 }}>
+      <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.4 }}>
+        <span style={{ fontWeight: 'bold' }}>结论：</span>平台不是「测完给报告」，而是把异常特征翻译成生活原因、再一路陪客户走完改善的闭环。
+      </Text>
+    </Box>
+  </Box>
+</Slide>

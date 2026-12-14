@@ -1,0 +1,37 @@
+<Slide style={{ background: '#FFFFFF', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Text style={{ fontSize: 14, color: '#5A7576', marginBottom: 8 }}>02 · 双端如何协同</Text>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', paddingBottom: 8, borderBottom: '1px solid #C8DFD9' }}>
+      顾问端：客户主档驱动的协同动作
+    </Text>
+    {/* 主体 */}
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 30, flex: 1, marginTop: 16, alignItems: 'stretch' }}>
+      {/* 左：色块 */}
+      <Box style={{ width: 290, background: '#1D3739', borderRadius: 10, padding: 26, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Box>
+          <Text style={{ fontSize: 15, color: '#8FB8B0', letterSpacing: 2 }}>CONSULTANT</Text>
+          <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Source Han Serif SC, serif', marginTop: 10, lineHeight: 1.35 }}>看见异常，<br />推动下一步</Text>
+        </Box>
+        <Box style={{ flexDirection: 'column', gap: 10 }}>
+          <Text style={{ fontSize: 15, color: '#D5E6E2', lineHeight: 1.6 }}>四处落点，不新建第二服务台：主工作组、客户主档、异常池、任务管理。</Text>
+          <Text style={{ fontSize: 14, color: '#8FB8B0', lineHeight: 1.6 }}>家庭级服务按 owner_id / 家庭席位归集，最多 6 人，不突破归属规则。</Text>
+        </Box>
+      </Box>
+      {/* 右：四处落点动作 */}
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 11, justifyContent: 'space-between' }}>
+        {[
+          { t: '客户主档 #detailBody', a: '推荐专项 · 建打卡任务 · 发起复评', d: '客户一页小结（画像/关注项/服务状态/下一步）；高危客户不出推荐' },
+          { t: '主工作组 #advHubWork', a: '服务跟进 · 推送服务卡 · 发码', d: '录入阶段/方式/结论/下次回访，写通知并本地留痕；发码后提示客户核销' },
+          { t: '异常池 acts/anomaly', a: '高危转介 · 非高危推荐', d: '红线留痕走转介；非高危才进产品推荐链' },
+          { t: '任务管理 workqueue', a: '看完成率 · 提醒 · 降难度', d: '打卡真数据源；服务交付后记本次 → 建复评节点' },
+        ].map((r, i) => (
+          <Box key={i} style={{ flexDirection: 'column', gap: 4, padding: 13, background: '#F4FAF8', borderRadius: 8, borderLeft: '4px solid #087F80' }}>
+            <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1D3739' }}>{r.t}</Text>
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#087F80' }}>{r.a}</Text>
+            <Text style={{ fontSize: 14, color: '#1D3739', lineHeight: 1.4 }}>{r.d}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  </Box>
+</Slide>

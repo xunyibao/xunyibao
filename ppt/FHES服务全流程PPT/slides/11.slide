@@ -1,0 +1,57 @@
+<Slide style={{ background: '#FFFFFF', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Text style={{ fontSize: 14, color: '#5A7576', marginBottom: 8 }}>02 · 双端如何协同</Text>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', paddingBottom: 8, borderBottom: '1px solid #C8DFD9' }}>
+      一次服务的往返：客户与顾问如何接力
+    </Text>
+    {/* 双泳道 SVG */}
+    <Box style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <svg width={1140} height={430} viewBox='0 0 1140 430'>
+        {/* 泳道底 */}
+        <rect x={0} y={20} width={1140} height={175} rx={10} fill='#F4FAF8' />
+        <rect x={0} y={235} width={1140} height={175} rx={10} fill='#EAF4F1' />
+        <text x={14} y={46} fontSize={15} fontWeight='bold' fill='#087F80' fontFamily='Source Han Sans SC, sans-serif'>顾问端 ADV</text>
+        <text x={14} y={262} fontSize={15} fontWeight='bold' fill='#087F80' fontFamily='Source Han Sans SC, sans-serif'>客户端 CLI</text>
+        {/* 顾问端节点（上） */}
+        {[
+          { x: 150, t: '① 发码 / 推服务卡' },
+          { x: 450, t: '③ 看报告 · 推荐专项' },
+          { x: 750, t: '⑤ 看完成率 · 跟进' },
+          { x: 1010, t: '⑦ 建复评节点' },
+        ].map((n, i) => (
+          <g key={i}>
+            <rect x={n.x - 8} y={70} width={170} height={54} rx={9} fill='#087F80' />
+            <text x={n.x + 77} y={102} textAnchor='middle' fontSize={15} fontWeight='bold' fill='#FFFFFF' fontFamily='Source Han Sans SC, sans-serif'>{n.t}</text>
+          </g>
+        ))}
+        {/* 客户端节点（下） */}
+        {[
+          { x: 150, t: '② 核销 · 测评' },
+          { x: 450, t: '④ 看报告 · 开启方案' },
+          { x: 750, t: '⑥ 去打卡 · 执行' },
+          { x: 1010, t: '⑧ 复评 · 看变化' },
+        ].map((n, i) => (
+          <g key={i}>
+            <rect x={n.x - 8} y={285} width={170} height={54} rx={9} fill='#3E9087' />
+            <text x={n.x + 77} y={317} textAnchor='middle' fontSize={15} fontWeight='bold' fill='#FFFFFF' fontFamily='Source Han Sans SC, sans-serif'>{n.t}</text>
+          </g>
+        ))}
+        {/* 竖向交互箭头（顾问→客户） */}
+        {[227, 527, 827, 1087].map((x, i) => (
+          <g key={i}>
+            <line x1={x} y1={126} x2={x} y2={280} stroke='#E98770' strokeWidth={2} strokeDasharray='5 4' />
+            <polygon points={(x - 6) + ',280 ' + (x + 6) + ',280 ' + x + ',292'} fill='#E98770' />
+          </g>
+        ))}
+        {/* 横向流向箭头（客户→下一步顾问） */}
+        {[335, 635, 895].map((x, i) => (
+          <g key={i}>
+            <line x1={x} y1={312} x2={x + 95} y2={312} stroke='#70ADA0' strokeWidth={2} />
+            <polygon points={(x + 95) + ',306 ' + (x + 95) + ',318 ' + (x + 107) + ',312'} fill='#70ADA0' />
+          </g>
+        ))}
+        <text x={570} y={420} textAnchor='middle' fontSize={14} fill='#5A7576' fontFamily='Source Han Sans SC, sans-serif'>顾问推动（橘色↓）与客户执行（绿色→）交替接力，通知与数据回填是两端的连接线</text>
+      </svg>
+    </Box>
+  </Box>
+</Slide>

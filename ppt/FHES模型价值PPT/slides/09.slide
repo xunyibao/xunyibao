@@ -1,0 +1,52 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>02 · 如何应用</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>09 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      十项产品，把模型检出的异常翻译成"下一步服务"
+    </Text>
+
+    {/* 表头 */}
+    <Box style={{ flexDirection: 'row', background: '#087F80', borderRadius: '6px 6px 0 0', padding: '9px 14px', marginTop: 16 }}>
+      <Text style={{ width: 250, fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>产品 / SKU</Text>
+      <Text style={{ width: 130, fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>服务类别</Text>
+      <Text style={{ flex: 1, fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>触发异常信号（真源口径）</Text>
+    </Box>
+
+    <Box style={{ flex: 1, flexDirection: 'column' }}>
+      {[
+        { n: '身体信号解读', k: 'body_signal', c: '解读', s: '消化/疼痛/皮肤/代谢/免疫/体重 ≥2' },
+        { n: '顾问精读 · 一对一解读', k: 'adult_consult', c: '解读', s: '情绪/压力/睡眠/精力 ≥2 或意根 ≥10' },
+        { n: '身心觉察 · 情绪身体翻译', k: 'emotion_body', c: '解读+打卡', s: '情绪/认知/睡眠/压力/社交等 ≥2' },
+        { n: '人宅同构 · 居住环境评估', k: 'dwelling_sync', c: '解读·深度', s: '睡眠/头痛/情绪/恢复 ≥2，顾问评估后发布' },
+        { n: '精力回充 · 安睡计划', k: 'adult_recharge', c: '陪同改善', s: '睡眠/精力/作息/恢复/数字过载 ≥2' },
+        { n: '经络疏通 · 十次服务', k: 'adult_meridian', c: '陪同改善', s: '疼痛/精力/睡眠/体态 ≥3 或身根/耳根 ≥10；校验禁忌' },
+        { n: '专注力成长计划', k: 'child_focus', c: '陪同改善', s: '孩子专注 focus < 70' },
+        { n: '青少年情绪守护', k: 'child_mood', c: '陪同改善', s: '孩子 mood < 70 或 moodRisk；中重度先转介' },
+        { n: '长辈安康陪伴', k: 'elder_care', c: '长期跟踪', s: '长辈 stamina/sleep/body < 65；急性期医疗为先' },
+        { n: '家族年度顾问', k: 'family_advisor', c: '长期跟踪', s: '家庭档案建立并同步上云，顾问评估后发布' },
+      ].map((r, i) => (
+        <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', padding: '6px 14px', background: i % 2 === 0 ? '#F4FAF8' : '#FFFFFF', borderBottom: '1px solid #E2F1ED', minHeight: 37 }}>
+          <Box style={{ width: 250, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 14, color: '#123032', fontWeight: 'bold' }}>{r.n}</Text>
+            <Text style={{ fontSize: 10, color: '#5A7576' }}>{r.k}</Text>
+          </Box>
+          <Text style={{ width: 130, fontSize: 13, color: '#087F80', fontWeight: 'bold' }}>{r.c}</Text>
+          <Text style={{ flex: 1, fontSize: 13, color: '#3A5452', lineHeight: 1.25 }}>{r.s}</Text>
+        </Box>
+      ))}
+    </Box>
+
+    <Box style={{ flexDirection: 'row', gap: 16, alignItems: 'center', paddingTop: 10 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576', flex: 1 }}>三类高价深度专项（人宅同构 / 经络疏通 / 家族年度顾问）卡面不露价，CTA 写"申请评估"。</Text>
+      <Text style={{ fontSize: 13, color: '#087F80', fontWeight: 'bold' }}>高危客户不出产品推荐</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 8 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>09</Text>
+    </Box>
+  </Box>
+</Slide>

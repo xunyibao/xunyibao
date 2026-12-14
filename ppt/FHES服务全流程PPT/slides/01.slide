@@ -1,0 +1,42 @@
+<Slide style={{ background: '#123032', padding: '60px', fontFamily: 'Source Han Sans SC, sans-serif' }}>
+  <Box style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+    {/* 背景装饰：右侧大色域 */}
+    <Box style={{ position: 'absolute', top: -60, right: -60, width: 420, height: 420, background: 'radial-gradient(circle at 70% 30%, rgba(112,173,160,0.20) 0%, rgba(112,173,160,0) 70%)', borderRadius: 210 }} />
+
+    {/* 顶部品牌眉标 */}
+    <Box style={{ position: 'relative', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <Box style={{ width: 34, height: 34, borderRadius: 8, background: '#E2F1ED', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>询</Text>
+      </Box>
+      <Text style={{ fontSize: 17, color: '#B9D4CF', letterSpacing: 2 }}>询祐阁 · 询易宝家庭健康赋能系统</Text>
+    </Box>
+
+    {/* 主内容区 */}
+    <Box style={{ position: 'relative', flexDirection: 'column', gap: 26 }}>
+      <Text style={{ fontSize: 66, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Source Han Serif SC, serif', lineHeight: 1.2 }}>
+        从一次自测，<br />到一路陪伴
+      </Text>
+      <Text style={{ fontSize: 24, color: '#B9D4CF', lineHeight: 1.5 }}>
+        客户自测 → 服务跟踪 · 全流程与双端交互全景
+      </Text>
+      {/* 八字闭环 */}
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
+        {['测', '察', '解', '调', '陪', '练', '复', '升'].map((c, i) => (
+          <Box key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ width: 46, height: 46, borderRadius: 23, background: i === 0 ? '#087F80' : 'rgba(226,241,237,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Source Han Serif SC, serif' }}>{c}</Text>
+            </Box>
+            {i < 7 ? <Text style={{ fontSize: 16, color: '#70ADA0' }}>›</Text> : null}
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    {/* 底部落款 */}
+    <Box style={{ position: 'relative', flexDirection: 'column', gap: 8 }}>
+      <Box style={{ width: 56, height: 2, background: '#70ADA0' }} />
+      <Text style={{ fontSize: 18, color: '#E2F1ED', letterSpacing: 1 }}>询健康之道，祐生命之光</Text>
+      <Text style={{ fontSize: 14, color: '#7FA39E' }}>2026 · 12</Text>
+    </Box>
+  </Box>
+</Slide>

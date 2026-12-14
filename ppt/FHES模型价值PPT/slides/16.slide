@@ -1,0 +1,42 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>03 · 后续如何进化</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>16 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      下一步：让机制从"解释得通"走到"被真实样本验证"
+    </Text>
+
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 12, marginTop: 20 }}>
+      {[
+        { n: '01', t: '跑真实纵向样本，验 G1–G4 四门禁', d: '方向性 / 时序性 / 可证伪性 / 样本充足性，全部通过才宣告机制成立；需 3–5 人 × ≥3 时点 × 28 天。现为人工合成 golden fixture。', tag: '待验证' },
+        { n: '02', t: '给 C 级 8 项补数据', d: 'S07/S14/S15/S21/S24/S25/S29/S30 按方案采集，把"可证伪假设"升级为有证据支撑；未验证前一律不写成定论。', tag: '待验证' },
+        { n: '03', t: '回答工具应用四问', d: '入口（从哪切、最小题目集）、呈现（3D 与 raw 的对客边界）、回写（多结果冲突裁决）、闭环（结果→建议→专项→复测如何量化）。', tag: '规划中' },
+        { n: '04', t: '补长辈专项题库与 A 级叙事样例', d: '长辈版需题面+计分+常模三件齐备；A 级 4 项叙事留白不硬填，现落地 S01/S04/S17 三条。', tag: '规划中' },
+      ].map((r, i) => (
+        <Box key={i} style={{ flexDirection: 'row', gap: 18, alignItems: 'flex-start', padding: 16, background: i % 2 === 0 ? '#F4FAF8' : '#FFFFFF', border: '1px solid #E2F1ED', borderRadius: 8 }}>
+          <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#70ADA0', fontFamily: 'Barlow Condensed, sans-serif', width: 52, lineHeight: 1 }}>{r.n}</Text>
+          <Box style={{ flex: 1 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#123032', fontFamily: 'Source Han Serif SC, serif' }}>{r.t}</Text>
+              <Box style={{ background: r.tag === '待验证' ? '#FFF4EF' : '#E2F1ED', borderRadius: 4, padding: '2px 8px' }}>
+                <Text style={{ fontSize: 11, color: r.tag === '待验证' ? '#B96A54' : '#087F80', fontWeight: 'bold' }}>{r.tag}</Text>
+              </Box>
+            </Box>
+            <Text style={{ fontSize: 14, color: '#5A7576', marginTop: 6, lineHeight: 1.55 }}>{r.d}</Text>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+
+    <Box style={{ background: '#E2F1ED', borderRadius: 8, padding: '12px 20px', marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <Text style={{ fontSize: 15, color: '#123032', lineHeight: 1.5, flex: 1 }}>边界：机制是体系内解释框架、非医疗结论；C 级假设与真实验证未完成前，不对外宣称为"已成立"。</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 8 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>16</Text>
+    </Box>
+  </Box>
+</Slide>

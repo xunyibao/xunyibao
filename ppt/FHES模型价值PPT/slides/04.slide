@@ -1,0 +1,74 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>01 · 最新模型</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>04 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      模型骨架：四层正交 + 一条机制解释链
+    </Text>
+
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 40, marginTop: 18, alignItems: 'stretch' }}>
+      {/* 左：四层堆叠 SVG */}
+      <Box style={{ width: 560, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <svg width={550} height={430} viewBox='0 0 550 430'>
+          <defs>
+            <marker id='arw' markerWidth='10' markerHeight='10' refX='5' refY='5' orient='auto'>
+              <path d='M0,0 L10,5 L0,10 Z' fill='#70ADA0' />
+            </marker>
+          </defs>
+          {/* 四层主体 */}
+          <rect x='60' y='18' width='430' height='72' rx='10' fill='#087F80' />
+          <text x='275' y='48' textAnchor='middle' fontSize='19' fontWeight='bold' fill='#FFFFFF'>证据层</text>
+          <text x='275' y='74' textAnchor='middle' fontSize='14' fill='#DCEFEA'>34 项 S 码 · 题库 / 自查 / GATE 27 题</text>
+
+          <rect x='60' y='112' width='430' height='72' rx='10' fill='#3E9E93' />
+          <text x='275' y='142' textAnchor='middle' fontSize='19' fontWeight='bold' fill='#FFFFFF'>解释层</text>
+          <text x='275' y='168' textAnchor='middle' fontSize='14' fill='#EAF5F2'>X 六维 / Y 五层六根 / Z 十维内核</text>
+
+          <rect x='60' y='206' width='430' height='72' rx='10' fill='#70ADA0' />
+          <text x='275' y='236' textAnchor='middle' fontSize='19' fontWeight='bold' fill='#FFFFFF'>结果层</text>
+          <text x='275' y='262' textAnchor='middle' fontSize='14' fill='#F0F7F5'>六指数（harmony / vitality / …）</text>
+
+          <rect x='60' y='300' width='430' height='72' rx='10' fill='#A9CFC7' />
+          <text x='275' y='330' textAnchor='middle' fontSize='19' fontWeight='bold' fill='#123032'>归属层</text>
+          <text x='275' y='356' textAnchor='middle' fontSize='14' fill='#24423E'>六链：body/source/relation/family/clan/career</text>
+
+          {/* 层间箭头 */}
+          <line x1='275' y1='90' x2='275' y2='110' stroke='#70ADA0' strokeWidth='2' markerEnd='url(#arw)' />
+          <line x1='275' y1='184' x2='275' y2='204' stroke='#70ADA0' strokeWidth='2' markerEnd='url(#arw)' />
+          <line x1='275' y1='278' x2='275' y2='298' stroke='#70ADA0' strokeWidth='2' markerEnd='url(#arw)' />
+
+          {/* 机制层：叠加在证据→解释之间的"一条链"（虚线侧注，非第五层） */}
+          <path d='M60,104 L34,104 L34,60 L34,52' fill='none' stroke='#E98770' strokeWidth='2' strokeDasharray='5 4' />
+          <circle cx='34' cy='46' r='5' fill='#E98770' />
+          <text x='14' y='200' fontSize='12' fill='#B96A54' transform='rotate(-90 14 200)'>机制解释链（非第五层）</text>
+        </svg>
+      </Box>
+
+      {/* 右：说明 */}
+      <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', gap: 14 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#087F80', fontFamily: 'Source Han Serif SC, serif' }}>四层正交，不加轴、不加层</Text>
+        {[
+          ['证据 → 解释', '把 34 项异常，翻译成六维/五层/十维三种读法。'],
+          ['解释 → 结果', '三轴分合成六指数，是可比的 0–100 分。'],
+          ['结果 → 归属', '六链是正交归属标签，记在哪条链、调哪条链；不是第四轴。'],
+        ].map((r, i) => (
+          <Box key={i} style={{ padding: 14, background: '#F4FAF8', borderRadius: 8 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1D3739', marginBottom: 5 }}>{r[0]}</Text>
+            <Text style={{ fontSize: 15, color: '#5A7576', lineHeight: 1.5 }}>{r[1]}</Text>
+          </Box>
+        ))}
+        <Box style={{ padding: 14, background: '#FFF4EF', borderRadius: 8, borderLeft: '4px solid #E98770' }}>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#B96A54', marginBottom: 5 }}>V2.1 补的机制层</Text>
+          <Text style={{ fontSize: 15, color: '#1D3739', lineHeight: 1.5 }}>诱因 → 断点 → 承载 → 表征，回答"这一项为什么高"；它是解释通路，不是第五个维度。</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 12 }}>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>FHES · 模型最新成果与行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>04</Text>
+    </Box>
+  </Box>
+</Slide>
