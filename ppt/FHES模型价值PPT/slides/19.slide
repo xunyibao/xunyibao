@@ -1,0 +1,56 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '60px 92px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Text style={{ fontSize: 14, color: '#087F80', fontWeight: 'bold', letterSpacing: 2 }}>04 · 行业价值</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>19 / 20</Text>
+    </Box>
+    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1D3739', fontFamily: 'Source Han Serif SC, serif', marginTop: 24, paddingBottom: 16, borderBottom: '1px solid #C8DFD9' }}>
+      价值账本：六组可核对的数字，都是真源实测
+    </Text>
+
+    {/* 顶部三组巨型数字 */}
+    <Box style={{ flexDirection: 'row', gap: 12, marginTop: 18, height: 116 }}>
+      {[
+        { n: '34', t: '项活感特征', s: 'S01–S34，6 出口 34/34 覆盖' },
+        { n: '14', t: '项量化分', s: '6 基础 + 5 交叉 + 3 组指数' },
+        { n: '1133', t: '题探微题库', s: 'CQ0001–CQ1133' },
+      ].map((g, i) => (
+        <Box key={i} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16, padding: '10px 18px', background: '#087F80', borderRadius: 10 }}>
+          <Text style={{ fontSize: 54, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1, fontFamily: 'Barlow Condensed, sans-serif' }}>{g.n}</Text>
+          <Box style={{ flexDirection: 'column', gap: 3 }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>{g.t}</Text>
+            <Text style={{ fontSize: 12, color: '#C7DAD6', lineHeight: 1.3 }}>{g.s}</Text>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 下部三组：结构 / 证据 / 进化应用 */}
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 14, marginTop: 16 }}>
+      {[
+        { title: '结构厚度', items: [['6 维', '本源（气形神场时空）'], ['5 层', '能量场（体觉行社环）'], ['10 维', '内核生命状态'], ['6 指数', '可比 0–100 分'], ['6 链', '正交归属标签']] },
+        { title: '证据与可信', items: [['A7 / B19 / C8', '证据分级不可跳过'], ['12 算子', '变异测试捕获率 100%'], ['7 处', '口径误判全部闭环'], ['四层正交', '不加轴不加层'], ['并发≠因果', 'COMORBID 严格外置']] },
+        { title: '进化与应用', items: [['5 阶段', '0→4 全部上线'], ['5 工具', '真模型联调 15/15'], ['10 SKU', '5 类服务全覆盖'], ['S0–S6', '七状态唯一主 CTA'], ['3 场景', '探微/问道/微壹生']] },
+      ].map((col, ci) => (
+        <Box key={ci} style={{ flex: 1, flexDirection: 'column', background: '#F4FAF8', borderRadius: 10, overflow: 'hidden', border: '1px solid #E2F1ED' }}>
+          <Box style={{ background: '#E2F1ED', padding: '10px 14px' }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#123032', fontFamily: 'Source Han Serif SC, serif' }}>{col.title}</Text>
+          </Box>
+          <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-around', padding: '6px 14px' }}>
+            {col.items.map((it, i) => (
+              <Box key={i} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, padding: '2px 0' }}>
+                <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#087F80', width: 108, fontFamily: 'Barlow Condensed, sans-serif' }}>{it[0]}</Text>
+                <Text style={{ fontSize: 13, color: '#24423E', flex: 1, lineHeight: 1.35 }}>{it[1]}</Text>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 8 }}>
+      <Text style={{ fontSize: 12, color: '#5A7576', flex: 1 }}>数据源：V2.1 定稿 / 量化上线摘要 / 层级体系统一定稿 / 阶段4摘要 / Agent回执 / 产品服务体系方案，均为真源实测，非估算。</Text>
+      <Text style={{ fontSize: 13, color: '#5A7576' }}>19</Text>
+    </Box>
+  </Box>
+</Slide>

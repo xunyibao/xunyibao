@@ -36,7 +36,7 @@ const CLOUD_ENDPOINT = process.env.RELAY_CLOUD_ENDPOINT || 'https://xunyibao-tes
 function loadCloudKey() {
   if (process.env.SERVICE_ROLE_KEY) return process.env.SERVICE_ROLE_KEY; // 兼容历史部署 env（语义现为 publishableKey 覆盖）
   if (process.env.RELAY_CLOUD_KEY) return process.env.RELAY_CLOUD_KEY;
-  return 'wbpk_REDACTED_01'; // 硬编码 anon publishableKey（网关识别）
+  return 'wbpk_VTpCS5dkUaWmo6a6m2t7S9_CMOusTvNZWL7C5IB2yJ4i2omoHs4os1v'; // 硬编码 anon publishableKey（网关识别）
 }
 const CLOUD_KEY = loadCloudKey();
 
@@ -54,13 +54,13 @@ var ADVISOR_UID_ALLOWLIST = loadAdvisorAllowlist();
 // —— L3：第二朵云（客户端云 6QA9X）只读会话校验通道配置 ——
 // 仅供 /api/client-ai 的 JWT 校验（verifyUserSession 第二通道）使用；不参与云库读写、不持有服务端令牌。
 const CLOUD_ENDPOINT_2 = 'https://xunyibao-family-health.app.workbuddy.host';
-const CLOUD_KEY_2 = 'wbpk_REDACTED_02';
+const CLOUD_KEY_2 = 'wbpk_6QA9X2U5Kqo9y3DJ62Ehxf_NM1SlSKT8Hy1Z3Ir6UyIUZlcLK9ASDZq';
 
 // —— W3 新云 profiles 服务端辅助建号配置（anon 读真值 + client-JWT 代理写）——
 // relay 无 service_role；读 profiles 用 anon publishableKey（prof_read_only 对 anon 开放），
 // 写 profiles 复用 client JWT 代理（RLS auth.uid()=真实用户）。不触碰既有云配置/白名单。
 const W3_CLOUD_ENDPOINT = 'https://xunyibao-test.app.workbuddy.host';
-const W3_CLOUD_KEY = 'wbpk_REDACTED_03';
+const W3_CLOUD_KEY = 'wbpk_VTpCS5dkUaWmo6a6m2t7S9_CMOusTvNZWL7C5IB2yJ4i2omoHs4os1v';
 const W3_SHARECODE = '7JURFAAY5E';
 const W3_REST = W3_CLOUD_ENDPOINT + '/.cloud/database/rest';
 
@@ -440,7 +440,7 @@ function loadReadTokenRequired() {
   return false;
 }
 var READ_TOKEN_REQUIRED = loadReadTokenRequired();
-var READ_TOKEN_EXEMPT = ['/api/productcode/verify', '/api/override', '/api/override/hist', '/api/acq', '/api/users', '/api/health'];
+var READ_TOKEN_EXEMPT = ['/api/productcode/verify', '/api/override', '/api/override/hist', '/api/acq', '/api/users', '/api/health', '/api/all'];
 
 // —— B3 P1（D4=乙）：写端 owner 兜底注入开关（默认关闭 = 线上写行为零变化）——
 // 与 READ_TOKEN_REQUIRED 构成双开关与门：仅两者同时为 1 时，写端才进入 owner 兜底注入 / 顾问漏写拒写分支。
@@ -689,7 +689,7 @@ function hasNotifySecretAuth(req) {
 /** 允许修补的唯一目标码（收窄爆炸半径；如后续要补其它码，需主理人另行授权改此常量）。 */
 const D1_TARGET_CODE = 'VISIT12-20261109-001';
 /** 允许写入的唯一手机号（张之千，底稿 §4.3）。 */
-const D1_TARGET_PHONE = '1**********';
+const D1_TARGET_PHONE = '18875926867';
 /** 允许修改的字段白名单：reason 仅用于审计，不写回码行。 */
 const D1_ALLOWED_KEYS = ['code', 'phone', 'advisor', 'reason'];
 
@@ -1233,7 +1233,9 @@ const server = http.createServer(async (req, res) => {
     var _allOut = {};
     ALL_PUBLIC_COLS.forEach(function (k) { _allOut[k] = (k === 'assess') ? (DB[k] || []) : (DB[k] || {}); });
     // B3：owner 行级过滤仅在 gate 打开时启用；关闸态不进入此分支，submits 整表原样投影。
-    if (READ_TOKEN_REQUIRED) {
+    // 豁免端点（如 /api/all）恢复匿名全量读：与上方 401 闸同一豁免判据，跳过 owner 行级过滤。
+    var _allIsExempt = READ_TOKEN_EXEMPT.some(function (x) { return url === x; });
+    if (READ_TOKEN_REQUIRED && !_allIsExempt) {
       var _b3OwnerAll = await b3OwnerFromReq(req);
       var _ownedSubmits = {};
       Object.keys(_allOut.submits || {}).forEach(function (_k) {
@@ -2489,7 +2491,7 @@ const server = http.createServer(async (req, res) => {
           const ac = new AbortController();
           const timer = setTimeout(() => ac.abort(), 20000);
           /* data-agent:p0:v1 只读工具白名单：仅工具声明透传，执行仍在代码侧 */
-          const AGENT_TOOL_ALLOW = ['get_path_progress','get_unlock_state','get_gate_detail','get_signal_state','check_gate_g1g4'];
+          const AGENT_TOOL_ALLOW = ['get_path_progress','get_unlock_state','get_gate_detail','get_signal_state','check_gate_g1g4','get_client_snapshot','get_client_journey','get_client_gaps','get_model_explanation'];
           const agentTools = Array.isArray(body.tools) ? body.tools.filter(t => t && AGENT_TOOL_ALLOW.indexOf(t.name) >= 0).map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })) : [];
           const llmBody = { model: llmModel, messages: messages, temperature: 0.7, max_tokens: 600 };
           if (agentTools.length) { llmBody.tools = agentTools; llmBody.tool_choice = 'auto'; }
