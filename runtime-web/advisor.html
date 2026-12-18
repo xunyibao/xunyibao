@@ -560,6 +560,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--color-brand);box-shad
 </div>
 <div class="content">
 <div class="page on" id="page-dash"></div>
+<div class="page" id="page-rolesvc"></div>
 <div class="page" id="page-agent"></div>
 <!-- V4.54 导航归并（乙·彻底归并 23→13）：原子页容器全部保留，仅嵌套进合并页，页内 mg-bar Tab 切换 -->
 <div class="page" id="page-workqueue"><div class="mg-bar" id="mgbar-workqueue"></div><div class="page" id="page-orders"></div><div class="page" id="page-taskmgmt"></div><div class="page" id="page-booking"></div><div class="page" id="page-visits"></div></div>
@@ -1424,13 +1425,15 @@ var NAV_ITEMS=[
 {id:'datamgr',n:'外置数据管理',ic:'<path d="M12 2C6.48 2 2 4.69 2 8v8c0 3.31 4.48 6 10 6s10-2.69 10-6V8c0-3.31-4.48-6-10-6zm0 2c4.42 0 8 1.79 8 4s-3.58 4-8 4-8-1.79-8-4 3.58-4 8-4z"/>'},
 {id:'fbinbank',n:'深度创业题库',ic:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>'},
 {id:'prodcode',n:'发码中心',ic:'<path d="M4 4h16v4H4V4zm0 6h16v4H4v-4zm0 6h10v4H4v-4zm12 0h4v4h-4v-4z"/>'},
-{id:'modelevo',n:'模型进化',ic:'<path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6l2.8 2.8m0-14.2l-2.8 2.8m-8.6 8.6l-2.8 2.8M12 8a4 4 0 100 8 4 4 0 000-8z"/>'}
+{id:'modelevo',n:'模型进化',ic:'<path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6l2.8 2.8m0-14.2l-2.8 2.8m-8.6 8.6l-2.8 2.8M12 8a4 4 0 100 8 4 4 0 000-8z"/>'},
+{id:'rolesvc',n:'角色服务',ic:'<path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4z"/>'}
 ];
 // ===== V4.54 导航归并（乙·彻底归并，用户 2026-10-13 拍板）：23 项平铺抽屉 → 13 项 / 四组 =====
 // 渲染顺序由本表决定，与 NAV_ITEMS 数组原始顺序解耦，故可安全重排而不影响任何按 id 的查找。
 // ⚠️ 兜底：buildNav 会把「未登记进任何组」的可见项追加到末尾，避免因漏登记导致页面不可达。
 var NAV_GROUPS=[
 {g:'工作台',ids:['dash','agent','workqueue']},
+{g:'角色服务',ids:['rolesvc']},
 {g:'客户与评估',ids:['clients','basecond','stageguide','journey','assess']},
 {g:'运营与交付',ids:['acts','paidsvc','comp','prodcode','prodops','users','tags','rulesalgo','datamgr','fbinbank']},
 {g:'模型进化',ids:['modelevo']}
@@ -1725,7 +1728,7 @@ var ROLE_LEVEL={consultant:0,senior:1,admin:2};
 // V4.6 算法配置 algo:1（资深顾问及以上）——顾问日常就要调整算法参数，原先 rules 只有管理员(2) 太紧，
 // 且「算法配置」是「规则参数」的真可写版，权限随之从 2 放到 1。
 // V4.54 归并入口权限：workqueue/clients/assess/acts/paidsvc/prodops 全员(0)；rulesalgo 取成员最低(资深 1)，rules Tab 页内再按 rules:2 收口
-var PAGE_PERM={dash:0,orders:0,family:0,tags:1,comp:1,push:0,publish:0,users:2,cmr:0,records:0,taskmgmt:0,station:0,practice:0,reports:0,algo:1,rules:2,profile:0,qtest:0,wec:0,stageguide:0,booking:0,salonev:0,checkin:0,workqueue:0,clients:0,assess:0,acts:0,paidsvc:0,prodops:0,skuconf:0,prodmaster:0,rulesalgo:1,datamgr:2,fbinbank:1,rolecodes:1,basecond:0,anomaly:0,funnel:1,prodcode:1,modelevo:2};
+var PAGE_PERM={dash:0,orders:0,family:0,tags:1,comp:1,push:0,publish:0,users:2,cmr:0,records:0,taskmgmt:0,station:0,practice:0,reports:0,algo:1,rules:2,profile:0,qtest:0,wec:0,stageguide:0,booking:0,salonev:0,checkin:0,workqueue:0,clients:0,assess:0,acts:0,paidsvc:0,prodops:0,skuconf:0,prodmaster:0,rulesalgo:1,datamgr:2,fbinbank:1,rolecodes:1,basecond:0,anomaly:0,funnel:1,prodcode:1,modelevo:2,rolesvc:0};
 // T01 三表角色：优先 session.roles（user_roles active 真值），回退 currentUser.role（本地账密兼容态；PAGE_PERM/ROLE_LEVEL 保留）
 function _consRoleLevelOf(id){return (typeof id==='string'&&Object.prototype.hasOwnProperty.call(ROLE_LEVEL,id))?ROLE_LEVEL[id]:-1}
 function _consSessionLevel(){
@@ -1830,6 +1833,7 @@ else if(id==='datamgr')renderDataMgr();
 else if(id==='modelevo')renderModelevo();
 else if(id==='fbinbank')renderFbinBank();
 else if(id==='prodcode')renderProdCode();
+else if(id==='rolesvc'){try{window.renderRoleSvc&&window.renderRoleSvc()}catch(e){}}
 // P0-A1：进入 paidsvc 时一次性告警超 48h 挂账单（复用 showToast，会话内仅一次）
 if(id==='paidsvc'){try{consPendingAlert()}catch(e){}}
 }
@@ -15002,6 +15006,12 @@ function hubWorkHtml(){
   h+='<button type="button" onclick="window.advHubGo(\'assess\',this)">评估数据</button>';
   h+='<button type="button" onclick="window.advHubGo(\'workqueue\',this)">工作队列</button>';
   h+='<button type="button" onclick="window.advHubGo(\'modelevo\',this)">模型进化</button>';
+  h+='<div class="advhub-rs" style="width:100%;margin-top:6px;padding-top:8px;border-top:1px solid var(--border)">';
+  h+='<div class="advhub-h">角色服务</div>';
+  h+='<button type="button" onclick="window.__rsOpenRole(\'family\')">家庭主理人</button>';
+  h+='<button type="button" onclick="window.__rsOpenRole(\'entrepreneur\')">创业者</button>';
+  h+='<button type="button" onclick="window.__rsOpenRole(\'advisor\')">健康顾问 / 机构</button>';
+  h+='</div>';
   h+='</div>';
   return h;
 }
@@ -16732,5 +16742,992 @@ if(document.readyState==="loading")D.addEventListener("DOMContentLoaded",hubBoot
 <style id="p1bP2AdvCss">#p1bAdvCatRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 4px}#p1bAdvCatRow .p1bAdvCatLbl{font-size:12px;color:#7A8B82;margin-right:2px}#p1bAdvCatRow .p1bAdvCatChip{padding:5px 11px;border-radius:16px;font-size:12px;cursor:pointer;border:1px solid #CDE7DB;background:#fff;color:#334155;min-height:30px}#p1bAdvCatRow .p1bAdvCatChip.on{background:#0E7C71;color:#fff;border-color:#0E7C71}#p1bAdvCatRow .p1bAdvCatCount{font-size:11px;color:#94A3B8;margin-left:4px}.p1bAdvHide{display:none!important}.p2AdvCard{margin:0 0 14px;padding:12px 14px;border:1px solid #E3C9A8;border-radius:12px;background:#FFFBF4;color:#3A2E1E;font-size:13px;line-height:1.6}.p2AdvH{font-size:15px;font-weight:800;margin-bottom:8px;color:#7A4A12}.p2AdvRow{padding:4px 0;border-bottom:1px dashed #EBDCC3}.p2AdvRow:last-of-type{border-bottom:0}.p2AdvRow b{color:#7A4A12}.p2AdvWarn{color:#B45309;font-weight:700}.p2AdvBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.p2AdvBtn{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:0;border-radius:9px;background:#0E7C71;color:#fff;font-size:13px;font-weight:600;cursor:pointer}.p2AdvBtn.ghost{background:#F3E7D2;color:#7A4A12}.p2AdvBtn.danger{background:#B45309}.p2AdvBtn:active{opacity:.82}@media(max-width:560px){.p2AdvBtn{width:100%;justify-content:center}}</style>
 <script id="p1bP2AdvBlock">(function(){  if(window.__p1bP2AdvDone)return;window.__p1bP2AdvDone=true;  var D=document;  function call(fn,a){try{if(typeof window[fn]==="function")return window[fn].apply(window,a||[])}catch(e){}return null}  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\'/g,"&#39;")}  function cid(){try{return (typeof state!=="undefined"&&state.detailId)||""}catch(e){return ""}}  function client(){var id=cid();if(!id)return null;try{if(typeof getClient==="function")return getClient(id)}catch(e){}return null}  /* ---------- 块A：五类筛选（过滤 p1AdvSkuSel 的 option） ---------- */  var CATS=[["all","全部"],["test","测评发现"],["read","解读归因"],["coach","陪同改善"],["check","打卡执行"],["track","长期跟踪"]];  var SKU_CAT={body_signal:"read",adult_consult:"read",emotion_body:"read check",dwelling_sync:"read",    adult_recharge:"coach check",adult_meridian:"coach",child_focus:"coach",child_mood:"coach",elder_care:"coach track",family_advisor:"track"};  window.fhAdvCatFilter=function(key){    var sel=D.getElementById("p1AdvSkuSel");if(!sel)return false;    var opts=sel.querySelectorAll("option[value]"),n=0;    for(var i=0;i<opts.length;i++){      var v=opts[i].value;if(!v)continue;      var cats=SKU_CAT[v]||"";      var show=(key==="all")||((" "+cats+" ").indexOf(" "+key+" ")>=0);      opts[i].classList.toggle("p1bAdvHide",!show);      if(show)n++;else if(sel.value===v){try{sel.value=""}catch(e){}}    }    var row=D.getElementById("p1bAdvCatRow");    if(row){var cs=row.querySelectorAll(".p1bAdvCatChip");for(var j=0;j<cs.length;j++){if(cs[j].getAttribute("data-cat")===key)cs[j].classList.add("on");else cs[j].classList.remove("on")}}    var tip=D.getElementById("p1bAdvCatCount");    if(tip)tip.textContent="当前显示 "+n+" 项"+(key==="test"?" · 请先到探微测评建基线":"");    return true;  };  function injectCat(){    var bar=D.getElementById("p1AdvSkuBar");if(!bar||D.getElementById("p1bAdvCatRow"))return false;    var row=D.createElement("div");row.id="p1bAdvCatRow";    var h="<span class=p1bAdvCatLbl>按服务类别</span>";    CATS.forEach(function(c){h+="<button type=button class=p1bAdvCatChip"+(c[0]==="all"?" on":"")+" data-cat="+c[0]+">"+c[1]+"</button>"});    h+="<span id=p1bAdvCatCount class=p1bAdvCatCount>当前显示 10 项</span>";    row.innerHTML=h;    row.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-cat]"):null;if(b)window.fhAdvCatFilter(b.getAttribute("data-cat"))});    var sel=bar.querySelector("#p1AdvSkuSel");    if(sel&&sel.parentNode)sel.parentNode.insertBefore(row,sel);else bar.insertBefore(row,bar.firstChild);    return true;  }  /* ---------- 块B：客户一页小结 ---------- */  function riskHigh(c){var w=Number((c&&c.warning)||5);return w<=2}  function abnText(c){    try{var a=call("getFhesDimAbn",[c])||[];      var hit=a.filter(function(x){return (x.score||0)>=35}).sort(function(x,y){return (y.score||0)-(x.score||0)}).slice(0,3);      if(hit.length)return hit.map(function(x){return x.dim+" "+Math.round(x.score)}).join(" · ");    }catch(e){}    return "暂无明显关注项";  }  function svcStat(c){    var id=cid(),n=0,done=0;    try{var bl=(typeof state!=="undefined"&&state.bkLedger)||[];bl.forEach(function(b){      if(b&&String(b.cid)===String(id)){n++;if(b.status==="paid"||b.status==="arranged"||b.status==="done")done++}    })}catch(e){}    return n?("服务记录 "+n+" 条 · 已安排/完成 "+done+" 条"):"暂无服务记录";  }  function stageText(c){try{var s=call("consStageOf",[c]);if(s&&s.n)return s.n}catch(e){}return ""}  window.__p2AdvSpeak=function(){    try{      if(typeof window.speechSynthesis==="undefined")throw new Error("nospeech");      var c=client();if(!c)throw new Error("noclient");      window.speechSynthesis.cancel();      var txt="客户健康小结。"+(c.name||"")+"。预警"+esc(c.warning||5)+"级。"+abnText(c)+"。"+svcStat(c)+"。下一步按顾问建议行动。";      var u=new SpeechSynthesisUtterance(txt);u.lang="zh-CN";u.rate=0.9;      window.speechSynthesis.speak(u);return true;    }catch(e){try{call("showToast",["当前浏览器不支持语音朗读"])}catch(e2){}return false}  };  window.__p2AdvSpeakStop=function(){try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}return true};  function injectSummary(){    var body=D.getElementById("detailBody");if(!body)return false;    var bg=D.getElementById("modalBg");if(bg&&bg.classList&&!bg.classList.contains("on"))return false;    var c=client();if(!c)return false;    var hi=riskHigh(c),id=/^[A-Za-z0-9_-]+$/.test(String(cid()))?String(cid()):"";    var old=D.getElementById("p2AdvSummary");    if(old){if(old.getAttribute("data-cid")===id)return false;old.parentNode&&old.parentNode.removeChild(old)}    var h="<div id=p2AdvSummary class=p2AdvCard data-p2adv=1 data-cid="+id+">";    h+="<div class=p2AdvH>客户一页小结 · "+esc(c.name||id||"当前客户")+"</div>";    h+="<div class=p2AdvRow><b>画像</b> "+esc(c.name||"")+" / "+esc(c.age||"")+"岁 / "+esc(c.gender||"")+" · 评分 "+esc(c.score==null?"—":c.score)+" · 预警"+esc(c.warning==null?"—":c.warning)+"级"+(stageText(c)?" · "+esc(stageText(c)):"")+"</div>";    h+="<div class=p2AdvRow><b>关注项</b> "+esc(abnText(c))+"</div>";    h+="<div class=p2AdvRow><b>服务状态</b> "+esc(svcStat(c))+"</div>";    h+="<div class=p2AdvRow><b>下一步</b> ";    if(hi){h+="<span class=p2AdvWarn>高危客户 · 安全优先，暂不推荐产品服务</span>"}    else{h+="<button type=button class=p2AdvBtn data-act=recommend>推荐服务</button>"}    h+="<button type=button class=p2AdvBtn ghost data-act=task>建打卡任务</button>";    h+="<button type=button class=p2AdvBtn ghost data-act=reeval>标记复评</button>";    h+="<button type=button class=p2AdvBtn ghost data-act=anomaly>异常池</button>";    h+="</div>";    h+="<div class=p2AdvBtns><button type=button class=p2AdvBtn ghost data-act=speak>语音朗读</button>";    h+="<button type=button class=p2AdvBtn ghost data-act=stopspeak>停止朗读</button></div>";    h+="</div>";    var box=D.createElement("div");box.innerHTML=h;var card=box.firstChild;    body.appendChild(card);    card.addEventListener("click",function(e){      var b=e.target.closest?e.target.closest("[data-act]"):null;if(!b)return;      var a=b.getAttribute("data-act");      if(a==="speak"){window.__p2AdvSpeak();return}      if(a==="stopspeak"){window.__p2AdvSpeakStop();return}      call("advSvcGuide",[a,id]);    });    return true;  }  /* ---------- 挂载：包装 renderDetailTab，每次重建后注入 ---------- */  function hook(){    if(window.__p1bP2AdvDetailWrapped)return;    if(typeof window.renderDetailTab!=="function")return;    window.__p1bP2AdvDetailWrapped=true;    var orig=window.renderDetailTab;    window.renderDetailTab=function(){      var r=orig.apply(this,arguments);      setTimeout(function(){injectCat();injectSummary()},0);      return r;    };  }  hook();  var tries=0,t=setInterval(function(){    injectCat();injectSummary();    if(++tries>120)clearInterval(t);  },150);})();</script>
 <!--P1BP2ADV_END-->
+<!--FHKP_ADV_START-->
+<script id="fhkpAdvBlock">
+/*
+ * FHES 顾问端 ADV · 家庭和谐指数口径标注追加块
+ * 版本 v1 ｜ 2026-12-15 ｜ 专家：星衡 ｜ 主理人拍板：仅展示口径标注，不重算
+ *
+ * 背景（取证事实）：
+ *   - ADV 端无 famIndex/memberScore 等成员分字段（0 命中），家庭和谐指数是
+ *     quantOf(raw) 里 clamp(100-sev) 的本人严重度反推，无法对成员分做关键人加权。
+ *   - CLI 的关键人快照写在本地 _syncWrite，ADV 的 cloud* 通道读不到（0 命中）。
+ *   - 因此 ADV 不重算加权（避免假绿），只在 familyHarmony 的 QUANT item 上
+ *     诚实标注口径：value 不变、source 保持 estimated、basis 追加说明。
+ *   - 真实的关键人加权指数在 CLI 客户端计算并展示；顾问端看到的是"本人反推口径"。
+ *
+ * 零越界：不改数值、不改其他 8 项、不改 DOM 结构、不碰上云、不碰前端函数。
+ */
+(function () {
+  'use strict';
+  var Q = window.FHES_QUANT;
+  if (!Q || typeof Q.quantOf !== 'function') return;
+  if (Q.__fhkpAnnotated) return;
+
+  var NOTE = '顾问端为本人观察信号反推口径；关键人加权以客户端家庭测评为准';
+  var orig = Q.quantOf;
+
+  Q.quantOf = function () {
+    var q;
+    try { q = orig.apply(this, arguments); } catch (e) { throw e; }
+    if (!q || !Array.isArray(q.items)) return q;
+    for (var i = 0; i < q.items.length; i++) {
+      var it = q.items[i];
+      if (it && it.key === 'familyHarmony') {
+        // value/tier/color 一律不动；只补诚实口径标注
+        if (it.source !== 'measured') it.source = 'estimated';
+        it.basis = (it.basis || '') + ' · ' + NOTE;
+        it.weightAlgo = 'FH_KEYPERSON/client-side';
+        it.weightScope = 'client';
+        break;
+      }
+    }
+    return q;
+  };
+  Q.__fhkpAnnotated = true;
+  window.FH_KEYPERSON_ADV = { version: 'v1', note: NOTE, mode: 'annotate-only' };
+})();
+</script>
+<!--FHKP_ADV_END--><!--ADV_PERSONAL6DATA_START-->
+<script id="personalSixData">window.FHES_PERSONAL_SIX_SURVEYS=[{"id": "six_01", "code": "S49", "name": "身心和谐指数", "system": "个人六", "group": "personal", "icon": "🧘", "color": "#0EA5E9", "cat": "个人六", "dims": [{"dim": "生命本源链", "l2": "自我认同", "l3": "身体外貌接纳程度（对自身外貌优缺点的接纳水平）", "risk": "对外貌过度挑剔或自卑，常因外表感到焦虑或回避社交（1-5分）", "remedy": "身体中性练习：每天写下身体为你做的一件事（走路/呼吸/拥抱），把注意力从外观转向功能", "selfTest": "连续7天记录对外貌的负面念头，日均≥3次=外貌接纳不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "性格特质接纳程度（对自身性格优势与短板的接纳水平）", "risk": "否定自己的性格（如内向、敏感），长期扮演不属于自己的角色（1-5分）", "remedy": "特质重 framing：列出被自己视为缺点的特质，找出其正面表达场景，学会扬长避短", "selfTest": "连续7天记录因性格自我否定的次数，日均≥2次=性格接纳不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "人生经历接纳程度（对过往成功、失败及创伤的接纳水平）", "risk": "反复纠结过去的失败或创伤，难以与人生经历和解（1-5分）", "remedy": "经历叙事重写：把「我是受害者」改写为「我从中学到了什么」，用成长视角整合经历", "selfTest": "连续7天记录回想过去时的情绪，负面情绪日均≥2次=经历接纳不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "社会角色认同一致性（多重社会角色间是否存在冲突与接纳）", "risk": "在多重角色（员工/父母/子女）间冲突撕裂，不知「真正的我是谁」（1-5分）", "remedy": "角色整合：列出主要角色及各自期待，找出核心价值排序，建立不随角色变化的自我锚点", "selfTest": "连续7天记录角色冲突时刻，日均≥1次=角色认同不一致"}, {"dim": "生命本源链", "l2": "人生叙事整合", "l3": "人生故事连贯性（对过往经历的串联与逻辑梳理程度）", "risk": "难以把过往经历串联成连贯故事，叙述片段化、前后矛盾或回避关键段落（1-5分）", "remedy": "生命线梳理：按时间轴写下10个关键节点，每段补「发生了什么—我当时怎么想—现在怎么看」，形成个人叙事主线", "selfTest": "能否用5分钟讲清自己的成长主线（含3个转折与因果），讲不全或频繁改口=叙事连贯性不足"}, {"dim": "生命本源链", "l2": "人生叙事整合", "l3": "创伤事件转化能力（将负面经历转化为成长资源的能力）", "risk": "反复讲述创伤仍停在情绪里，无法提炼意义或转化为行动资源（1-5分）", "remedy": "意义重构练习：对一件负面事件写「失去什么/学到什么/现在能做什么」三栏，逐步把叙事从受害转为行动", "selfTest": "选1件旧事，能否说出至少1条可迁移的经验或行动准则，说不出=转化能力待提升"}, {"dim": "生命本源链", "l2": "人生叙事整合", "l3": "人生意义建构深度（对\"我为何而活\"的思考与答案清晰度）", "risk": "对人生意义问题答「不知道/没想过」，或答案空泛无法指导日常选择（1-5分）", "remedy": "意义锚点澄清：写下3个愿长期投入的价值方向，各配一件本周可做的小事，让意义落到行为", "selfTest": "能否用3句话说明自己当前的活法与优先级，且能据此拒绝一件不匹配的事，答不出=意义感模糊"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "信息表达清晰度（能否准确、简洁传达自身想法与需求）", "risk": "表达含糊冗长或词不达意，对方常误解你的意思（1-5分）", "remedy": "结构化表达：用「结论先行+三点支撑」组织语言，重要沟通前先在心里打腹稿", "selfTest": "连续7天记录沟通中被要求「你到底想说什么」的次数，≥3次=表达清晰度不足"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "积极倾听质量（能否专注听对方表达、理解深层需求）", "risk": "听别人说话时分心或急于反驳，常抓不住对方真正想表达的（1-5分）", "remedy": "三层倾听练习：听事实、听情绪、听需求，回应时先复述确认再表达自己观点", "selfTest": "连续7天记录「听错对方意思」的次数，日均≥2次=倾听质量偏低"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "冲突处理方式（对抗争吵/回避冷战/理性解决/妥协退让）", "risk": "冲突时要么激烈对抗、要么回避冷战，缺少理性解决能力（1-5分）", "remedy": "冲突四步法：暂停降温→各自陈述需求→寻找共同利益→协商方案，约定不翻旧账不人身攻击", "selfTest": "连续7天记录冲突处理方式，对抗/回避占比>70%=冲突处理方式需改善"}, {"dim": "关键关系链", "l2": "边界感", "l3": "合理拒绝能力（面对不合理要求时敢说\"不\"的坚定程度）", "risk": "难以拒绝不合理要求，碍于情面勉强答应后内心委屈（1-5分）", "remedy": "拒绝话术库：准备3种温和而坚定的拒绝句式（说明原因/给替代方案/延迟回复），从低风险场景练习", "selfTest": "连续7天记录「本想拒绝却答应」的次数，≥3次=拒绝能力不足"}, {"dim": "关键关系链", "l2": "边界感", "l3": "自身需求表达能力（主动向他人提出需求、寻求帮助的能力）", "risk": "习惯压抑自身需求、从不主动求助，期待别人自动懂你（1-5分）", "remedy": "需求表达练习：每周至少一次用「我需要……因为……」明确表达需求，从小事开始", "selfTest": "连续7天记录主动表达需求的次数，0次=需求表达能力偏弱"}, {"dim": "关键关系链", "l2": "边界感", "l3": "责任划分清晰度（明确\"我的事/他人的事/共同的事\"的边界）", "risk": "常把别人的事揽到自己身上，或推卸本该自己承担的责任（1-5分）", "remedy": "责任三圈图：把当前困扰的事分入「我的/他人的/共同的」三圈，把不属于自己的交还", "selfTest": "连续7天记录「替别人操心/负责」的事，日均≥2件=责任边界模糊"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "自然节律同步度：作息顺应日出日落、四季变化", "risk": "作息长期昼夜颠倒、违背自然节律，身体与精神状态紊乱（1-5分）", "remedy": "节律回归：逐步提前入睡、早起见光，按季节调整作息与活动强度", "selfTest": "连续7天记录入睡时间与日出时间的间隔，长期日出后>2小时才起=节律不同步"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "自然疗愈依赖度：主动寻求山水、植物、阳光修复", "risk": "缺少与自然的连接，压力时不会借助自然环境恢复（1-5分）", "remedy": "自然疗愈习惯：每周安排一次户外自然接触（散步/园艺/晒太阳），记录身心变化", "selfTest": "统计近一个月主动接触自然的次数，0次=自然疗愈缺位"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "环境感知敏锐度：对天气、气压、温度的生理感应", "risk": "对环境变化迟钝，天气或气压变化引发身体不适却不知原因（1-5分）", "remedy": "环境觉察：记录身体状态与天气/气压的关联，提前做好应对（保暖/补水/休息）", "selfTest": "连续7天记录身体不适与环境变化的对应，能识别≥1种规律=觉察建立，全无察觉=敏锐度低"}, {"dim": "家庭链", "l2": "情感流动", "l3": "情绪表达自由度（允许家庭成员表达喜、怒、哀、惧等情绪）", "risk": "家庭中表达愤怒、委屈等负面情绪会被批评或冷处理，成员习惯隐忍（1-5分）", "remedy": "情绪合法化练习：家庭公约明确「所有情绪都有表达权」，设置每周一次「不评判倾听时间」，只听不劝", "selfTest": "连续7天记录情绪表达次数与被回应方式，表达后遭批评≥3次=情绪表达受阻"}, {"dim": "家庭链", "l2": "情感流动", "l3": "家庭安全感水平（成员是否感到被接纳、被信任、无指责）", "risk": "家庭成员相互指责、贬低，做错事时第一反应是追责而非支持（1-5分）", "remedy": "安全氛围重建：用「描述行为+表达感受+提出需求」替代指责，设置「犯错免责日」练习无条件接纳", "selfTest": "连续7天记录睡前情绪(1-5分)与当日冲突次数，日均分<3或冲突≥3次=安全感偏低"}]}, {"id": "six_02", "code": "S50", "name": "活力指数", "system": "个人六", "group": "personal", "icon": "⚡", "color": "#14B8A6", "cat": "个人六", "dims": [{"dim": "身体能量链", "l2": "生理机能", "l3": "睡眠质量指标（入睡时长/深度睡眠占比/夜间醒来次数）", "risk": "入睡超过30分钟、夜间醒来≥2次或深度睡眠不足，白天疲惫（1-5分）", "remedy": "睡眠卫生优化：固定作息时间、睡前1小时远离屏幕、营造黑暗安静环境，建立睡前放松仪式", "selfTest": "连续7天记录入睡时长与夜醒次数，入睡>30分钟或夜醒≥2次≥3天=睡眠质量偏低"}, {"dim": "身体能量链", "l2": "生理机能", "l3": "饮食结构均衡度（主食/蛋白质/蔬菜/水果的搭配比例）", "risk": "饮食结构单一，长期以外卖/高糖高油为主，蔬果蛋白质摄入不足（1-5分）", "remedy": "餐盘均衡法：每餐按「半盘蔬菜+四分之一蛋白质+四分之一主食」搭配，逐步替换不健康选项", "selfTest": "连续7天记录每日蔬果摄入，日均蔬菜<300g或几乎无水果=饮食结构失衡"}, {"dim": "身体能量链", "l2": "生理机能", "l3": "免疫力表现（近一年感冒发烧次数/恢复时长）", "risk": "近一年反复感冒发烧、恢复缓慢，免疫力明显偏低（1-5分）", "remedy": "免疫支持计划：保证睡眠、规律运动、均衡营养，减少熬夜与压力，必要时体检", "selfTest": "统计近12个月感冒发烧次数，≥4次或单次恢复>10天=免疫力偏低"}, {"dim": "身体能量链", "l2": "生理机能", "l3": "每日精力曲线（上午/下午/夜间的精力峰值与低谷时段）", "risk": "精力曲线紊乱，长期在不适合自己的时段硬撑高效工作（1-5分）", "remedy": "精力节奏对齐：记录一周精力曲线，把高认知任务放到峰值时段，低谷时段安排机械性工作或小憩", "selfTest": "连续7天每2小时给精力打分，找出峰值与低谷，长期逆峰值安排工作=精力管理失衡"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "核心能量来源类型（独处充电/社交充电/自然环境充电）", "risk": "不清楚自己的充电方式，长期用错方法导致越休息越累（1-5分）", "remedy": "充电方式识别：分别尝试独处、社交、自然接触后的精力变化，找到高效恢复方式并固定下来", "selfTest": "记录三种充电方式后2小时的精力评分，最有效方式提升<1分=尚未找到有效充电途径"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "主要能量消耗源清单（特定的人/事务/环境带来的消耗）", "risk": "长期被特定的人、事务或环境消耗能量却从未识别与处理（1-5分）", "remedy": "消耗源清单：列出消耗最大的人/事/环境，逐一评估「改变/远离/接纳」，减少无效消耗", "selfTest": "连续7天记录精力骤降的时刻与诱因，能明确说出≥2个主要消耗源=识别清晰，说不出=消耗源盲目"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "每日精力分配比例（工作/生活/休息的时间与精力占比）", "risk": "精力过度倾斜工作或琐事，休息与家庭时间被严重挤压（1-5分）", "remedy": "精力预算表：按「工作/家庭/自我/休息」设定理想比例并逐周对齐，为关键项设最低保障", "selfTest": "连续7天记录时间分配，某一项占比>70%或休息<10%=精力分配失衡"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "快速能量恢复方法（10分钟内可生效的回血方式）", "risk": "疲劳时缺乏快速恢复手段，只能硬扛或靠咖啡因透支（1-5分）", "remedy": "微恢复工具箱：准备3个10分钟内可执行的恢复方法（深呼吸/短走/冷水洗脸），疲惫时立即使用", "selfTest": "连续7天在精力低谷时使用微恢复方法，恢复后精力提升<1分=方法无效需调整"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "画面能量敏感度（不同意象带来的冷热、轻重、明暗体感）", "risk": "对意象、环境的身心反应迟钝，缺少自我觉察的身体信号（1-5分）", "remedy": "体感觉察练习：观察不同画面/环境时身体的冷热轻重反应，记录并与情绪变化对照", "selfTest": "连续7天记录意象体感，若始终「没感觉」=身体觉察力偏弱"}, {"dim": "身体能量链", "l2": "身心投射", "l3": "额头紧绷关联情绪（焦虑/思虑过多/未解决的问题）", "risk": "额头发紧、前额重压感与焦虑/反复思虑同步出现，休息后不缓解（1-5分）", "remedy": "思虑卸载：把脑中反复盘旋的事写进「待处理清单」，设定固定思考时段，其余时间允许搁置", "selfTest": "连续7天记录额头紧绷出现时段与当时念头，≥4次伴随反复思虑=身心投射明显"}, {"dim": "身体能量链", "l2": "身心投射", "l3": "太阳穴胀痛触发场景（压力过大/长期紧张/睡眠不足）", "risk": "太阳穴胀痛与高压工作、连续熬夜或情绪紧张高度同步（1-5分）", "remedy": "压力间隙：每工作50分钟做2分钟远眺+肩颈放松，保证7小时睡眠，减少连续高压时长", "selfTest": "记录1周胀痛发生前的活动，≥3次在高压/缺觉后=压力相关投射"}, {"dim": "身体能量链", "l2": "身心投射", "l3": "头皮发麻对应情绪（突然的恐惧/震惊/意外事件）", "risk": "突如其来的惊吓、恐惧或意外时头皮发麻，且事后仍反复回放（1-5分）", "remedy": "惊恐落地：出现时用「5-4-3-2-1」感官定位法回到当下，事后写事件复盘而非反复回想", "selfTest": "近1个月≥2次因意外事件头皮发麻且回放超过1天=应激反应偏强"}, {"dim": "身体能量链", "l2": "身心投射", "l3": "耳鸣关联状态（情绪烦躁/注意力不集中/环境噪音影响）", "risk": "耳鸣在烦躁、注意力涣散或噪音环境中加重，安静放松时减轻（1-5分）", "remedy": "声环境管理：减少持续噪音暴露，设安静时段，烦躁时先降噪再处理情绪，必要时就医排查", "selfTest": "连续7天记录耳鸣强度与情绪/噪音，≥4次同步加重=状态相关性明显"}, {"dim": "身体能量链", "l2": "感官体验", "l3": "视觉敏感度（对色彩、整洁度、空间布局的反应强度）", "risk": "对杂乱、刺眼配色或空间压迫感反应强烈，易烦躁或回避特定环境（1-5分）", "remedy": "视觉减负：整理常待空间的一处视觉焦点，降低刺眼色与杂物，建立可快速恢复的安静角落", "selfTest": "进入杂乱环境后是否≥3次明显烦躁或想立刻离开，是=视觉敏感偏高"}, {"dim": "身体能量链", "l2": "感官体验", "l3": "听觉敏感度（对分贝、声音类型、语言信息的捕捉能力）", "risk": "对噪音、特定语调或多人同时说话极敏感，易疲劳或情绪波动（1-5分）", "remedy": "听觉边界：在嘈杂场景使用降噪耳塞或设安静时段，提前告知他人自己的听觉阈值", "selfTest": "连续7天记录因声音不适而中断活动次数，≥3次=听觉敏感偏高"}, {"dim": "身体能量链", "l2": "感官体验", "l3": "嗅觉敏感度（对气味的记忆强度、异味排斥度、芳香偏好）", "risk": "对异味排斥强烈、气味触发强烈记忆或情绪，影响进食与社交（1-5分）", "remedy": "气味锚定：用固定温和香气建立放松锚点，逐步降低对突发异味的过度反应，记录触发源", "selfTest": "近1个月是否≥2次因气味明显影响情绪或回避场合，是=嗅觉敏感偏高"}]}, {"id": "six_03", "code": "S51", "name": "自我成长指数", "system": "个人六", "group": "personal", "icon": "🌱", "color": "#22C55E", "cat": "个人六", "dims": [{"dim": "生命本源链", "l2": "知行合一度", "l3": "目标拆解颗粒度（将大目标拆分为可执行小行动的能力）", "risk": "目标宏大空泛、缺乏拆解，长期停留在想法层面无法落地（1-5分）", "remedy": "目标拆解法：用「结果目标→里程碑→本周行动→今日任务」四级拆解，确保每步可执行", "selfTest": "选取一个当前目标，能否列出本周3个具体可执行任务，列不出=拆解颗粒度过粗"}, {"dim": "生命本源链", "l2": "知行合一度", "l3": "执行稳定性表现（长期坚持/间歇性执行/易半途而废）", "risk": "计划常半途而废、三分钟热度，难以持续执行（1-5分）", "remedy": "微习惯锚定：把行动缩小到每天可完成的程度，绑定固定场景触发，先求稳定再求量", "selfTest": "连续14天记录某项行动的执行天数，<10天=执行稳定性不足"}, {"dim": "生命本源链", "l2": "知行合一度", "l3": "承诺兑现率统计（对自己/他人承诺的实际兑现比例）", "risk": "经常对自己或他人承诺却无法兑现，言行的可信度下降（1-5分）", "remedy": "承诺精简：减少轻易承诺，许诺前评估可行性，把做到的承诺写入完成清单强化正反馈", "selfTest": "统计近一个月承诺总数与兑现数，兑现率<70%=知行脱节"}, {"dim": "生命本源链", "l2": "知行合一度", "l3": "反思修正频率（定期复盘/事后反思/从不反思的习惯）", "risk": "缺乏定期复盘，重复犯同类错误却不调整（1-5分）", "remedy": "周复盘机制：每周固定时间回顾「做对了什么/做错了什么/下周如何改」，形成闭环", "selfTest": "连续4周是否完成周复盘，<2次=反思频率不足"}, {"dim": "生命本源链", "l2": "人生叙事整合", "l3": "人生故事连贯性（对过往经历的串联与逻辑梳理程度）", "risk": "难以把过往经历串联成连贯故事，叙述片段化、前后矛盾或回避关键段落（1-5分）", "remedy": "生命线梳理：按时间轴写下10个关键节点，每段补「发生了什么—我当时怎么想—现在怎么看」，形成个人叙事主线", "selfTest": "能否用5分钟讲清自己的成长主线（含3个转折与因果），讲不全或频繁改口=叙事连贯性不足"}, {"dim": "生命本源链", "l2": "人生叙事整合", "l3": "创伤事件转化能力（将负面经历转化为成长资源的能力）", "risk": "反复讲述创伤仍停在情绪里，无法提炼意义或转化为行动资源（1-5分）", "remedy": "意义重构练习：对一件负面事件写「失去什么/学到什么/现在能做什么」三栏，逐步把叙事从受害转为行动", "selfTest": "选1件旧事，能否说出至少1条可迁移的经验或行动准则，说不出=转化能力待提升"}, {"dim": "生命本源链", "l2": "人生叙事整合", "l3": "人生意义建构深度（对\"我为何而活\"的思考与答案清晰度）", "risk": "对人生意义问题答「不知道/没想过」，或答案空泛无法指导日常选择（1-5分）", "remedy": "意义锚点澄清：写下3个愿长期投入的价值方向，各配一件本周可做的小事，让意义落到行为", "selfTest": "能否用3句话说明自己当前的活法与优先级，且能据此拒绝一件不匹配的事，答不出=意义感模糊"}, {"dim": "生命本源链", "l2": "信念系统", "l3": "自我配得感水平（对\"自己值得拥有美好\"的相信程度）", "risk": "好事降临时本能退缩、觉得自己不配，习惯性自我贬低或不敢接受帮助（1-5分）", "remedy": "配得感记录：每天记1件「我值得」的小证据（被感谢/完成的事），连续记录对抗自我否定惯性", "selfTest": "连续7天记录接受赞美或帮助时的第一反应，≥4次想拒绝或自我贬低=配得感偏低"}, {"dim": "生命本源链", "l2": "信念系统", "l3": "世界安全性认知（认为世界整体安全/危险的核心判断）", "risk": "默认外界危险、他人不可信，过度戒备或回避社交与机会（1-5分）", "remedy": "证据校准：列出「危险」与「安全」各5条真实例子，用事实比例替代笼统恐惧，逐步扩大可信任范围", "selfTest": "近1个月是否因怕出事而放弃≥2次正常社交/尝试，是=安全认知偏保守"}, {"dim": "生命本源链", "l2": "信念系统", "l3": "能力信念强度（面对挑战时\"我能行\"的信念坚定程度）", "risk": "面对新挑战先预设自己做不到，常因自我怀疑而放弃尝试（1-5分）", "remedy": "能力证据库：记录过往每次做成一件难事的证据，遇挑战时先调取证据再决定是否尝试", "selfTest": "近1个月是否≥2次因「我不行」而未尝试，是=能力信念偏弱"}, {"dim": "生命本源链", "l2": "信念系统", "l3": "人际关系信任基线（默认他人可信/不可信的初始认知）", "risk": "默认他人不可信，初期接触即设防，难以建立深层关系（1-5分）", "remedy": "分层信任：按「小事可试—中事观察—大事验证」三级放权，用真实互动逐步校准信任", "selfTest": "能否说出至少1位近半年新建立的可信任关系，说不出=信任基线偏保守"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "身体外貌接纳程度（对自身外貌优缺点的接纳水平）", "risk": "对外貌过度挑剔或自卑，常因外表感到焦虑或回避社交（1-5分）", "remedy": "身体中性练习：每天写下身体为你做的一件事（走路/呼吸/拥抱），把注意力从外观转向功能", "selfTest": "连续7天记录对外貌的负面念头，日均≥3次=外貌接纳不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "性格特质接纳程度（对自身性格优势与短板的接纳水平）", "risk": "否定自己的性格（如内向、敏感），长期扮演不属于自己的角色（1-5分）", "remedy": "特质重 framing：列出被自己视为缺点的特质，找出其正面表达场景，学会扬长避短", "selfTest": "连续7天记录因性格自我否定的次数，日均≥2次=性格接纳不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "人生经历接纳程度（对过往成功、失败及创伤的接纳水平）", "risk": "反复纠结过去的失败或创伤，难以与人生经历和解（1-5分）", "remedy": "经历叙事重写：把「我是受害者」改写为「我从中学到了什么」，用成长视角整合经历", "selfTest": "连续7天记录回想过去时的情绪，负面情绪日均≥2次=经历接纳不足"}]}, {"id": "six_04", "code": "S52", "name": "生活丰盈度指数", "system": "个人六", "group": "personal", "icon": "💎", "color": "#EAB308", "cat": "个人六", "dims": [{"dim": "事业链", "l2": "财务规划与风险管理", "l3": "收支管理精细化程度（是否有预算、记账、控制支出的习惯）", "risk": "从不记账、没有预算，钱花到哪里说不清（1-5分）", "remedy": "收支管理：建立记账习惯与月度预算，按「必要/想要/储蓄」分类支出", "selfTest": "连续7天记录开支明细，漏记>3天或说不清月支出=收支管理粗放"}, {"dim": "事业链", "l2": "财务规划与风险管理", "l3": "资产配置合理性（储蓄、投资、保险的资金分配比例）", "risk": "资产配置单一或缺失，全部资金闲置或孤注一掷（1-5分）", "remedy": "资产配置：按「流动性/安全性/收益性」分配资金，配置基础保险，控制风险敞口", "selfTest": "能否说清当前资金的储蓄/投资/保险比例，说不出=资产配置缺失"}, {"dim": "事业链", "l2": "财务规划与风险管理", "l3": "风险防御措施（应对失业、疾病、投资亏损的保障方案）", "risk": "缺乏应对失业、疾病、亏损的保障，风险敞口大（1-5分）", "remedy": "风险防御：配置必要保险、建立应急金、避免过度杠杆，定期评估风险", "selfTest": "设想「失业6个月/重大疾病」情境，若无保险或无准备金=风险防御不足"}, {"dim": "事业链", "l2": "财务规划与风险管理", "l3": "应急储备充足度（可覆盖3-6个月生活开支的应急资金规模）", "risk": "几乎没有应急储备，一次意外就会陷入财务危机（1-5分）", "remedy": "应急金积累：设定3-6个月开支目标，每月定额存入单独账户，不轻易动用", "selfTest": "计算现有应急金可覆盖的月数，<3个月=应急储备不足"}, {"dim": "事业链", "l2": "财富杠杆与风控合规", "l3": "知识产权质押融资", "risk": "有知识产权却不知道可用于质押融资，资金周转困难（1-5分）", "remedy": "融资认知：了解知识产权质押融资的条件与流程，评估自身资产适配性", "selfTest": "能否说出知识产权质押融资的基本条件，说不出=融资渠道认知不足"}, {"dim": "事业链", "l2": "财富杠杆与风控合规", "l3": "机构投资吸引与资金提前回笼", "risk": "不懂得展示价值吸引投资，资金回笼慢、发展受限（1-5分）", "remedy": "融资准备：梳理核心价值与商业模型，准备清晰的融资/回款方案", "selfTest": "能否向他人清晰讲明项目的投资价值，讲不清=融资表达不足"}, {"dim": "事业链", "l2": "财富杠杆与风控合规", "l3": "资产流动性提升", "risk": "资产大量沉淀在难变现的形态，流动性差（1-5分）", "remedy": "流动性管理：评估资产变现周期，适度配置高流动性资产，避免资金链紧张", "selfTest": "估算一个月内可变现资产占比，<20%=流动性偏低"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "人脉信息资源价值（通过关系获取的信息对决策的帮助程度）", "risk": "拥有人脉却很少从中获得有价值的信息，资源未被激活（1-5分）", "remedy": "关系价值盘点：列出关键人脉及其擅长领域，明确可向谁咨询什么，定期维护", "selfTest": "统计近一个月通过人脉获得的「有用信息」，0条=人脉信息价值未开发"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "机会资源获取效率（通过关系获得推荐、合作机会的频率）", "risk": "很少通过关系获得机会，缺少主动争取推荐的意识（1-5分）", "remedy": "机会激活：向关键人脉明确说明你正在寻找的机会，让对方知道可以如何帮你", "selfTest": "统计近3个月由人脉带来的推荐/合作机会次数，0次=机会获取效率偏低"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "情感资源支持力度（遇到情绪问题时获得陪伴、鼓励的程度）", "risk": "情绪低落时缺少可获得陪伴与鼓励的关系支持（1-5分）", "remedy": "支持网络清单：列出3位可倾诉的对象，约定互助方式，脆弱时主动联系而非独自硬扛", "selfTest": "回顾最近3次情绪低落，获得有效陪伴≥2次为正常，0次=情感支持缺位"}, {"dim": "家族链", "l2": "财富剧本", "l3": "核心金钱信念类型（认为\"钱是辛苦来的\"\"钱是流动的\"等）", "risk": "持有「钱来得太辛苦」「有钱是坏事」等限制性的金钱信念（1-5分）", "remedy": "金钱信念盘点：写下对钱的3个核心信念，逐一寻找反例，替换为更积极的叙事", "selfTest": "回忆最近3次赚钱机会，是否因「不配得/太辛苦」而放弃，≥2次=信念受限"}, {"dim": "家族链", "l2": "财富剧本", "l3": "消费模式家族影响（是否延续祖辈节省/挥霍/理性的消费习惯）", "risk": "不自觉延续家族的过度节省或冲动消费模式，财务失衡（1-5分）", "remedy": "消费模式审计：记录一个月开支，识别来自家族的惯性消费，建立预算分级", "selfTest": "对比近3个月开支结构，若严重偏向「囤积」或「冲动」一端=消费模式失衡"}, {"dim": "家族链", "l2": "财富剧本", "l3": "财富风险态度（继承祖辈保守规避风险/敢于冒险的态度）", "risk": "财富风险态度极端保守或盲目冒险，与自身实际状况不匹配（1-5分）", "remedy": "风险态度校准：区分「保守」与「逃避」、「冒险」与「贪婪」，按目标设定风险区间", "selfTest": "回顾近1年重大财务决策，是否因过度保守错失机会或因冒进受损，≥2次=态度失衡"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "成长型思维建立", "risk": "持有固定型思维，认为能力天生不变，遇挑战就退缩（1-5分）", "remedy": "成长型思维训练：把「我不行」改为「我还不会」，记录每周学到的一项新能力", "selfTest": "连续7天记录「回避挑战」的次数，日均≥2次=固定型思维明显"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "社会认可获取方式（通过专业能力/个人品牌/行业贡献获得声望）", "risk": "缺少获得社会认可的清晰路径，成就不被看见（1-5分）", "remedy": "认可路径设计：选定「专业/品牌/贡献」一条主线，制定可积累声望的具体行动", "selfTest": "统计近3个月获得的外部认可（推荐/评价/邀约）次数，0次=认可路径未建立"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "个人品牌打造方向（明确个人标签、传播渠道、目标受众）", "risk": "没有清晰的个人品牌定位，别人说不清你的专长与标签（1-5分）", "remedy": "品牌定位：明确「我是谁/帮谁/解决什么」，选择1-2个渠道持续输出", "selfTest": "请3位同行用一句话描述你的专长，答案分散=品牌定位模糊"}, {"dim": "事业链", "l2": "赚钱信念系统", "l3": "财富丰盛感水平（认为\"钱够花\"\"钱会越来越多\"的信念强度）", "risk": "内心认定「钱永远不够」「赚钱很难」，即使收入不错也焦虑（1-5分）", "remedy": "丰盛感重建：记录已拥有的资源与每月进账，用事实替代匮乏信念，练习感恩", "selfTest": "连续7天记录「钱不够」的焦虑念头，日均≥3次=财富丰盛感偏低"}, {"dim": "事业链", "l2": "赚钱信念系统", "l3": "赚钱配得感程度（认为\"自己值得赚高薪\"的相信程度）", "risk": "内心觉得自己「不配」赚更多钱，机会来时下意识退缩（1-5分）", "remedy": "配得感练习：每天写下一项自己创造的价值，把「价值」与「回报」正向关联", "selfTest": "连续7天记录「不敢要更高回报」的时刻，≥2次=赚钱配得感不足"}, {"dim": "事业链", "l2": "赚钱信念系统", "l3": "自我价值定价能力（根据自身能力合理设定服务/产品价格）", "risk": "定价过低不敢涨价，或随意定价缺乏依据（1-5分）", "remedy": "价值定价：核算成本、对标市场、明确差异化价值，设定合理价格并练习报价", "selfTest": "对比同类服务/产品价格，你的报价低于市场均值>30%=定价能力不足"}]}, {"id": "six_05", "code": "S53", "name": "洞察判断力指数", "system": "个人六", "group": "personal", "icon": "🔍", "color": "#8B5CF6", "cat": "个人六", "dims": [{"dim": "事业链", "l2": "机遇捕捉", "l3": "行业风口敏感度（能否快速发现行业新趋势、新机会、政策导向）", "risk": "对行业新趋势与政策机会反应迟钝，总在风口过后才察觉（1-5分）", "remedy": "风口雷达：每周扫描行业动态与政策信号，记录「可能出现的机会」", "selfTest": "连续4周是否捕捉到≥1个可行动的机会信号，0个=敏感度不足"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "贵人链接主动性（主动结识行业前辈、资源型人物的频率）", "risk": "从不主动链接行业前辈或资源型人物，机会圈层封闭（1-5分）", "remedy": "链接行动：每月主动约谈1位值得学习的前辈，带着具体问题请教", "selfTest": "统计近3个月主动结识的行业前辈人数，0位=链接主动性不足"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "机遇决策速度（面对机会时是果断抓住/犹豫错过/过度评估）", "risk": "面对机会反复犹豫、过度评估，常常错失窗口（1-5分）", "remedy": "决策时限：为机会设定评估截止时间，用「最大可承受损失」快速判断，果断试错", "selfTest": "回顾近半年错过的机会，因犹豫错过≥2次=决策速度偏慢"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "试错勇气与成本（是否敢于尝试新机会、接受试错成本）", "risk": "害怕试错成本，不敢尝试新机会，长期停留在舒适区（1-5分）", "remedy": "小步试错：把大机会拆成低成本试验，设定明确止损线，用最小成本验证", "selfTest": "连续7天记录「因怕损失而放弃尝试」的次数，≥2次=试错勇气不足"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "成长型思维建立", "risk": "持有固定型思维，认为能力天生不变，遇挑战就退缩（1-5分）", "remedy": "成长型思维训练：把「我不行」改为「我还不会」，记录每周学到的一项新能力", "selfTest": "连续7天记录「回避挑战」的次数，日均≥2次=固定型思维明显"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "社会认可获取方式（通过专业能力/个人品牌/行业贡献获得声望）", "risk": "缺少获得社会认可的清晰路径，成就不被看见（1-5分）", "remedy": "认可路径设计：选定「专业/品牌/贡献」一条主线，制定可积累声望的具体行动", "selfTest": "统计近3个月获得的外部认可（推荐/评价/邀约）次数，0次=认可路径未建立"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "个人品牌打造方向（明确个人标签、传播渠道、目标受众）", "risk": "没有清晰的个人品牌定位，别人说不清你的专长与标签（1-5分）", "remedy": "品牌定位：明确「我是谁/帮谁/解决什么」，选择1-2个渠道持续输出", "selfTest": "请3位同行用一句话描述你的专长，答案分散=品牌定位模糊"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "信息表达清晰度（能否准确、简洁传达自身想法与需求）", "risk": "表达含糊冗长或词不达意，对方常误解你的意思（1-5分）", "remedy": "结构化表达：用「结论先行+三点支撑」组织语言，重要沟通前先在心里打腹稿", "selfTest": "连续7天记录沟通中被要求「你到底想说什么」的次数，≥3次=表达清晰度不足"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "积极倾听质量（能否专注听对方表达、理解深层需求）", "risk": "听别人说话时分心或急于反驳，常抓不住对方真正想表达的（1-5分）", "remedy": "三层倾听练习：听事实、听情绪、听需求，回应时先复述确认再表达自己观点", "selfTest": "连续7天记录「听错对方意思」的次数，日均≥2次=倾听质量偏低"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "冲突处理方式（对抗争吵/回避冷战/理性解决/妥协退让）", "risk": "冲突时要么激烈对抗、要么回避冷战，缺少理性解决能力（1-5分）", "remedy": "冲突四步法：暂停降温→各自陈述需求→寻找共同利益→协商方案，约定不翻旧账不人身攻击", "selfTest": "连续7天记录冲突处理方式，对抗/回避占比>70%=冲突处理方式需改善"}, {"dim": "事业链", "l2": "发展阻力", "l3": "核心内心恐惧类型（害怕失败/被评价/不确定性/承担责任）", "risk": "被内在恐惧（怕失败/怕评价/怕不确定/怕担责）主导而裹足不前（1-5分）", "remedy": "恐惧拆解：写下最怕的具体后果与发生概率，用小成本试验验证，逐步脱敏", "selfTest": "连续7天记录因恐惧放弃的机会，≥2次=内在恐惧显著"}, {"dim": "事业链", "l2": "发展阻力", "l3": "人际内耗具体表现（同事竞争/上级误解/合作方矛盾等）", "risk": "长期陷入同事竞争、上级误解或合作矛盾，精力被内耗（1-5分）", "remedy": "内耗止血：识别主要内耗源，区分「可改善/可远离/需接纳」，设定边界与沟通方案", "selfTest": "连续7天记录内耗事件与时长，日均>1小时=人际内耗严重"}, {"dim": "事业链", "l2": "发展阻力", "l3": "关键能力短板清单（影响事业发展的技能、经验、资源缺口）", "risk": "清楚制约发展的能力短板却一直不补，成为事业瓶颈（1-5分）", "remedy": "短板补齐：列出3项关键短板，按影响力排序，制定学习与资源获取计划", "selfTest": "能否说出当前最大的1项能力短板及补齐计划，说不出=短板认知模糊"}]}, {"id": "six_06", "code": "S54", "name": "社会影响力指数", "system": "个人六", "group": "personal", "icon": "🌐", "color": "#3B82F6", "cat": "个人六", "dims": [{"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "专利、版权、商标、商业秘密的识别与提炼", "risk": "有原创成果却不懂得识别与保护知识产权，价值流失（1-5分）", "remedy": "IP识别：梳理已有的专利/版权/商标/商业秘密，评估价值并建立保护清单", "selfTest": "能否列出自己拥有的至少1项可保护知识产权，列不出=IP识别缺位"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "AI与数字化创作工具的应用与贡献证据保留", "risk": "使用AI/数字工具创作却未保留贡献证据，确权困难（1-5分）", "remedy": "证据留存：保存创作过程记录、版本迭代与贡献说明，明确人机协作中的人类贡献", "selfTest": "检查最近一次AI辅助创作，是否留有过程证据，无=确权证据缺失"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "个人/企业IP打造与内容矩阵建设", "risk": "缺少系统的IP与内容布局，价值无法沉淀和传播（1-5分）", "remedy": "IP矩阵：确定核心IP定位，规划内容形式与发布渠道，持续沉淀", "selfTest": "统计近一个月公开发布的内容数量，0条=IP建设缺位"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "无形资产确权：注册与保护意识建立", "risk": "对无形资产「不注册、不保护」，被侵权才追悔（1-5分）", "remedy": "确权行动：对核心无形资产进行注册登记，建立监测与维权预案", "selfTest": "能否说出一项已完成注册确权的资产，说不出=确权意识不足"}, {"dim": "事业链", "l2": "生态链接与流通变现", "l3": "智能合约自动触发收益分配", "risk": "收益分配靠人工核算，效率低且易生纠纷（1-5分）", "remedy": "分配机制：设计清晰的收益分配规则，评估自动化执行工具，确保透明可追溯", "selfTest": "能否说清某项收益的分配规则与执行方式，说不清=分配机制不透明"}, {"dim": "事业链", "l2": "生态链接与流通变现", "l3": "全球化数字生态中的高效流转", "risk": "局限于本地或单一渠道，价值无法高效流转到更大市场（1-5分）", "remedy": "渠道拓展：了解数字化跨境/跨渠道流转方式，在合规前提下拓展价值流通范围", "selfTest": "统计价值触达的渠道/市场数量，仅1个=流转范围受限"}, {"dim": "事业链", "l2": "生态链接与流通变现", "l3": "睡后收入实现机制", "risk": "收入完全依赖主动劳动，停止工作就断收入（1-5分）", "remedy": "被动收入设计：构建可复用的资产/产品/内容，逐步形成不依赖工时的收入来源", "selfTest": "统计非工时收入占比，0%=尚未建立睡后收入机制"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "自然节律同步度：作息顺应日出日落、四季变化", "risk": "作息长期昼夜颠倒、违背自然节律，身体与精神状态紊乱（1-5分）", "remedy": "节律回归：逐步提前入睡、早起见光，按季节调整作息与活动强度", "selfTest": "连续7天记录入睡时间与日出时间的间隔，长期日出后>2小时才起=节律不同步"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "自然疗愈依赖度：主动寻求山水、植物、阳光修复", "risk": "缺少与自然的连接，压力时不会借助自然环境恢复（1-5分）", "remedy": "自然疗愈习惯：每周安排一次户外自然接触（散步/园艺/晒太阳），记录身心变化", "selfTest": "统计近一个月主动接触自然的次数，0次=自然疗愈缺位"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "环境感知敏锐度：对天气、气压、温度的生理感应", "risk": "对环境变化迟钝，天气或气压变化引发身体不适却不知原因（1-5分）", "remedy": "环境觉察：记录身体状态与天气/气压的关联，提前做好应对（保暖/补水/休息）", "selfTest": "连续7天记录身体不适与环境变化的对应，能识别≥1种规律=觉察建立，全无察觉=敏锐度低"}, {"dim": "关键关系链", "l2": "关系维护与回馈", "l3": "主动联系固定频率（每周/每月与重要他人主动互动的次数）", "risk": "长期被动等待联系，重要关系逐渐疏远却不易察觉（1-5分）", "remedy": "联系节律：为5位重要他人设最低联系频率（周/月），用日历提醒固定互动", "selfTest": "统计近1个月主动联系重要他人的次数，≤1次=主动维护不足"}, {"dim": "关键关系链", "l2": "关系维护与回馈", "l3": "重要时刻关注程度（记住并参与对方生日、纪念日等节点）", "risk": "常忘记重要他人的关键节点，对方感到被忽视而关系降温（1-5分）", "remedy": "节点台账：建立重要日期清单并提前3天提醒，用简短祝福或陪伴确认在意", "selfTest": "近3个月是否漏掉≥2位重要他人的关键节点，是=重要时刻关注不足"}, {"dim": "关键关系链", "l2": "关系维护与回馈", "l3": "感恩回馈具体方式（用语言感谢/行动回报/物质回馈等）", "risk": "心里感激却少有具体表达，长此以往对方难感知被珍视（1-5分）", "remedy": "感恩三选一：每次受助后用「具体语言+一次行动+小回馈」任一方式明确回应", "selfTest": "近1个月是否≥3次只道谢无具体回馈，是=感恩表达偏笼统"}]}];
+</script>
+<!--ADV_PERSONAL6DATA_END-->
+<!--ADV_SIXSYS_START-->
+<script id="advSixSystemKernel">(function(){
+  if(window.__FHES_SKINNY_ADV_DONE) return; window.__FHES_SKINNY_ADV_DONE=true;
+  /* __FHES_SKINNY_ADV_KERNEL_V1__ 本地评分内核已物理剥离；评分权威唯一走模型云 */
+  var ALGO='FHES_SIX_SYSTEM/v1';
+  function midOf(){try{if(typeof window.selfMid==='function')return window.selfMid()||'me'}catch(e){}return 'me'}
+  function shell(system,mid,model,reason){
+    return {mid:mid||'me',system:system||'all',algo:ALGO,ts:Date.now(),model:model||'A',
+      systems:{},fused:null,any:false,__blocked:true,__reason:reason,
+      disclaimer:'本结果仅供参考，不构成医疗诊断或疗效承诺',hotline:'如有不适请及时就医'};
+  }
+  function diag(system,mid,model){
+    mid=mid||midOf();system=system||'all';model=model||'A';
+    try{
+      var g=(typeof window.__FHES_SCORE_GATE==='function')?window.__FHES_SCORE_GATE:null;
+      if(g){
+        var gr=g(system,mid,model);
+        if(gr&&gr.blocked)return gr.shell||shell(system,mid,model,gr.reason||'degraded');
+        if(gr&&gr.ok&&gr.data)return gr.data;
+      }
+    }catch(e){}
+    return shell(system,mid,model,'degraded');
+  }
+  window.__advSixSysApi={diag:diag,algo:ALGO,skinny:true};
+})();</script>
+<!--ADV_SIXSYS_END-->
+<script>
+window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭和谐指数", "system": "家庭六", "group": "family", "icon": "🏠", "color": "#2D8B6F", "cat": "家庭六", "dims": [{"dim": "家庭链", "l2": "家庭决策机制", "l3": "决策方式选择（家长独裁/夫妻协商/全员投票/孩子参与）", "risk": "家庭重大事项由一人独裁拍板、其他成员没有表达机会（1-5分）", "remedy": "家庭会议机制导入：设立每周/每月固定家庭会议，重大决策采用「提案-讨论-表决」三步，关键人主持但每人有一票发声权", "selfTest": "列出最近3次重大决策由谁拍板②其他成员是否表达过异议③属于独裁/协商/投票中的哪种；独裁≥2次=决策方式失衡"}, {"dim": "家庭链", "l2": "家庭决策机制", "l3": "决策公平性水平（是否兼顾老人、夫妻、孩子的不同需求）", "risk": "家庭决策长期偏向某一方需求，老人或孩子的诉求被系统性忽略（1-5分）", "remedy": "需求平衡轮盘：绘制「老人-夫妻-孩子」需求清单，每次决策前逐一核对是否兼顾各方，轮值优先考虑被忽略方", "selfTest": "列出最近5次决策的受益方统计，若某一方0次受益=公平性失衡"}, {"dim": "家庭链", "l2": "家庭决策机制", "l3": "决策效率表现（从提出问题到做出决定的平均时长）", "risk": "家庭事务议而不决，一个问题反复讨论数周仍无法拍板（1-5分）", "remedy": "决策时限设定：按事项分级设置决策时限（小事3天/大事2周），到期必须表决，引入「默认方案」避免无限拖延", "selfTest": "连续记录5次家庭决策从提出到确定的天数，平均>14天=决策效率偏低"}, {"dim": "家庭链", "l2": "家庭决策机制", "l3": "决策执行力度（做出决定后是否能全员配合、有效落地）", "risk": "家庭决议作出后执行落空，成员各做各的、缺乏跟进（1-5分）", "remedy": "决议闭环管理：每次家庭会议形成书面纪要，明确责任人/完成时间/验收标准，下次会议首项复盘执行情况", "selfTest": "抽查最近3次决议的完成率，完成率<50%=执行力不足"}, {"dim": "家庭链", "l2": "情感流动", "l3": "情绪表达自由度（允许家庭成员表达喜、怒、哀、惧等情绪）", "risk": "家庭中表达愤怒、委屈等负面情绪会被批评或冷处理，成员习惯隐忍（1-5分）", "remedy": "情绪合法化练习：家庭公约明确「所有情绪都有表达权」，设置每周一次「不评判倾听时间」，只听不劝", "selfTest": "连续7天记录情绪表达次数与被回应方式，表达后遭批评≥3次=情绪表达受阻"}, {"dim": "家庭链", "l2": "情感流动", "l3": "家庭安全感水平（成员是否感到被接纳、被信任、无指责）", "risk": "家庭成员相互指责、贬低，做错事时第一反应是追责而非支持（1-5分）", "remedy": "安全氛围重建：用「描述行为+表达感受+提出需求」替代指责，设置「犯错免责日」练习无条件接纳", "selfTest": "连续7天记录睡前情绪(1-5分)与当日冲突次数，日均分<3或冲突≥3次=安全感偏低"}, {"dim": "家庭链", "l2": "情感流动", "l3": "肢体情感互动频率（日常拥抱、亲吻、拍肩等肢体语言次数）", "risk": "家庭成员间长期缺乏拥抱、拍肩等肢体接触，情感表达仅靠语言或完全缺失（1-5分）", "remedy": "肢体连接微习惯：建立每日出门拥抱、回家问候的仪式，从低频低强度开始逐步增加", "selfTest": "连续7天记录拥抱/拍肩次数，日均<1次=肢体情感互动不足"}, {"dim": "家庭链", "l2": "情感流动", "l3": "冷战冲突出现频率（家庭成员间发生冷战的次数与持续时长）", "risk": "家庭成员发生冲突后长期冷战、互不搭理，冷战持续数天甚至数周（1-5分）", "remedy": "冷战熔断机制：约定「冷战不超过24小时」的家庭规则，超时由第三方成员或家庭会议介入调解", "selfTest": "连续7天记录冷战次数与持续时长，单次冷战>3天=冲突修复能力不足"}, {"dim": "家庭链", "l2": "情感流动", "l3": "无标准答案接纳度（放下对错评判、信任个人感受优先）", "risk": "家庭成员习惯用对错评判彼此感受，例如「这有什么好难过的」否定对方情绪（1-5分）", "remedy": "感受优先练习：将「你不该这样想」替换为「我听到你很难过」，练习接纳感受不分对错", "selfTest": "连续7天记录否定性回应次数，日均≥2次=接纳度偏低"}, {"dim": "家族链", "l2": "归属与序位", "l3": "长幼尊重实际表现（日常对长辈的问候、听从、照顾程度）", "risk": "日常对长辈缺乏基本问候与照顾，或表面顺从而内心轻视（1-5分）", "remedy": "尊长行动清单：设定固定问候频率与具体照顾行为（电话/探望/协助），把尊重落实到行动", "selfTest": "连续7天记录对长辈的问候/照顾次数，日均0次=尊长实践缺位"}, {"dim": "家族链", "l2": "归属与序位", "l3": "自身家族角色定位（清晰自己在家族中的身份与责任）", "risk": "说不清自己在家族中的身份和责任，处于「局外人」或被动角色（1-5分）", "remedy": "角色澄清叙事：绘制家族结构图并标注自己的位置与责任，与长辈核对期待形成共识", "selfTest": "能否用3句话说明「我在家族里是谁、负责什么、独特价值是什么」，答不出=定位模糊"}, {"dim": "家族链", "l2": "归属与序位", "l3": "家族责任承担平衡（避免过度承担/逃避自身应尽的家族责任）", "risk": "家族责任要么过度承担被消耗、要么完全逃避置身事外（1-5分）", "remedy": "责任边界梳理：列出当前承担的家族责任，区分「我的/他人的/共同的」，把过度承担的交还", "selfTest": "若个人承担项>家族事务60%或=0，均为承担失衡"}, {"dim": "家族链", "l2": "归属与序位", "l3": "家族归属感强度（是否感到自己是家族重要成员、被接纳）", "risk": "对家族缺乏归属感，觉得「我不属于这里」或不被接纳（1-5分）", "remedy": "归属体验强化：参与家族共同活动与仪式，建立至少1个稳定的家族连接对象，积累正向经验", "selfTest": "连续7天记录「感到属于这个家」的时刻，日均0次=归属感偏低"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族信息共享效率（家族内重要信息传递的速度与准确性）", "risk": "家族重要信息（婚丧、疾病、机会）传递滞后或失真，成员间信息孤岛严重（1-5分）", "remedy": "家族信息中枢：建立家族群/公告板统一发布重要信息，指定信息联络人定期同步", "selfTest": "向3位家族成员询问同一条重要信息，若答案不一致或无人知晓=共享效率低"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族应急物质支持（成员遇到困难时家族提供物质帮助的力度）", "risk": "成员遇到困难时家族缺乏实际物质支持机制，求助无门（1-5分）", "remedy": "互助预案建立：设立家族应急基金或互助约定，明确困难情形下的支持流程与额度", "selfTest": "设想「突发疾病需5万元」情境，能否说出明确求助对象与支持方式；说不出=支持缺位"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族人脉资源整合（家族内不同领域人脉的互相介绍与链接）", "risk": "家族成员各有人脉资源却互不链接，资源闲置浪费（1-5分）", "remedy": "家族资源地图：绘制成员职业/人脉资源清单，建立需求-资源对接机制定期撮合", "selfTest": "近半年家族内是否发生过人脉引荐并产生实际帮助，0次=资源整合不足"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族互助规则公平性（避免资源集中在少数人、确保互助平等）", "risk": "家族资源长期集中在少数人手中，互助分配不公平引发不满（1-5分）", "remedy": "互助规则透明化：制定公开的资源分配规则与优先级，定期公示，给弱势成员倾斜通道", "selfTest": "统计近1年互助资源流向，若同一家庭/个人占比>60%=分配失衡"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "阴影转化行动力（把阴影变成优势、边界、保护力）", "risk": "家族中的矛盾、秘密、创伤被长期回避，形成无法触碰的阴影（1-5分）", "remedy": "阴影转化引导：在安全环境下命名家族阴影，区分「过去的事」与「现在的选择」，把创伤转化为边界意识", "selfTest": "能否说出家族中「不能提的话题」及其对当下行为的影响；完全回避=阴影未处理"}]}, {"id": "six_10", "code": "S38", "name": "家庭活力指数", "system": "家庭六", "group": "family", "icon": "🌱", "color": "#16A34A", "cat": "家庭六", "dims": [{"dim": "身体能量链", "l2": "生理机能", "l3": "睡眠质量指标（入睡时长/深度睡眠占比/夜间醒来次数）", "risk": "入睡超过30分钟、夜间醒来≥2次或深度睡眠不足，白天疲惫（1-5分）", "remedy": "睡眠卫生优化：固定作息时间、睡前1小时远离屏幕、营造黑暗安静环境，建立睡前放松仪式", "selfTest": "连续7天记录入睡时长与夜醒次数，入睡>30分钟或夜醒≥2次≥3天=睡眠质量偏低"}, {"dim": "身体能量链", "l2": "生理机能", "l3": "饮食结构均衡度（主食/蛋白质/蔬菜/水果的搭配比例）", "risk": "饮食结构单一，长期以外卖/高糖高油为主，蔬果蛋白质摄入不足（1-5分）", "remedy": "餐盘均衡法：每餐按「半盘蔬菜+四分之一蛋白质+四分之一主食」搭配，逐步替换不健康选项", "selfTest": "连续7天记录每日蔬果摄入，日均蔬菜<300g或几乎无水果=饮食结构失衡"}, {"dim": "身体能量链", "l2": "生理机能", "l3": "免疫力表现（近一年感冒发烧次数/恢复时长）", "risk": "近一年反复感冒发烧、恢复缓慢，免疫力明显偏低（1-5分）", "remedy": "免疫支持计划：保证睡眠、规律运动、均衡营养，减少熬夜与压力，必要时体检", "selfTest": "统计近12个月感冒发烧次数，≥4次或单次恢复>10天=免疫力偏低"}, {"dim": "身体能量链", "l2": "生理机能", "l3": "每日精力曲线（上午/下午/夜间的精力峰值与低谷时段）", "risk": "精力曲线紊乱，长期在不适合自己的时段硬撑高效工作（1-5分）", "remedy": "精力节奏对齐：记录一周精力曲线，把高认知任务放到峰值时段，低谷时段安排机械性工作或小憩", "selfTest": "连续7天每2小时给精力打分，找出峰值与低谷，长期逆峰值安排工作=精力管理失衡"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "核心能量来源类型（独处充电/社交充电/自然环境充电）", "risk": "不清楚自己的充电方式，长期用错方法导致越休息越累（1-5分）", "remedy": "充电方式识别：分别尝试独处、社交、自然接触后的精力变化，找到高效恢复方式并固定下来", "selfTest": "记录三种充电方式后2小时的精力评分，最有效方式提升<1分=尚未找到有效充电途径"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "主要能量消耗源清单（特定的人/事务/环境带来的消耗）", "risk": "长期被特定的人、事务或环境消耗能量却从未识别与处理（1-5分）", "remedy": "消耗源清单：列出消耗最大的人/事/环境，逐一评估「改变/远离/接纳」，减少无效消耗", "selfTest": "连续7天记录精力骤降的时刻与诱因，能明确说出≥2个主要消耗源=识别清晰，说不出=消耗源盲目"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "每日精力分配比例（工作/生活/休息的时间与精力占比）", "risk": "精力过度倾斜工作或琐事，休息与家庭时间被严重挤压（1-5分）", "remedy": "精力预算表：按「工作/家庭/自我/休息」设定理想比例并逐周对齐，为关键项设最低保障", "selfTest": "连续7天记录时间分配，某一项占比>70%或休息<10%=精力分配失衡"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "快速能量恢复方法（10分钟内可生效的回血方式）", "risk": "疲劳时缺乏快速恢复手段，只能硬扛或靠咖啡因透支（1-5分）", "remedy": "微恢复工具箱：准备3个10分钟内可执行的恢复方法（深呼吸/短走/冷水洗脸），疲惫时立即使用", "selfTest": "连续7天在精力低谷时使用微恢复方法，恢复后精力提升<1分=方法无效需调整"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "画面能量敏感度（不同意象带来的冷热、轻重、明暗体感）", "risk": "对意象、环境的身心反应迟钝，缺少自我觉察的身体信号（1-5分）", "remedy": "体感觉察练习：观察不同画面/环境时身体的冷热轻重反应，记录并与情绪变化对照", "selfTest": "连续7天记录意象体感，若始终「没感觉」=身体觉察力偏弱"}, {"dim": "家庭链", "l2": "家居环境与维护", "l3": "日常整洁度水平（家庭环境整体干净/杂乱/局部整洁）", "risk": "家中长期杂物堆积、卫生死角多，居住环境杂乱影响心情（1-5分）", "remedy": "分区渐进整理：按「每天10分钟清理一个区域」推进，先处理高频活动区，建立随手归位习惯", "selfTest": "连续7天每日拍照记录同一角落，杂乱度无改善或反弹=整理习惯未建立"}, {"dim": "家庭链", "l2": "家居环境与维护", "l3": "居住舒适度设计（温度、光线、家具布局是否符合成员需求）", "risk": "家中光线昏暗、温度不适或家具布局不便，成员长期将就（1-5分）", "remedy": "舒适微调计划：按成员需求调整照明色温、座椅高度、动线布局，优先改造使用频率最高的空间", "selfTest": "请每位成员对常待区域舒适度打分(1-5)，均分<3=居住舒适度偏低"}, {"dim": "家庭链", "l2": "家居环境与维护", "l3": "环境维护固定习惯（每日简单整理/每周大扫除/按需清洁）", "risk": "家务无固定分工与节奏，靠临时突击、相互推诿（1-5分）", "remedy": "家务排班表：制定每日/每周清洁清单并明确责任人，用打卡方式固化习惯", "selfTest": "连续14天核对家务计划完成率，<60%=维护习惯未建立"}, {"dim": "家庭链", "l2": "家居环境与维护", "l3": "空间功能分区合理性（休息区、工作区、亲子区是否明确）", "risk": "工作、休息、亲子活动空间混杂，互相干扰、难以专注或放松（1-5分）", "remedy": "功能分区规划：用家具/隔断划分休息区、工作区、亲子区，明确各区使用规则", "selfTest": "记录一周内因空间混杂导致的干扰次数，日均≥2次=分区不合理"}, {"dim": "家庭链", "l2": "家庭仪式与传统", "l3": "固定家庭活动清单（每周家庭聚餐/每月家庭旅行/节日庆祝）", "risk": "家庭成员缺少固定共处活动，各忙各的、团聚频率极低（1-5分）", "remedy": "家庭仪式日历：约定每周一次共餐、每月一次共同活动，写入家庭日历并轮流策划", "selfTest": "统计近一个月共同活动次数，<2次=家庭仪式感不足"}, {"dim": "家庭链", "l2": "家庭仪式与传统", "l3": "重要纪念活动形式（生日、结婚纪念日的庆祝方式）", "risk": "生日、纪念日等重要节点被忽略或敷衍，成员感到不被重视（1-5分）", "remedy": "纪念清单前置：提前一个月记录家庭成员重要日期，设定庆祝方式与分工，避免临时遗忘", "selfTest": "回顾近半年重要日期，遗漏或敷衍≥2次=纪念活动缺位"}, {"dim": "家庭链", "l2": "家庭仪式与传统", "l3": "家庭仪式创新能力（随成员成长更新仪式内容、形式）", "risk": "家庭仪式长期一成不变、流于形式，成员逐渐失去参与热情（1-5分）", "remedy": "仪式迭代机制：每季征求成员意见更新仪式内容，让不同年龄段成员参与策划", "selfTest": "询问家庭成员对现有仪式的期待度，多数「可有可无」=仪式需创新"}, {"dim": "家庭链", "l2": "家庭仪式与传统", "l3": "家族文化传承方式（通过故事、物件、习惯传递家风）", "risk": "家族故事、家风、老物件无人讲述，年轻一代对家族文化陌生（1-5分）", "remedy": "家风叙事工程：整理3-5个家族故事与代表物件，定期在聚会中讲述并传给晚辈", "selfTest": "请晚辈复述一个家族故事或家风，说不出=文化传承断裂"}, {"dim": "家庭链", "l2": "家庭仪式与传统", "l3": "投射一致性水平（不同意象投射出的内在模式是否稳定）", "risk": "在不同情境下对家庭的描述自相矛盾，反映内在家庭模式不稳定（1-5分）", "remedy": "家庭叙事梳理：用文字写下对家庭的典型印象，与家人核对，识别并整合矛盾认知", "selfTest": "连续3次记录对同一家庭场景的感受，差异大=内在投射不一致"}]}, {"id": "six_11", "code": "S39", "name": "代际传承指数", "system": "家庭六", "group": "family", "icon": "🌳", "color": "#65A30D", "cat": "家庭六", "dims": [{"dim": "家族链", "l2": "家族历史认知", "l3": "祖辈核心故事储备（了解祖辈奋斗、牺牲、成就的关键故事）", "risk": "说不出祖辈的关键奋斗或成就故事，家族记忆断层（1-5分）", "remedy": "家族口述史：安排一次与长辈的深谈，记录3个祖辈关键故事并整理成文", "selfTest": "能否完整讲述至少1个祖辈故事（含时间、事件、意义），讲不出=历史储备不足"}, {"dim": "家族链", "l2": "家族历史认知", "l3": "家族迁徙脉络清晰度（清楚家族发源地、迁徙路线、定居原因）", "risk": "不清楚家族从何而来、为何定居此地，缺乏根源感（1-5分）", "remedy": "家族地图绘制：向长辈询问发源地、迁徙节点与原因，画出家族迁徙路线图", "selfTest": "能否说清家族发源地与至少1次迁徙原因，答不出=脉络模糊"}, {"dim": "家族链", "l2": "家族历史认知", "l3": "家族荣耀事件记忆（记住家族历史上的荣誉、成就、榜样人物）", "risk": "不知道家族中的榜样人物与荣耀事件，缺少可效仿的家族精神（1-5分）", "remedy": "榜样档案建立：收集家族中的正面榜样事迹，提炼其品质作为可传承的精神资产", "selfTest": "能否说出1位家族榜样及其值得学习的品质，说不出=荣耀记忆缺位"}, {"dim": "家族链", "l2": "家族历史认知", "l3": "家族遗憾事件认知（了解家族历史上的错过、失败、创伤事件）", "risk": "家族历史中的失败、创伤被完全回避，导致同类模式反复上演（1-5分）", "remedy": "遗憾事件梳理：在安全对话中了解家族重大遗憾，提炼教训以避免重复", "selfTest": "能否说出家族中「反复出现的问题」及其历史根源，说不清=遗憾未被认知"}, {"dim": "家族链", "l2": "代际创伤", "l3": "家族暴力模式传递（语言暴力/肢体暴力是否跨代重复）", "risk": "家族中语言或肢体暴力代代相传，当前家庭仍在重复相同模式（1-5分）", "remedy": "暴力模式阻断：识别触发场景，学习非暴力沟通，必要时寻求专业帮助切断传递链", "selfTest": "连续7天记录家庭中高压/贬低/肢体冲突次数，≥2次=暴力模式仍在传递"}, {"dim": "家族链", "l2": "代际创伤", "l3": "贫穷思维影响程度（是否受祖辈\"缺钱\"\"不敢花钱\"思维限制）", "risk": "受「钱不够、不敢花」的匮乏思维支配，即使收入改善仍过度节俭或焦虑（1-5分）", "remedy": "财富信念重构：识别「匮乏语言」，用「资源充足、合理支配」替代，练习适度消费", "selfTest": "记录一周内因「怕花钱」放弃的合理需求次数，≥3次=贫穷思维显著"}, {"dim": "家族链", "l2": "代际创伤", "l3": "情感忽视代际表现（是否延续祖辈\"不表达情感\"\"忽视需求\"模式）", "risk": "家族中情感长期被忽视，家庭成员不会表达也羞于表达情感（1-5分）", "remedy": "情感表达训练：每天用一句话表达感谢或关心，从低难度开始打破情感沉默", "selfTest": "连续7天记录主动情感表达次数，日均<1次=情感忽视模式持续"}, {"dim": "家族链", "l2": "代际创伤", "l3": "成瘾行为传递情况（家族内是否有烟酒、赌博等成瘾行为跨代）", "risk": "家族中存在烟酒、赌博等成瘾行为并在代际间传递（1-5分）", "remedy": "成瘾风险隔离：识别家族成瘾模式，建立个人边界与替代行为，必要时专业介入", "selfTest": "自查是否存在与家族长辈相同的成瘾行为，存在且难以自控=传递风险高"}, {"dim": "家族链", "l2": "财富剧本", "l3": "核心金钱信念类型（认为\"钱是辛苦来的\"\"钱是流动的\"等）", "risk": "持有「钱来得太辛苦」「有钱是坏事」等限制性的金钱信念（1-5分）", "remedy": "金钱信念盘点：写下对钱的3个核心信念，逐一寻找反例，替换为更积极的叙事", "selfTest": "回忆最近3次赚钱机会，是否因「不配得/太辛苦」而放弃，≥2次=信念受限"}, {"dim": "家族链", "l2": "财富剧本", "l3": "消费模式家族影响（是否延续祖辈节省/挥霍/理性的消费习惯）", "risk": "不自觉延续家族的过度节省或冲动消费模式，财务失衡（1-5分）", "remedy": "消费模式审计：记录一个月开支，识别来自家族的惯性消费，建立预算分级", "selfTest": "对比近3个月开支结构，若严重偏向「囤积」或「冲动」一端=消费模式失衡"}, {"dim": "家族链", "l2": "财富剧本", "l3": "财富风险态度（继承祖辈保守规避风险/敢于冒险的态度）", "risk": "财富风险态度极端保守或盲目冒险，与自身实际状况不匹配（1-5分）", "remedy": "风险态度校准：区分「保守」与「逃避」、「冒险」与「贪婪」，按目标设定风险区间", "selfTest": "回顾近1年重大财务决策，是否因过度保守错失机会或因冒进受损，≥2次=态度失衡"}, {"dim": "家族链", "l2": "财富剧本", "l3": "财富传承观念（认为应留钱给后代/留能力给后代/不留财富）", "risk": "对财富传承缺乏清晰观念，或家族传承观造成代际矛盾（1-5分）", "remedy": "传承观对话：与家人讨论「留钱/留能力/不留」的取向，明确共识与分配原则", "selfTest": "能否说明自己的财富传承取向及理由，含糊或与家人严重冲突=传承观未理清"}, {"dim": "家族链", "l2": "家风与传承", "l3": "核心精神资产清单（诚信、勤奋、善良等家族核心美德）", "risk": "说不出家族的核心精神资产，缺少可依托的价值根基（1-5分）", "remedy": "家风提炼：归纳家族中被反复强调的3-5个美德，写下具体行为表现", "selfTest": "能否列举家族核心美德并各配1个真实事例，列举不出=精神资产模糊"}, {"dim": "家族链", "l2": "家风与传承", "l3": "家族荣誉感强度（成员是否以家族身份为荣、维护家族声誉）", "risk": "对家族缺乏荣誉感，甚至羞于提及家族身份（1-5分）", "remedy": "荣誉感培育：了解家族正面事迹，参与家族公益活动，建立积极身份认同", "selfTest": "连续7天记录「以家族为荣」的时刻，0次=荣誉感偏低"}, {"dim": "家族链", "l2": "家风与传承", "l3": "家族规矩礼仪执行（日常遵循的长幼有序、待客礼仪等）", "risk": "家族礼仪规矩被完全抛弃，或僵化执行引发冲突（1-5分）", "remedy": "礼仪现代化：保留体现尊重的核心礼仪，摒弃过时形式，全家共识后执行", "selfTest": "观察一次家族聚会，若基本礼节缺失或冲突频发=礼仪执行失衡"}, {"dim": "家族链", "l2": "家风与传承", "l3": "家族文化符号传承（家训、家族徽章、特定物件的传递）", "risk": "家训、家族信物等文化符号无人知晓或失传（1-5分）", "remedy": "符号激活：找出家族中的家训/信物/老照片，赋予当代意义并展示传承", "selfTest": "能否说出家族的文化符号及其含义，说不出=符号传承断裂"}, {"dim": "家族链", "l2": "祖茔文化与环境", "l3": "祖茔日常维护频率（定期清理杂草、修补破损的周期）", "risk": "祖茔长期无人打理、杂草丛生或破损，疏于维护（1-5分）", "remedy": "维护排班：制定祖茔定期清理与修补计划，明确责任人与时间节点", "selfTest": "查看最近一次维护时间，超过1年无维护=维护缺位"}, {"dim": "家族链", "l2": "祖茔文化与环境", "l3": "祖茔环境安全程度（是否易受洪水、滑坡、人为破坏）", "risk": "祖茔存在洪水、滑坡或人为破坏等安全隐患未处理（1-5分）", "remedy": "安全排查：实地评估祖茔周边环境风险，必要时加固或协商保护措施", "selfTest": "列出祖茔面临的主要环境风险，若≥1项无应对方案=安全隐患未处理"}, {"dim": "家族链", "l2": "祖茔文化与环境", "l3": "祭拜仪式固定流程（清明、冬至等节日的祭拜步骤与规矩）", "risk": "祭拜仪式流程混乱、时断时续，或形式化走过场（1-5分）", "remedy": "仪式规范化：整理祭拜流程与意义，让晚辈理解并参与，兼顾安全与环保", "selfTest": "询问晚辈是否清楚祭拜流程与含义，多数不清楚=仪式传承不足"}, {"dim": "家族链", "l2": "祖茔文化与环境", "l3": "祖茔文化记忆传递（向晚辈讲解祖茔历史、祖辈故事的频率）", "risk": "祖茔相关历史与祖辈故事不再向晚辈传递，记忆逐渐消失（1-5分）", "remedy": "记忆传承：在祭拜时讲述祖辈故事与家族来历，建立固定的代际讲述环节", "selfTest": "能否说出祖茔所葬祖辈的关键故事，说不出=文化记忆断裂"}, {"dim": "家族链", "l2": "祖茔文化与环境", "l3": "祖茔风水选址分析（地形地势、方位朝向是否符合风水原则）", "risk": "祖茔选址存在风水疑虑（如地势低洼、朝向不佳），家族长期不安（1-5分）", "remedy": "客观评估：结合传统风水原则与实际环境，咨询专业人士后理性判断，避免迷信化", "selfTest": "记录祖茔选址的主要特征与家族相关顾虑，若有未解释的困扰=需客观评估"}, {"dim": "家族链", "l2": "祖茔文化与环境", "l3": "祖茔周边环境风水（是否有冲煞、是否藏风聚气的判断）", "risk": "家族对祖茔周边环境（道路冲射、建筑压制等）存在长期顾虑（1-5分）", "remedy": "环境改善：在不违背公序良俗前提下做景观调整，重点化解实际心理与环境压力", "selfTest": "列出家族对祖茔环境的主要顾虑，若长期悬而未决=环境心理负担未处理"}, {"dim": "家族链", "l2": "祖茔文化与环境", "l3": "祖茔布局风水细节（墓体、墓碑、植被的风水寓意与调整）", "risk": "祖茔墓体、墓碑、植被布局年久失修或引发家族争议（1-5分）", "remedy": "布局整理：按家族共识整理墓区布局与植被，兼顾整洁、安全与文化寓意", "selfTest": "实地查看墓区整洁度与破损情况，破损未修或争议未解=布局需整理"}, {"dim": "家族链", "l2": "祖茔文化与环境", "l3": "风水维护禁忌遵循（避免破坏风水的行为，如随意动土）", "risk": "存在随意动土、破坏植被等行为，与家族文化禁忌冲突引发矛盾（1-5分）", "remedy": "禁忌共识：梳理家族在祖茔维护上的文化禁忌，形成共识并告知相关成员", "selfTest": "回顾近1年是否存在引发家族争议的动土/改建行为，存在=禁忌共识缺位"}]}, {"id": "six_12", "code": "S40", "name": "家庭决策力指数", "system": "家庭六", "group": "family", "icon": "🧭", "color": "#0D9488", "cat": "家庭六", "dims": [{"dim": "家庭链", "l2": "家庭决策机制", "l3": "决策方式选择（家长独裁/夫妻协商/全员投票/孩子参与）", "risk": "家庭重大事项由一人独裁拍板、其他成员没有表达机会（1-5分）", "remedy": "家庭会议机制导入：设立每周/每月固定家庭会议，重大决策采用「提案-讨论-表决」三步，关键人主持但每人有一票发声权", "selfTest": "列出最近3次重大决策由谁拍板②其他成员是否表达过异议③属于独裁/协商/投票中的哪种；独裁≥2次=决策方式失衡"}, {"dim": "家庭链", "l2": "家庭决策机制", "l3": "决策公平性水平（是否兼顾老人、夫妻、孩子的不同需求）", "risk": "家庭决策长期偏向某一方需求，老人或孩子的诉求被系统性忽略（1-5分）", "remedy": "需求平衡轮盘：绘制「老人-夫妻-孩子」需求清单，每次决策前逐一核对是否兼顾各方，轮值优先考虑被忽略方", "selfTest": "列出最近5次决策的受益方统计，若某一方0次受益=公平性失衡"}, {"dim": "家庭链", "l2": "家庭决策机制", "l3": "决策效率表现（从提出问题到做出决定的平均时长）", "risk": "家庭事务议而不决，一个问题反复讨论数周仍无法拍板（1-5分）", "remedy": "决策时限设定：按事项分级设置决策时限（小事3天/大事2周），到期必须表决，引入「默认方案」避免无限拖延", "selfTest": "连续记录5次家庭决策从提出到确定的天数，平均>14天=决策效率偏低"}, {"dim": "家庭链", "l2": "家庭决策机制", "l3": "决策执行力度（做出决定后是否能全员配合、有效落地）", "risk": "家庭决议作出后执行落空，成员各做各的、缺乏跟进（1-5分）", "remedy": "决议闭环管理：每次家庭会议形成书面纪要，明确责任人/完成时间/验收标准，下次会议首项复盘执行情况", "selfTest": "抽查最近3次决议的完成率，完成率<50%=执行力不足"}, {"dim": "家庭链", "l2": "夫妻能量场", "l3": "亲密关系指数（肢体亲密频率、情感表达频率、性亲密质量）", "risk": "夫妻间长期缺乏亲密接触与情感表达，关系趋于室友化（1-5分）", "remedy": "亲密重建练习：设定每日情感问候与每周独处时间，从非性亲密的小动作开始恢复连接", "selfTest": "连续7天记录夫妻间主动亲密互动次数，日均<1次=亲密关系偏低"}, {"dim": "家庭链", "l2": "夫妻能量场", "l3": "事业支持力度（对对方职业发展的鼓励、帮助、资源支持）", "risk": "夫妻对彼此事业缺乏支持，甚至拆台、泼冷水、争夺资源（1-5分）", "remedy": "事业支持约定：明确「互为第一支持者」原则，定期询问对方事业进展并提供具体帮助", "selfTest": "询问配偶近一个月是否获得对方的事业支持，回答否=支持力度不足"}, {"dim": "家庭链", "l2": "夫妻能量场", "l3": "情绪支持水平（对方遇到情绪问题时的陪伴、理解、疏导程度）", "risk": "一方情绪低落时另一方冷漠回避或不耐烦，缺乏情感陪伴（1-5分）", "remedy": "情绪陪伴三步：先倾听共情、再确认需求、最后询问是否需要建议，避免急于说教", "selfTest": "回顾最近3次情绪低落时刻，伴侣给予有效陪伴≥2次为正常，0次=情绪支持缺位"}, {"dim": "家庭链", "l2": "夫妻能量场", "l3": "竞争与共生平衡（避免互相攀比压制、追求共同成长的水平）", "risk": "夫妻间互相攀比、贬低压制，或过度依附失去自我（1-5分）", "remedy": "共生目标设定：共同制定「双赢目标」，区分「比较」与「成长」，各自保留独立空间", "selfTest": "连续7天记录相互否定/攀比次数，日均≥1次=竞争失衡"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "信息表达清晰度（能否准确、简洁传达自身想法与需求）", "risk": "表达含糊冗长或词不达意，对方常误解你的意思（1-5分）", "remedy": "结构化表达：用「结论先行+三点支撑」组织语言，重要沟通前先在心里打腹稿", "selfTest": "连续7天记录沟通中被要求「你到底想说什么」的次数，≥3次=表达清晰度不足"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "积极倾听质量（能否专注听对方表达、理解深层需求）", "risk": "听别人说话时分心或急于反驳，常抓不住对方真正想表达的（1-5分）", "remedy": "三层倾听练习：听事实、听情绪、听需求，回应时先复述确认再表达自己观点", "selfTest": "连续7天记录「听错对方意思」的次数，日均≥2次=倾听质量偏低"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "冲突处理方式（对抗争吵/回避冷战/理性解决/妥协退让）", "risk": "冲突时要么激烈对抗、要么回避冷战，缺少理性解决能力（1-5分）", "remedy": "冲突四步法：暂停降温→各自陈述需求→寻找共同利益→协商方案，约定不翻旧账不人身攻击", "selfTest": "连续7天记录冲突处理方式，对抗/回避占比>70%=冲突处理方式需改善"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "互动双向平衡度（沟通中是单向输出/单向接收/双向平等）", "risk": "沟通中长期单向灌输或被动接受，缺少真正的双向交流（1-5分）", "remedy": "对话轮次意识：每次交流主动提问并给对方发言空间，控制自己连续发言时长", "selfTest": "记录3次重要对话中双方发言时长比例，一方>80%=互动失衡"}, {"dim": "关键关系链", "l2": "沟通模式", "l3": "跨图卡联想连贯性（多意象串联出统一内在叙事线）", "risk": "在不同话题中表达混乱、前后矛盾，缺少连贯的自我叙事（1-5分）", "remedy": "叙事线梳理：写下对关键关系的核心看法，检查不同场景表达是否一致，整合矛盾部分", "selfTest": "连续3次请他人复述你对某关系的看法，差异大=叙事连贯性不足"}, {"dim": "关键关系链", "l2": "边界感", "l3": "合理拒绝能力（面对不合理要求时敢说\"不\"的坚定程度）", "risk": "难以拒绝不合理要求，碍于情面勉强答应后内心委屈（1-5分）", "remedy": "拒绝话术库：准备3种温和而坚定的拒绝句式（说明原因/给替代方案/延迟回复），从低风险场景练习", "selfTest": "连续7天记录「本想拒绝却答应」的次数，≥3次=拒绝能力不足"}, {"dim": "关键关系链", "l2": "边界感", "l3": "自身需求表达能力（主动向他人提出需求、寻求帮助的能力）", "risk": "习惯压抑自身需求、从不主动求助，期待别人自动懂你（1-5分）", "remedy": "需求表达练习：每周至少一次用「我需要……因为……」明确表达需求，从小事开始", "selfTest": "连续7天记录主动表达需求的次数，0次=需求表达能力偏弱"}, {"dim": "关键关系链", "l2": "边界感", "l3": "责任划分清晰度（明确\"我的事/他人的事/共同的事\"的边界）", "risk": "常把别人的事揽到自己身上，或推卸本该自己承担的责任（1-5分）", "remedy": "责任三圈图：把当前困扰的事分入「我的/他人的/共同的」三圈，把不属于自己的交还", "selfTest": "连续7天记录「替别人操心/负责」的事，日均≥2件=责任边界模糊"}, {"dim": "关键关系链", "l2": "边界感", "l3": "边界入侵防御能力（当他人越界时能否及时提醒、制止）", "risk": "他人越界（过度干涉、索取、侵入隐私）时默默忍受、不敢制止（1-5分）", "remedy": "边界提醒脚本：预备「当……我会不舒服，请……」的提醒句式，越界时第一时间表达", "selfTest": "连续7天记录感到被越界却未制止的次数，≥2次=边界防御不足"}, {"dim": "关键关系链", "l2": "边界感", "l3": "场域投射纯净度（不受他人解读影响、保持独立投射）", "risk": "容易被他人的评价带偏，失去对自己感受和判断的信心（1-5分）", "remedy": "独立判断锚：在形成看法后先写下自己的判断，再参考他人意见，避免先入为主", "selfTest": "连续7天记录「因他人说法改变自己感受」的次数，日均≥2次=投射纯净度不足"}]}, {"id": "six_13", "code": "S41", "name": "家庭支持力指数", "system": "家庭六", "group": "family", "icon": "🤝", "color": "#0891B2", "cat": "家庭六", "dims": [{"dim": "家庭链", "l2": "情感流动", "l3": "情绪表达自由度（允许家庭成员表达喜、怒、哀、惧等情绪）", "risk": "家庭中表达愤怒、委屈等负面情绪会被批评或冷处理，成员习惯隐忍（1-5分）", "remedy": "情绪合法化练习：家庭公约明确「所有情绪都有表达权」，设置每周一次「不评判倾听时间」，只听不劝", "selfTest": "连续7天记录情绪表达次数与被回应方式，表达后遭批评≥3次=情绪表达受阻"}, {"dim": "家庭链", "l2": "情感流动", "l3": "家庭安全感水平（成员是否感到被接纳、被信任、无指责）", "risk": "家庭成员相互指责、贬低，做错事时第一反应是追责而非支持（1-5分）", "remedy": "安全氛围重建：用「描述行为+表达感受+提出需求」替代指责，设置「犯错免责日」练习无条件接纳", "selfTest": "连续7天记录睡前情绪(1-5分)与当日冲突次数，日均分<3或冲突≥3次=安全感偏低"}, {"dim": "家庭链", "l2": "情感流动", "l3": "肢体情感互动频率（日常拥抱、亲吻、拍肩等肢体语言次数）", "risk": "家庭成员间长期缺乏拥抱、拍肩等肢体接触，情感表达仅靠语言或完全缺失（1-5分）", "remedy": "肢体连接微习惯：建立每日出门拥抱、回家问候的仪式，从低频低强度开始逐步增加", "selfTest": "连续7天记录拥抱/拍肩次数，日均<1次=肢体情感互动不足"}, {"dim": "家庭链", "l2": "情感流动", "l3": "冷战冲突出现频率（家庭成员间发生冷战的次数与持续时长）", "risk": "家庭成员发生冲突后长期冷战、互不搭理，冷战持续数天甚至数周（1-5分）", "remedy": "冷战熔断机制：约定「冷战不超过24小时」的家庭规则，超时由第三方成员或家庭会议介入调解", "selfTest": "连续7天记录冷战次数与持续时长，单次冷战>3天=冲突修复能力不足"}, {"dim": "家庭链", "l2": "情感流动", "l3": "无标准答案接纳度（放下对错评判、信任个人感受优先）", "risk": "家庭成员习惯用对错评判彼此感受，例如「这有什么好难过的」否定对方情绪（1-5分）", "remedy": "感受优先练习：将「你不该这样想」替换为「我听到你很难过」，练习接纳感受不分对错", "selfTest": "连续7天记录否定性回应次数，日均≥2次=接纳度偏低"}, {"dim": "家庭链", "l2": "亲子教育模式", "l3": "控制与放手程度（对孩子生活、学习、决策的管控力度）", "risk": "对孩子过度管控或完全放任，缺乏适度的自主空间（1-5分）", "remedy": "放梯训练：按年龄列出可自主决定的事项清单，逐步放权并配套后果承担", "selfTest": "统计一周内替孩子做的决定数，若>80%=管控过度；完全无引导=放任"}, {"dim": "家庭链", "l2": "亲子教育模式", "l3": "孩子需求理解深度（能否准确感知孩子情绪、心理、成长需求）", "risk": "父母难以理解孩子真实需求，常以自己的期待替代孩子感受（1-5分）", "remedy": "需求倾听练习：每天5分钟专注倾听孩子表达，复述确认后再回应，不急于纠正", "selfTest": "连续7天记录「理解错误」次数，日均≥2次=需求理解不足"}, {"dim": "家庭链", "l2": "亲子教育模式", "l3": "引导方式选择（命令说教/教练式提问/榜样示范/自由探索）", "risk": "教育方式以命令、说教为主，缺少启发与示范（1-5分）", "remedy": "教练式提问工具：把「你应该」换成「你觉得呢」，用提问引导孩子自己找答案", "selfTest": "记录一周内教育对话中命令句与提问句比例，命令占比>70%=引导方式单一"}, {"dim": "家庭链", "l2": "亲子教育模式", "l3": "规则执行一致性（对孩子的要求是否前后统一、不随意变动）", "risk": "家规朝令夕改、父母标准不一，孩子无所适从（1-5分）", "remedy": "家规共识板：父母先统一规则再公示，明确奖惩与例外情形，避免情绪化改动", "selfTest": "连续14天记录规则变动次数，变动≥3次或父母标准冲突=执行不一致"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族信息共享效率（家族内重要信息传递的速度与准确性）", "risk": "家族重要信息（婚丧、疾病、机会）传递滞后或失真，成员间信息孤岛严重（1-5分）", "remedy": "家族信息中枢：建立家族群/公告板统一发布重要信息，指定信息联络人定期同步", "selfTest": "向3位家族成员询问同一条重要信息，若答案不一致或无人知晓=共享效率低"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族应急物质支持（成员遇到困难时家族提供物质帮助的力度）", "risk": "成员遇到困难时家族缺乏实际物质支持机制，求助无门（1-5分）", "remedy": "互助预案建立：设立家族应急基金或互助约定，明确困难情形下的支持流程与额度", "selfTest": "设想「突发疾病需5万元」情境，能否说出明确求助对象与支持方式；说不出=支持缺位"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族人脉资源整合（家族内不同领域人脉的互相介绍与链接）", "risk": "家族成员各有人脉资源却互不链接，资源闲置浪费（1-5分）", "remedy": "家族资源地图：绘制成员职业/人脉资源清单，建立需求-资源对接机制定期撮合", "selfTest": "近半年家族内是否发生过人脉引荐并产生实际帮助，0次=资源整合不足"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族互助规则公平性（避免资源集中在少数人、确保互助平等）", "risk": "家族资源长期集中在少数人手中，互助分配不公平引发不满（1-5分）", "remedy": "互助规则透明化：制定公开的资源分配规则与优先级，定期公示，给弱势成员倾斜通道", "selfTest": "统计近1年互助资源流向，若同一家庭/个人占比>60%=分配失衡"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "阴影转化行动力（把阴影变成优势、边界、保护力）", "risk": "家族中的矛盾、秘密、创伤被长期回避，形成无法触碰的阴影（1-5分）", "remedy": "阴影转化引导：在安全环境下命名家族阴影，区分「过去的事」与「现在的选择」，把创伤转化为边界意识", "selfTest": "能否说出家族中「不能提的话题」及其对当下行为的影响；完全回避=阴影未处理"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "人脉信息资源价值（通过关系获取的信息对决策的帮助程度）", "risk": "拥有人脉却很少从中获得有价值的信息，资源未被激活（1-5分）", "remedy": "关系价值盘点：列出关键人脉及其擅长领域，明确可向谁咨询什么，定期维护", "selfTest": "统计近一个月通过人脉获得的「有用信息」，0条=人脉信息价值未开发"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "机会资源获取效率（通过关系获得推荐、合作机会的频率）", "risk": "很少通过关系获得机会，缺少主动争取推荐的意识（1-5分）", "remedy": "机会激活：向关键人脉明确说明你正在寻找的机会，让对方知道可以如何帮你", "selfTest": "统计近3个月由人脉带来的推荐/合作机会次数，0次=机会获取效率偏低"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "情感资源支持力度（遇到情绪问题时获得陪伴、鼓励的程度）", "risk": "情绪低落时缺少可获得陪伴与鼓励的关系支持（1-5分）", "remedy": "支持网络清单：列出3位可倾诉的对象，约定互助方式，脆弱时主动联系而非独自硬扛", "selfTest": "回顾最近3次情绪低落，获得有效陪伴≥2次为正常，0次=情感支持缺位"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "物质资源互助水平（与关系对象间应急物质支持的便捷度）", "risk": "遇到经济或物质困难时，缺少可便捷获得互助的关系（1-5分）", "remedy": "互助关系培育：平时主动在能力范围内帮助他人，建立 reciprocity 信任，明确可互助的对象", "selfTest": "设想「急需借一笔周转金」，能否说出≥1位可开口的对象，说不出=物质互助水平不足"}]}, {"id": "six_14", "code": "S42", "name": "家族影响力指数", "system": "家庭六", "group": "family", "icon": "🏛", "color": "#4F46E5", "cat": "家庭六", "dims": [{"dim": "家族链", "l2": "归属与序位", "l3": "长幼尊重实际表现（日常对长辈的问候、听从、照顾程度）", "risk": "日常对长辈缺乏基本问候与照顾，或表面顺从而内心轻视（1-5分）", "remedy": "尊长行动清单：设定固定问候频率与具体照顾行为（电话/探望/协助），把尊重落实到行动", "selfTest": "连续7天记录对长辈的问候/照顾次数，日均0次=尊长实践缺位"}, {"dim": "家族链", "l2": "归属与序位", "l3": "自身家族角色定位（清晰自己在家族中的身份与责任）", "risk": "说不清自己在家族中的身份和责任，处于「局外人」或被动角色（1-5分）", "remedy": "角色澄清叙事：绘制家族结构图并标注自己的位置与责任，与长辈核对期待形成共识", "selfTest": "能否用3句话说明「我在家族里是谁、负责什么、独特价值是什么」，答不出=定位模糊"}, {"dim": "家族链", "l2": "归属与序位", "l3": "家族责任承担平衡（避免过度承担/逃避自身应尽的家族责任）", "risk": "家族责任要么过度承担被消耗、要么完全逃避置身事外（1-5分）", "remedy": "责任边界梳理：列出当前承担的家族责任，区分「我的/他人的/共同的」，把过度承担的交还", "selfTest": "若个人承担项>家族事务60%或=0，均为承担失衡"}, {"dim": "家族链", "l2": "归属与序位", "l3": "家族归属感强度（是否感到自己是家族重要成员、被接纳）", "risk": "对家族缺乏归属感，觉得「我不属于这里」或不被接纳（1-5分）", "remedy": "归属体验强化：参与家族共同活动与仪式，建立至少1个稳定的家族连接对象，积累正向经验", "selfTest": "连续7天记录「感到属于这个家」的时刻，日均0次=归属感偏低"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族信息共享效率（家族内重要信息传递的速度与准确性）", "risk": "家族重要信息（婚丧、疾病、机会）传递滞后或失真，成员间信息孤岛严重（1-5分）", "remedy": "家族信息中枢：建立家族群/公告板统一发布重要信息，指定信息联络人定期同步", "selfTest": "向3位家族成员询问同一条重要信息，若答案不一致或无人知晓=共享效率低"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族应急物质支持（成员遇到困难时家族提供物质帮助的力度）", "risk": "成员遇到困难时家族缺乏实际物质支持机制，求助无门（1-5分）", "remedy": "互助预案建立：设立家族应急基金或互助约定，明确困难情形下的支持流程与额度", "selfTest": "设想「突发疾病需5万元」情境，能否说出明确求助对象与支持方式；说不出=支持缺位"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族人脉资源整合（家族内不同领域人脉的互相介绍与链接）", "risk": "家族成员各有人脉资源却互不链接，资源闲置浪费（1-5分）", "remedy": "家族资源地图：绘制成员职业/人脉资源清单，建立需求-资源对接机制定期撮合", "selfTest": "近半年家族内是否发生过人脉引荐并产生实际帮助，0次=资源整合不足"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "家族互助规则公平性（避免资源集中在少数人、确保互助平等）", "risk": "家族资源长期集中在少数人手中，互助分配不公平引发不满（1-5分）", "remedy": "互助规则透明化：制定公开的资源分配规则与优先级，定期公示，给弱势成员倾斜通道", "selfTest": "统计近1年互助资源流向，若同一家庭/个人占比>60%=分配失衡"}, {"dim": "家族链", "l2": "家族资源与互助体系", "l3": "阴影转化行动力（把阴影变成优势、边界、保护力）", "risk": "家族中的矛盾、秘密、创伤被长期回避，形成无法触碰的阴影（1-5分）", "remedy": "阴影转化引导：在安全环境下命名家族阴影，区分「过去的事」与「现在的选择」，把创伤转化为边界意识", "selfTest": "能否说出家族中「不能提的话题」及其对当下行为的影响；完全回避=阴影未处理"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "成长型思维建立", "risk": "持有固定型思维，认为能力天生不变，遇挑战就退缩（1-5分）", "remedy": "成长型思维训练：把「我不行」改为「我还不会」，记录每周学到的一项新能力", "selfTest": "连续7天记录「回避挑战」的次数，日均≥2次=固定型思维明显"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "社会认可获取方式（通过专业能力/个人品牌/行业贡献获得声望）", "risk": "缺少获得社会认可的清晰路径，成就不被看见（1-5分）", "remedy": "认可路径设计：选定「专业/品牌/贡献」一条主线，制定可积累声望的具体行动", "selfTest": "统计近3个月获得的外部认可（推荐/评价/邀约）次数，0次=认可路径未建立"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "个人品牌打造方向（明确个人标签、传播渠道、目标受众）", "risk": "没有清晰的个人品牌定位，别人说不清你的专长与标签（1-5分）", "remedy": "品牌定位：明确「我是谁/帮谁/解决什么」，选择1-2个渠道持续输出", "selfTest": "请3位同行用一句话描述你的专长，答案分散=品牌定位模糊"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "经济独立达标程度（收入能否覆盖生活需求、实现财务自由）", "risk": "收入长期无法覆盖支出，经济不独立、依赖他人（1-5分）", "remedy": "财务独立计划：核算收支缺口，制定增收与节流方案，设定6-12个月达标目标", "selfTest": "连续3个月记录收入/支出比，<1=经济未独立"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "事业成就感来源（从目标达成/帮助他人/自我成长中获得满足）", "risk": "从工作中几乎感受不到成就感，长期感到空虚倦怠（1-5分）", "remedy": "成就感来源梳理：识别真正带来满足的来源，主动增加相关工作比重", "selfTest": "连续7天记录「有成就感」的时刻，日均0次=成就感来源缺失"}, {"dim": "事业链", "l2": "生态链接与流通变现", "l3": "智能合约自动触发收益分配", "risk": "收益分配靠人工核算，效率低且易生纠纷（1-5分）", "remedy": "分配机制：设计清晰的收益分配规则，评估自动化执行工具，确保透明可追溯", "selfTest": "能否说清某项收益的分配规则与执行方式，说不清=分配机制不透明"}, {"dim": "事业链", "l2": "生态链接与流通变现", "l3": "全球化数字生态中的高效流转", "risk": "局限于本地或单一渠道，价值无法高效流转到更大市场（1-5分）", "remedy": "渠道拓展：了解数字化跨境/跨渠道流转方式，在合规前提下拓展价值流通范围", "selfTest": "统计价值触达的渠道/市场数量，仅1个=流转范围受限"}, {"dim": "事业链", "l2": "生态链接与流通变现", "l3": "睡后收入实现机制", "risk": "收入完全依赖主动劳动，停止工作就断收入（1-5分）", "remedy": "被动收入设计：构建可复用的资产/产品/内容，逐步形成不依赖工时的收入来源", "selfTest": "统计非工时收入占比，0%=尚未建立睡后收入机制"}, {"dim": "事业链", "l2": "生态链接与流通变现", "l3": "IP联名与数字授权", "risk": "IP只会自用，不做联名与授权，价值放大受限（1-5分）", "remedy": "联名策略：寻找互补IP进行联名合作，设计授权模式扩大影响与收益", "selfTest": "统计近半年联名/授权合作次数，0次=IP联名未开展"}, {"dim": "事业链", "l2": "生态链接与流通变现", "l3": "价值辐射到文旅、消费品等领域", "risk": "价值应用场景单一，未延伸到文旅、消费品等更广领域（1-5分）", "remedy": "场景延伸：评估核心价值可迁移的领域，尝试跨界合作扩大价值辐射", "selfTest": "能否说出核心价值可延伸的≥2个领域，说不出=价值辐射面窄"}, {"dim": "事业链", "l2": "生态链接与流通变现", "l3": "生态系统价值放大", "risk": "单打独斗，缺少生态协作，价值难以几何级放大（1-5分）", "remedy": "生态构建：识别可合作的伙伴与平台，建立互利共赢的价值网络", "selfTest": "能否说出所在领域的≥2类生态伙伴，说不出=生态链接不足"}]}, {"id": "six_08", "code": "S43", "name": "事业和谐指数", "system": "事业六", "group": "career", "icon": "💼", "color": "#C2410C", "cat": "事业六", "dims": [{"dim": "事业链", "l2": "赛道契合度", "l3": "天赋与事业匹配度（当前事业是否发挥自身核心天赋）", "risk": "当前工作几乎用不上自己的核心天赋，长期做着「不擅长也不喜欢」的事（1-5分）", "remedy": "天赋盘点：列出3项核心天赋，评估当前工作中用到比例，逐步把工作向天赋区调整", "selfTest": "统计一周工作中用到核心天赋的时间占比，<20%=天赋与事业严重错配"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "兴趣与工作关联度（工作内容中符合自身兴趣的比例）", "risk": "工作内容与兴趣几乎无关，每天靠意志硬撑、缺乏内在动力（1-5分）", "remedy": "兴趣嵌入：在当前岗位中寻找可结合兴趣的任务，或在业余开展兴趣相关的探索", "selfTest": "连续7天记录工作中的「投入时刻」，日均<30分钟=兴趣与工作脱节"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "市场需求与赛道前景（所在行业是增长期/成熟期/衰退期）", "risk": "所在行业处于衰退期或需求萎缩，努力却难有增长（1-5分）", "remedy": "赛道评估：调研行业趋势与市场需求，评估转型或拓展相邻赛道的可能性", "selfTest": "能否说出所在行业当前处于增长/成熟/衰退哪一期及依据，答不出=赛道认知模糊"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "价值观与事业一致性（是否认可事业的社会价值、商业逻辑）", "risk": "不认可所做事业的价值，内心抵触其商业逻辑或社会意义（1-5分）", "remedy": "价值澄清：明确自己的核心价值排序，评估当前事业与其一致程度，寻找价值契合点", "selfTest": "连续7天记录「觉得工作有意义」的时刻，日均0次=价值观与事业冲突"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "成长型思维建立", "risk": "持有固定型思维，认为能力天生不变，遇挑战就退缩（1-5分）", "remedy": "成长型思维训练：把「我不行」改为「我还不会」，记录每周学到的一项新能力", "selfTest": "连续7天记录「回避挑战」的次数，日均≥2次=固定型思维明显"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "社会认可获取方式（通过专业能力/个人品牌/行业贡献获得声望）", "risk": "缺少获得社会认可的清晰路径，成就不被看见（1-5分）", "remedy": "认可路径设计：选定「专业/品牌/贡献」一条主线，制定可积累声望的具体行动", "selfTest": "统计近3个月获得的外部认可（推荐/评价/邀约）次数，0次=认可路径未建立"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "个人品牌打造方向（明确个人标签、传播渠道、目标受众）", "risk": "没有清晰的个人品牌定位，别人说不清你的专长与标签（1-5分）", "remedy": "品牌定位：明确「我是谁/帮谁/解决什么」，选择1-2个渠道持续输出", "selfTest": "请3位同行用一句话描述你的专长，答案分散=品牌定位模糊"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "经济独立达标程度（收入能否覆盖生活需求、实现财务自由）", "risk": "收入长期无法覆盖支出，经济不独立、依赖他人（1-5分）", "remedy": "财务独立计划：核算收支缺口，制定增收与节流方案，设定6-12个月达标目标", "selfTest": "连续3个月记录收入/支出比，<1=经济未独立"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "事业成就感来源（从目标达成/帮助他人/自我成长中获得满足）", "risk": "从工作中几乎感受不到成就感，长期感到空虚倦怠（1-5分）", "remedy": "成就感来源梳理：识别真正带来满足的来源，主动增加相关工作比重", "selfTest": "连续7天记录「有成就感」的时刻，日均0次=成就感来源缺失"}, {"dim": "关键关系链", "l2": "关系密度", "l3": "深度挚友数量（可无保留交心、长期稳定的挚友人数）", "risk": "缺少可以无保留交心的深度关系，社交停留在表面（1-5分）", "remedy": "深度关系培育：从现有关系中选1-2位逐步增加自我暴露，用持续的小互动累积信任", "selfTest": "数一数能深夜求助或倾诉秘密的人数，0-1位=深度挚友不足"}, {"dim": "关键关系链", "l2": "关系密度", "l3": "核心支持系统规模（遇到困难时可主动求助的人数）", "risk": "遇到困难时想不出可以求助的人，支持系统薄弱（1-5分）", "remedy": "支持系统构建：按「情感/信息/物质/陪伴」四类各找1位可求助对象，形成支持网络图", "selfTest": "设想困难情境，能否列出≥3位不同类别可求助对象，<2位=支持系统规模不足"}, {"dim": "关键关系链", "l2": "关系密度", "l3": "情感联结强度（与重要他人的信任度、依赖度、共情度）", "risk": "与重要他人的关系疏离、缺乏信任与共情，联结单薄（1-5分）", "remedy": "联结加深：安排一对一深度相处，练习共情回应，逐步建立可依赖的双向信任", "selfTest": "连续7天记录与重要他人的「真正连接」时刻，日均0次=情感联结强度不足"}, {"dim": "关键关系链", "l2": "关系密度", "l3": "孤独感出现频率（日常独处时感到孤单的次数与持续时长）", "risk": "独处时频繁感到孤独，即使身处人群也有疏离感（1-5分）", "remedy": "孤独应对：区分「享受独处」与「痛苦孤独」，为后者主动安排社交与有意义连接", "selfTest": "连续7天记录孤独感出现的次数与强度，日均≥1次且强度>3=孤独感偏高（持续需转介）"}, {"dim": "事业链", "l2": "发展阻力", "l3": "核心内心恐惧类型（害怕失败/被评价/不确定性/承担责任）", "risk": "被内在恐惧（怕失败/怕评价/怕不确定/怕担责）主导而裹足不前（1-5分）", "remedy": "恐惧拆解：写下最怕的具体后果与发生概率，用小成本试验验证，逐步脱敏", "selfTest": "连续7天记录因恐惧放弃的机会，≥2次=内在恐惧显著"}, {"dim": "事业链", "l2": "发展阻力", "l3": "人际内耗具体表现（同事竞争/上级误解/合作方矛盾等）", "risk": "长期陷入同事竞争、上级误解或合作矛盾，精力被内耗（1-5分）", "remedy": "内耗止血：识别主要内耗源，区分「可改善/可远离/需接纳」，设定边界与沟通方案", "selfTest": "连续7天记录内耗事件与时长，日均>1小时=人际内耗严重"}, {"dim": "事业链", "l2": "发展阻力", "l3": "关键能力短板清单（影响事业发展的技能、经验、资源缺口）", "risk": "清楚制约发展的能力短板却一直不补，成为事业瓶颈（1-5分）", "remedy": "短板补齐：列出3项关键短板，按影响力排序，制定学习与资源获取计划", "selfTest": "能否说出当前最大的1项能力短板及补齐计划，说不出=短板认知模糊"}, {"dim": "事业链", "l2": "发展阻力", "l3": "外部环境限制因素（平台资源不足/行业政策限制/地域局限）", "risk": "受平台、政策或地域等外部限制，却从未寻找突破路径（1-5分）", "remedy": "限制突破：列出外部限制，区分「不可控/可绕行/可迁移」，聚焦可行动部分", "selfTest": "能否针对主要外部限制说出≥1个应对方案，说不出=被动受困"}, {"dim": "事业链", "l2": "发展阻力", "l3": "理性干扰克制力（不被过度思考、分析、完美主义带偏）", "risk": "过度思考、反复分析、追求完美迟迟不行动（1-5分）", "remedy": "行动优先：设定「70分就行动」原则，用时间盒限制分析时长，先完成再完善", "selfTest": "连续7天记录因过度分析而延迟的行动，≥3次=理性干扰偏高"}]}, {"id": "six_15", "code": "S44", "name": "事业活力指数", "system": "事业六", "group": "career", "icon": "⚡", "color": "#EA580C", "cat": "事业六", "dims": [{"dim": "身体能量链", "l2": "生理机能", "l3": "睡眠质量指标（入睡时长/深度睡眠占比/夜间醒来次数）", "risk": "入睡超过30分钟、夜间醒来≥2次或深度睡眠不足，白天疲惫（1-5分）", "remedy": "睡眠卫生优化：固定作息时间、睡前1小时远离屏幕、营造黑暗安静环境，建立睡前放松仪式", "selfTest": "连续7天记录入睡时长与夜醒次数，入睡>30分钟或夜醒≥2次≥3天=睡眠质量偏低"}, {"dim": "身体能量链", "l2": "生理机能", "l3": "饮食结构均衡度（主食/蛋白质/蔬菜/水果的搭配比例）", "risk": "饮食结构单一，长期以外卖/高糖高油为主，蔬果蛋白质摄入不足（1-5分）", "remedy": "餐盘均衡法：每餐按「半盘蔬菜+四分之一蛋白质+四分之一主食」搭配，逐步替换不健康选项", "selfTest": "连续7天记录每日蔬果摄入，日均蔬菜<300g或几乎无水果=饮食结构失衡"}, {"dim": "身体能量链", "l2": "生理机能", "l3": "免疫力表现（近一年感冒发烧次数/恢复时长）", "risk": "近一年反复感冒发烧、恢复缓慢，免疫力明显偏低（1-5分）", "remedy": "免疫支持计划：保证睡眠、规律运动、均衡营养，减少熬夜与压力，必要时体检", "selfTest": "统计近12个月感冒发烧次数，≥4次或单次恢复>10天=免疫力偏低"}, {"dim": "身体能量链", "l2": "生理机能", "l3": "每日精力曲线（上午/下午/夜间的精力峰值与低谷时段）", "risk": "精力曲线紊乱，长期在不适合自己的时段硬撑高效工作（1-5分）", "remedy": "精力节奏对齐：记录一周精力曲线，把高认知任务放到峰值时段，低谷时段安排机械性工作或小憩", "selfTest": "连续7天每2小时给精力打分，找出峰值与低谷，长期逆峰值安排工作=精力管理失衡"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "核心能量来源类型（独处充电/社交充电/自然环境充电）", "risk": "不清楚自己的充电方式，长期用错方法导致越休息越累（1-5分）", "remedy": "充电方式识别：分别尝试独处、社交、自然接触后的精力变化，找到高效恢复方式并固定下来", "selfTest": "记录三种充电方式后2小时的精力评分，最有效方式提升<1分=尚未找到有效充电途径"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "主要能量消耗源清单（特定的人/事务/环境带来的消耗）", "risk": "长期被特定的人、事务或环境消耗能量却从未识别与处理（1-5分）", "remedy": "消耗源清单：列出消耗最大的人/事/环境，逐一评估「改变/远离/接纳」，减少无效消耗", "selfTest": "连续7天记录精力骤降的时刻与诱因，能明确说出≥2个主要消耗源=识别清晰，说不出=消耗源盲目"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "每日精力分配比例（工作/生活/休息的时间与精力占比）", "risk": "精力过度倾斜工作或琐事，休息与家庭时间被严重挤压（1-5分）", "remedy": "精力预算表：按「工作/家庭/自我/休息」设定理想比例并逐周对齐，为关键项设最低保障", "selfTest": "连续7天记录时间分配，某一项占比>70%或休息<10%=精力分配失衡"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "快速能量恢复方法（10分钟内可生效的回血方式）", "risk": "疲劳时缺乏快速恢复手段，只能硬扛或靠咖啡因透支（1-5分）", "remedy": "微恢复工具箱：准备3个10分钟内可执行的恢复方法（深呼吸/短走/冷水洗脸），疲惫时立即使用", "selfTest": "连续7天在精力低谷时使用微恢复方法，恢复后精力提升<1分=方法无效需调整"}, {"dim": "身体能量链", "l2": "能量管理", "l3": "画面能量敏感度（不同意象带来的冷热、轻重、明暗体感）", "risk": "对意象、环境的身心反应迟钝，缺少自我觉察的身体信号（1-5分）", "remedy": "体感觉察练习：观察不同画面/环境时身体的冷热轻重反应，记录并与情绪变化对照", "selfTest": "连续7天记录意象体感，若始终「没感觉」=身体觉察力偏弱"}, {"dim": "事业链", "l2": "发展阻力", "l3": "核心内心恐惧类型（害怕失败/被评价/不确定性/承担责任）", "risk": "被内在恐惧（怕失败/怕评价/怕不确定/怕担责）主导而裹足不前（1-5分）", "remedy": "恐惧拆解：写下最怕的具体后果与发生概率，用小成本试验验证，逐步脱敏", "selfTest": "连续7天记录因恐惧放弃的机会，≥2次=内在恐惧显著"}, {"dim": "事业链", "l2": "发展阻力", "l3": "人际内耗具体表现（同事竞争/上级误解/合作方矛盾等）", "risk": "长期陷入同事竞争、上级误解或合作矛盾，精力被内耗（1-5分）", "remedy": "内耗止血：识别主要内耗源，区分「可改善/可远离/需接纳」，设定边界与沟通方案", "selfTest": "连续7天记录内耗事件与时长，日均>1小时=人际内耗严重"}, {"dim": "事业链", "l2": "发展阻力", "l3": "关键能力短板清单（影响事业发展的技能、经验、资源缺口）", "risk": "清楚制约发展的能力短板却一直不补，成为事业瓶颈（1-5分）", "remedy": "短板补齐：列出3项关键短板，按影响力排序，制定学习与资源获取计划", "selfTest": "能否说出当前最大的1项能力短板及补齐计划，说不出=短板认知模糊"}, {"dim": "事业链", "l2": "发展阻力", "l3": "外部环境限制因素（平台资源不足/行业政策限制/地域局限）", "risk": "受平台、政策或地域等外部限制，却从未寻找突破路径（1-5分）", "remedy": "限制突破：列出外部限制，区分「不可控/可绕行/可迁移」，聚焦可行动部分", "selfTest": "能否针对主要外部限制说出≥1个应对方案，说不出=被动受困"}, {"dim": "事业链", "l2": "发展阻力", "l3": "理性干扰克制力（不被过度思考、分析、完美主义带偏）", "risk": "过度思考、反复分析、追求完美迟迟不行动（1-5分）", "remedy": "行动优先：设定「70分就行动」原则，用时间盒限制分析时长，先完成再完善", "selfTest": "连续7天记录因过度分析而延迟的行动，≥3次=理性干扰偏高"}, {"dim": "身体能量链", "l2": "疾病预防与康复管理", "l3": "定期体检执行频率（每年1次/每2年1次/不定期体检）", "risk": "长期不体检或体检不规律，健康风险缺乏监测（1-5分）", "remedy": "体检计划：按年龄与家族病史设定体检项目与频率，写入年度日历并按时执行", "selfTest": "查看最近一次体检距今时长，超过2年=体检执行不足"}, {"dim": "身体能量链", "l2": "疾病预防与康复管理", "l3": "慢性疾病管理方案（是否有明确的饮食、运动、用药计划）", "risk": "患有慢性病但缺乏系统的饮食、运动、用药管理方案（1-5分）", "remedy": "慢病管理档案：与医生确认管理方案，记录每日关键指标与用药，定期复诊调整", "selfTest": "连续7天记录慢病管理执行，漏记指标或漏用药≥3次=管理依从性不足"}, {"dim": "身体能量链", "l2": "疾病预防与康复管理", "l3": "术后康复依从性（是否严格按照康复计划执行锻炼与护理）", "risk": "术后或伤病康复期未遵医嘱，擅自中断锻炼与护理（1-5分）", "remedy": "康复打卡：将康复计划拆解为每日任务，记录执行与身体反馈，定期与医生沟通", "selfTest": "统计近2周康复任务完成率，<70%=康复依从性不足"}, {"dim": "身体能量链", "l2": "疾病预防与康复管理", "l3": "生活方式干预力度（为预防疾病调整饮食、运动、作息的程度）", "risk": "明知有健康风险却不愿调整生活方式，长期维持不良习惯（1-5分）", "remedy": "渐进式干预：从最容易的1项习惯开始（如每天多走2000步），用微小改变累积成效", "selfTest": "连续14天记录生活方式调整执行，无任何一项坚持超过7天=干预力度不足"}]}, {"id": "six_16", "code": "S45", "name": "事业成长指数", "system": "事业六", "group": "career", "icon": "📈", "color": "#D97706", "cat": "事业六", "dims": [{"dim": "生命本源链", "l2": "知行合一度", "l3": "目标拆解颗粒度（将大目标拆分为可执行小行动的能力）", "risk": "目标宏大空泛、缺乏拆解，长期停留在想法层面无法落地（1-5分）", "remedy": "目标拆解法：用「结果目标→里程碑→本周行动→今日任务」四级拆解，确保每步可执行", "selfTest": "选取一个当前目标，能否列出本周3个具体可执行任务，列不出=拆解颗粒度过粗"}, {"dim": "生命本源链", "l2": "知行合一度", "l3": "执行稳定性表现（长期坚持/间歇性执行/易半途而废）", "risk": "计划常半途而废、三分钟热度，难以持续执行（1-5分）", "remedy": "微习惯锚定：把行动缩小到每天可完成的程度，绑定固定场景触发，先求稳定再求量", "selfTest": "连续14天记录某项行动的执行天数，<10天=执行稳定性不足"}, {"dim": "生命本源链", "l2": "知行合一度", "l3": "承诺兑现率统计（对自己/他人承诺的实际兑现比例）", "risk": "经常对自己或他人承诺却无法兑现，言行的可信度下降（1-5分）", "remedy": "承诺精简：减少轻易承诺，许诺前评估可行性，把做到的承诺写入完成清单强化正反馈", "selfTest": "统计近一个月承诺总数与兑现数，兑现率<70%=知行脱节"}, {"dim": "生命本源链", "l2": "知行合一度", "l3": "反思修正频率（定期复盘/事后反思/从不反思的习惯）", "risk": "缺乏定期复盘，重复犯同类错误却不调整（1-5分）", "remedy": "周复盘机制：每周固定时间回顾「做对了什么/做错了什么/下周如何改」，形成闭环", "selfTest": "连续4周是否完成周复盘，<2次=反思频率不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "身体外貌接纳程度（对自身外貌优缺点的接纳水平）", "risk": "对外貌过度挑剔或自卑，常因外表感到焦虑或回避社交（1-5分）", "remedy": "身体中性练习：每天写下身体为你做的一件事（走路/呼吸/拥抱），把注意力从外观转向功能", "selfTest": "连续7天记录对外貌的负面念头，日均≥3次=外貌接纳不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "性格特质接纳程度（对自身性格优势与短板的接纳水平）", "risk": "否定自己的性格（如内向、敏感），长期扮演不属于自己的角色（1-5分）", "remedy": "特质重 framing：列出被自己视为缺点的特质，找出其正面表达场景，学会扬长避短", "selfTest": "连续7天记录因性格自我否定的次数，日均≥2次=性格接纳不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "人生经历接纳程度（对过往成功、失败及创伤的接纳水平）", "risk": "反复纠结过去的失败或创伤，难以与人生经历和解（1-5分）", "remedy": "经历叙事重写：把「我是受害者」改写为「我从中学到了什么」，用成长视角整合经历", "selfTest": "连续7天记录回想过去时的情绪，负面情绪日均≥2次=经历接纳不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "社会角色认同一致性（多重社会角色间是否存在冲突与接纳）", "risk": "在多重角色（员工/父母/子女）间冲突撕裂，不知「真正的我是谁」（1-5分）", "remedy": "角色整合：列出主要角色及各自期待，找出核心价值排序，建立不随角色变化的自我锚点", "selfTest": "连续7天记录角色冲突时刻，日均≥1次=角色认同不一致"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "阴影特质接纳度（看见嫉妒、自私、脆弱、愤怒并接纳）", "risk": "否认自己的嫉妒、自私、脆弱等「阴暗面」，靠压抑维持形象（1-5分）", "remedy": "阴影对话：在安全环境写下不愿承认的情绪，理解其背后的需求，学习适度表达而非压抑", "selfTest": "连续7天记录被自己否认的情绪，从不承认=阴影接纳不足"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "内在小孩识别力（投射中触发童年创伤/渴望/未被满足需求）", "risk": "容易被相似情境触发强烈情绪，却不知源于童年未被满足的需求（1-5分）", "remedy": "内在小孩识别：记录强烈情绪触发情境，追溯童年相似体验，命名当时未被满足的需求", "selfTest": "连续7天记录情绪「过头」的时刻，能追溯到童年经历≥1次=识别力建立，全无察觉=识别力弱"}, {"dim": "生命本源链", "l2": "自我认同", "l3": "直觉力培养及认可（相信自己的第六感或第一直觉）", "risk": "习惯性否定第一直觉，过度依赖理性分析导致决策纠结（1-5分）", "remedy": "直觉记录：记下每次第一感觉与最终结果，用数据验证直觉准确率，逐步建立信任", "selfTest": "统计近10次「第一感觉」与结果的吻合度，吻合≥6次=直觉可信，从无留意=直觉力未开发"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "天赋与事业匹配度（当前事业是否发挥自身核心天赋）", "risk": "当前工作几乎用不上自己的核心天赋，长期做着「不擅长也不喜欢」的事（1-5分）", "remedy": "天赋盘点：列出3项核心天赋，评估当前工作中用到比例，逐步把工作向天赋区调整", "selfTest": "统计一周工作中用到核心天赋的时间占比，<20%=天赋与事业严重错配"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "兴趣与工作关联度（工作内容中符合自身兴趣的比例）", "risk": "工作内容与兴趣几乎无关，每天靠意志硬撑、缺乏内在动力（1-5分）", "remedy": "兴趣嵌入：在当前岗位中寻找可结合兴趣的任务，或在业余开展兴趣相关的探索", "selfTest": "连续7天记录工作中的「投入时刻」，日均<30分钟=兴趣与工作脱节"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "市场需求与赛道前景（所在行业是增长期/成熟期/衰退期）", "risk": "所在行业处于衰退期或需求萎缩，努力却难有增长（1-5分）", "remedy": "赛道评估：调研行业趋势与市场需求，评估转型或拓展相邻赛道的可能性", "selfTest": "能否说出所在行业当前处于增长/成熟/衰退哪一期及依据，答不出=赛道认知模糊"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "价值观与事业一致性（是否认可事业的社会价值、商业逻辑）", "risk": "不认可所做事业的价值，内心抵触其商业逻辑或社会意义（1-5分）", "remedy": "价值澄清：明确自己的核心价值排序，评估当前事业与其一致程度，寻找价值契合点", "selfTest": "连续7天记录「觉得工作有意义」的时刻，日均0次=价值观与事业冲突"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "行业风口敏感度（能否快速发现行业新趋势、新机会、政策导向）", "risk": "对行业新趋势与政策机会反应迟钝，总在风口过后才察觉（1-5分）", "remedy": "风口雷达：每周扫描行业动态与政策信号，记录「可能出现的机会」", "selfTest": "连续4周是否捕捉到≥1个可行动的机会信号，0个=敏感度不足"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "贵人链接主动性（主动结识行业前辈、资源型人物的频率）", "risk": "从不主动链接行业前辈或资源型人物，机会圈层封闭（1-5分）", "remedy": "链接行动：每月主动约谈1位值得学习的前辈，带着具体问题请教", "selfTest": "统计近3个月主动结识的行业前辈人数，0位=链接主动性不足"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "机遇决策速度（面对机会时是果断抓住/犹豫错过/过度评估）", "risk": "面对机会反复犹豫、过度评估，常常错失窗口（1-5分）", "remedy": "决策时限：为机会设定评估截止时间，用「最大可承受损失」快速判断，果断试错", "selfTest": "回顾近半年错过的机会，因犹豫错过≥2次=决策速度偏慢"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "试错勇气与成本（是否敢于尝试新机会、接受试错成本）", "risk": "害怕试错成本，不敢尝试新机会，长期停留在舒适区（1-5分）", "remedy": "小步试错：把大机会拆成低成本试验，设定明确止损线，用最小成本验证", "selfTest": "连续7天记录「因怕损失而放弃尝试」的次数，≥2次=试错勇气不足"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "第一直觉信任度（敢直接跟着第一眼感觉走）", "risk": "明明第一感觉是对的，却因过度理性分析而否定（1-5分）", "remedy": "直觉验证：记录第一直觉与最终结果的偏差，用小决策练习信任直觉", "selfTest": "统计近10次「第一感觉对却被否定」的情况，≥3次=直觉信任不足"}]}, {"id": "six_17", "code": "S46", "name": "事业丰盈度指数", "system": "事业六", "group": "career", "icon": "💎", "color": "#CA8A04", "cat": "事业六", "dims": [{"dim": "事业链", "l2": "赚钱信念系统", "l3": "财富丰盛感水平（认为\"钱够花\"\"钱会越来越多\"的信念强度）", "risk": "内心认定「钱永远不够」「赚钱很难」，即使收入不错也焦虑（1-5分）", "remedy": "丰盛感重建：记录已拥有的资源与每月进账，用事实替代匮乏信念，练习感恩", "selfTest": "连续7天记录「钱不够」的焦虑念头，日均≥3次=财富丰盛感偏低"}, {"dim": "事业链", "l2": "赚钱信念系统", "l3": "赚钱配得感程度（认为\"自己值得赚高薪\"的相信程度）", "risk": "内心觉得自己「不配」赚更多钱，机会来时下意识退缩（1-5分）", "remedy": "配得感练习：每天写下一项自己创造的价值，把「价值」与「回报」正向关联", "selfTest": "连续7天记录「不敢要更高回报」的时刻，≥2次=赚钱配得感不足"}, {"dim": "事业链", "l2": "赚钱信念系统", "l3": "自我价值定价能力（根据自身能力合理设定服务/产品价格）", "risk": "定价过低不敢涨价，或随意定价缺乏依据（1-5分）", "remedy": "价值定价：核算成本、对标市场、明确差异化价值，设定合理价格并练习报价", "selfTest": "对比同类服务/产品价格，你的报价低于市场均值>30%=定价能力不足"}, {"dim": "事业链", "l2": "赚钱信念系统", "l3": "多渠道开源意识（是否主动开发工资外的其他收入来源）", "risk": "收入来源单一，完全依赖工资，缺乏开源意识（1-5分）", "remedy": "开源探索：列出可变现的技能/资源，尝试1个低门槛副业或投资渠道", "selfTest": "统计工资外收入来源数量，0个=开源意识不足"}, {"dim": "事业链", "l2": "赚钱信念系统", "l3": "义利并举价值观", "risk": "在逐利与守义间失衡，要么唯利是图、要么羞于谈利（1-5分）", "remedy": "义利平衡：明确底线原则与合理收益目标，追求「利他且利己」的可持续模式", "selfTest": "连续7天记录利益抉择时刻，若单纯逐利或一味让利均≥2次=义利失衡"}, {"dim": "事业链", "l2": "财务规划与风险管理", "l3": "收支管理精细化程度（是否有预算、记账、控制支出的习惯）", "risk": "从不记账、没有预算，钱花到哪里说不清（1-5分）", "remedy": "收支管理：建立记账习惯与月度预算，按「必要/想要/储蓄」分类支出", "selfTest": "连续7天记录开支明细，漏记>3天或说不清月支出=收支管理粗放"}, {"dim": "事业链", "l2": "财务规划与风险管理", "l3": "资产配置合理性（储蓄、投资、保险的资金分配比例）", "risk": "资产配置单一或缺失，全部资金闲置或孤注一掷（1-5分）", "remedy": "资产配置：按「流动性/安全性/收益性」分配资金，配置基础保险，控制风险敞口", "selfTest": "能否说清当前资金的储蓄/投资/保险比例，说不出=资产配置缺失"}, {"dim": "事业链", "l2": "财务规划与风险管理", "l3": "风险防御措施（应对失业、疾病、投资亏损的保障方案）", "risk": "缺乏应对失业、疾病、亏损的保障，风险敞口大（1-5分）", "remedy": "风险防御：配置必要保险、建立应急金、避免过度杠杆，定期评估风险", "selfTest": "设想「失业6个月/重大疾病」情境，若无保险或无准备金=风险防御不足"}, {"dim": "事业链", "l2": "财务规划与风险管理", "l3": "应急储备充足度（可覆盖3-6个月生活开支的应急资金规模）", "risk": "几乎没有应急储备，一次意外就会陷入财务危机（1-5分）", "remedy": "应急金积累：设定3-6个月开支目标，每月定额存入单独账户，不轻易动用", "selfTest": "计算现有应急金可覆盖的月数，<3个月=应急储备不足"}, {"dim": "事业链", "l2": "财务规划与风险管理", "l3": "直觉准确率自评（过往靠直觉做决定的正向结果比例）", "risk": "财务决策中忽视直觉或盲从直觉，缺少对直觉准确率的客观评估（1-5分）", "remedy": "直觉复盘：记录财务决策中的直觉判断与结果，区分「清明直觉」与「情绪冲动」", "selfTest": "统计近10次财务直觉决策的正向结果比例，<50%=直觉未校准"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "专利、版权、商标、商业秘密的识别与提炼", "risk": "有原创成果却不懂得识别与保护知识产权，价值流失（1-5分）", "remedy": "IP识别：梳理已有的专利/版权/商标/商业秘密，评估价值并建立保护清单", "selfTest": "能否列出自己拥有的至少1项可保护知识产权，列不出=IP识别缺位"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "AI与数字化创作工具的应用与贡献证据保留", "risk": "使用AI/数字工具创作却未保留贡献证据，确权困难（1-5分）", "remedy": "证据留存：保存创作过程记录、版本迭代与贡献说明，明确人机协作中的人类贡献", "selfTest": "检查最近一次AI辅助创作，是否留有过程证据，无=确权证据缺失"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "个人/企业IP打造与内容矩阵建设", "risk": "缺少系统的IP与内容布局，价值无法沉淀和传播（1-5分）", "remedy": "IP矩阵：确定核心IP定位，规划内容形式与发布渠道，持续沉淀", "selfTest": "统计近一个月公开发布的内容数量，0条=IP建设缺位"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "无形资产确权：注册与保护意识建立", "risk": "对无形资产「不注册、不保护」，被侵权才追悔（1-5分）", "remedy": "确权行动：对核心无形资产进行注册登记，建立监测与维权预案", "selfTest": "能否说出一项已完成注册确权的资产，说不出=确权意识不足"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "IP孵化与运营：个人品牌打造、内容沉淀", "risk": "有想法却不做系统孵化运营，IP停留在概念阶段（1-5分）", "remedy": "孵化计划：设定IP主题、更新节奏与运营目标，持续输出并复盘", "selfTest": "连续4周是否保持内容更新，<2周=IP运营未启动"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "资产杠杆化：授权、加盟、知识付费变现", "risk": "资产只会自用，不懂得通过授权、加盟等方式放大价值（1-5分）", "remedy": "杠杆设计：评估可授权的资产，设计授权/加盟/知识付费等变现路径", "selfTest": "统计近半年通过资产杠杆获得的收入，0=杠杆化未开展"}, {"dim": "事业链", "l2": "价值创造与IP孵化", "l3": "防御与维权：法律武器与商业博弈能力", "risk": "面对侵权缺乏防御与维权能力，利益受损（1-5分）", "remedy": "维权准备：了解相关法律途径，保存证据，必要时寻求专业法律支持", "selfTest": "遇到侵权时能否说出至少1条维权途径，说不出=维权能力不足"}, {"dim": "事业链", "l2": "链上确权与资产封装", "l3": "一键存证与时间戳：创作即确权", "risk": "创作后不及时存证，缺乏时间戳证据（1-5分）", "remedy": "存证习惯：创作完成后立即进行可信存证并记录时间戳，形成证据链", "selfTest": "检查最近3次创作是否及时存证，<2次=存证意识不足"}, {"dim": "事业链", "l2": "链上确权与资产封装", "l3": "资产代币化（RWA/NFT）：专利收益权数字化", "risk": "不了解资产代币化等新兴确权方式，价值流转受限（1-5分）", "remedy": "认知升级：学习RWA/NFT等数字确权基础，评估自身资产的适配性（合规前提下）", "selfTest": "能否说出资产代币化的基本原理与1个合规要点，说不出=认知不足"}, {"dim": "事业链", "l2": "链上确权与资产封装", "l3": "智能合约部署：许可条款代码化", "risk": "许可条款靠人情和口头约定，缺乏自动化执行保障（1-5分）", "remedy": "合约意识：了解智能合约的自动化执行逻辑，把标准化许可条款规范化", "selfTest": "能否说出智能合约相比传统合约的1个优势，说不出=合约认知不足"}, {"dim": "事业链", "l2": "链上确权与资产封装", "l3": "联盟链应用：蚂蚁链、至信链等平台接入", "risk": "对联盟链存证平台不了解，错过便捷的确权工具（1-5分）", "remedy": "平台调研：了解主流联盟链存证平台的接入方式与成本，选择合适的试用", "selfTest": "能否说出至少1个联盟链存证平台及其用途，说不出=平台认知不足"}, {"dim": "事业链", "l2": "链上确权与资产封装", "l3": "数字凭证生成：唯一性与不可篡改性保障", "risk": "缺少数字凭证意识，资产唯一性与来源无法证明（1-5分）", "remedy": "凭证管理：为重要数字资产生成可验证的唯一凭证，妥善保管私钥与记录", "selfTest": "能否为一件数字资产出示唯一性证明，不能=凭证管理缺位"}, {"dim": "事业链", "l2": "链上确权与资产封装", "l3": "智能合约自动化：规则执行无偏差", "risk": "依赖人工执行规则，易出错、易拖延、缺乏信任（1-5分）", "remedy": "自动化思维：识别可标准化的重复规则，评估自动化执行的可行性", "selfTest": "列出3项可自动化的重复规则，列不出=自动化思维不足"}]}, {"id": "six_18", "code": "S47", "name": "事业洞察力指数", "system": "事业六", "group": "career", "icon": "🔍", "color": "#7C3AED", "cat": "事业六", "dims": [{"dim": "事业链", "l2": "机遇捕捉", "l3": "行业风口敏感度（能否快速发现行业新趋势、新机会、政策导向）", "risk": "对行业新趋势与政策机会反应迟钝，总在风口过后才察觉（1-5分）", "remedy": "风口雷达：每周扫描行业动态与政策信号，记录「可能出现的机会」", "selfTest": "连续4周是否捕捉到≥1个可行动的机会信号，0个=敏感度不足"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "贵人链接主动性（主动结识行业前辈、资源型人物的频率）", "risk": "从不主动链接行业前辈或资源型人物，机会圈层封闭（1-5分）", "remedy": "链接行动：每月主动约谈1位值得学习的前辈，带着具体问题请教", "selfTest": "统计近3个月主动结识的行业前辈人数，0位=链接主动性不足"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "机遇决策速度（面对机会时是果断抓住/犹豫错过/过度评估）", "risk": "面对机会反复犹豫、过度评估，常常错失窗口（1-5分）", "remedy": "决策时限：为机会设定评估截止时间，用「最大可承受损失」快速判断，果断试错", "selfTest": "回顾近半年错过的机会，因犹豫错过≥2次=决策速度偏慢"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "试错勇气与成本（是否敢于尝试新机会、接受试错成本）", "risk": "害怕试错成本，不敢尝试新机会，长期停留在舒适区（1-5分）", "remedy": "小步试错：把大机会拆成低成本试验，设定明确止损线，用最小成本验证", "selfTest": "连续7天记录「因怕损失而放弃尝试」的次数，≥2次=试错勇气不足"}, {"dim": "事业链", "l2": "机遇捕捉", "l3": "第一直觉信任度（敢直接跟着第一眼感觉走）", "risk": "明明第一感觉是对的，却因过度理性分析而否定（1-5分）", "remedy": "直觉验证：记录第一直觉与最终结果的偏差，用小决策练习信任直觉", "selfTest": "统计近10次「第一感觉对却被否定」的情况，≥3次=直觉信任不足"}, {"dim": "生命本源链", "l2": "元神清明度（新增·三魂七魄融合核心子维度）", "l3": "内在指引感知度——生活中感受到\"被引导\"的频率和清晰度（对应元神→直觉）", "risk": "很少感受到内在的指引或「知道该怎么做」的清明时刻（1-5分）", "remedy": "静默倾听：每天留10分钟安静独处，记录浮现的念头与身体感受，练习分辨内在声音与外界噪音", "selfTest": "连续7天记录「内心清晰知道」的瞬间，0次=内在指引感知偏弱"}, {"dim": "生命本源链", "l2": "元神清明度（新增·三魂七魄融合核心子维度）", "l3": "识神干扰度（反向）——杂念频率、思虑过度、自我对话的烦扰程度（对应识神→杂念）", "risk": "杂念纷飞、反复自我对话，难以停止过度思虑（1-5分，分越高表示干扰越重）", "remedy": "止念练习：用呼吸锚定或「标记念头」的方法，观察念头而不卷入，逐步延长静心时长", "selfTest": "连续7天每天静坐5分钟并记录杂念 ping 率，无法安坐或念头持续>80%=识神干扰偏高"}, {"dim": "生命本源链", "l2": "元神清明度（新增·三魂七魄融合核心子维度）", "l3": "静心入定能力——能否在需要时快速进入内心安静状态（对应止念→回光）", "risk": "需要专注或平静时无法快速安静下来，心绪长期散乱（1-5分）", "remedy": "回光训练：设定固定的静心仪式（如3次深呼吸+聚焦一点），在压力时即刻使用", "selfTest": "连续7天记录从纷乱到平静所需时间，平均>10分钟=静心能力偏弱"}, {"dim": "生命本源链", "l2": "元神清明度（新增·三魂七魄融合核心子维度）", "l3": "胎光·生命活力意志——\"活着真好\"的感受频率、对生命的热情（对应胎光→向生）", "risk": "长期缺乏生命热情，觉得「活着没意思」，缺少向上的意志（1-5分）", "remedy": "向生唤醒：每天记录1件「值得为之高兴」的小事，重新连接身体的活力感与生之喜悦", "selfTest": "连续7天记录「活着真好」的瞬间，日均0次=生命活力偏低（持续低落需转介）"}, {"dim": "生命本源链", "l2": "元神清明度（新增·三魂七魄融合核心子维度）", "l3": "幽精·本能平衡度——欲望与节制的平衡、物质执念的觉察（对应幽精→欲平）", "risk": "被欲望或物质执念牵引，放纵与压抑交替，缺乏平衡（1-5分）", "remedy": "欲平练习：觉察欲望升起时的身体反应，区分「需要」与「想要」，练习适度满足与延迟", "selfTest": "连续7天记录「明知不必要仍想要」的次数，日均≥3次=本能平衡度偏低"}, {"dim": "生命本源链", "l2": "元神清明度（新增·三魂七魄融合核心子维度）", "l3": "爽灵·智慧直觉——直觉判断的准确率、非理性\"知道\"的体验（对应爽灵→灵知）", "risk": "缺少「不假思索就知道」的灵知体验，或凭冲动误判（1-5分）", "remedy": "灵知校准：记录关键决策时的第一判断与后续验证，辨别「清明直觉」与「情绪冲动」", "selfTest": "统计近10次直觉判断的准确率，<50%或从未验证=智慧直觉待培养"}, {"dim": "生命本源链", "l2": "元神清明度（新增·三魂七魄融合核心子维度）", "l3": "灵性体验频率——高峰体验/心流/合一体验的发生频率（对应元神→合一）", "risk": "很少进入心流或「与万物合一」的高峰体验，生活缺少超越感（1-5分）", "remedy": "心流触发：找到能让自己全然投入的活动，固定留出不被打扰的整块时间，降低进入门槛", "selfTest": "连续7天记录进入心流的次数，0次=高峰体验频率偏低"}, {"dim": "生命本源链", "l2": "元神清明度（新增·三魂七魄融合核心子维度）", "l3": "精元管理意识——对身体能量（精）的保存与运用的意识（对应元精→节用）", "risk": "随意耗散精力（熬夜、纵欲、过度消耗），缺乏保存与节用的意识（1-5分）", "remedy": "节用计划：识别主要耗精行为，设定限度与恢复机制，把能量投入到真正重要的事", "selfTest": "连续7天记录高消耗行为次数，日均≥2次且无恢复安排=精元管理意识不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "自然节律同步度：作息顺应日出日落、四季变化", "risk": "作息长期昼夜颠倒、违背自然节律，身体与精神状态紊乱（1-5分）", "remedy": "节律回归：逐步提前入睡、早起见光，按季节调整作息与活动强度", "selfTest": "连续7天记录入睡时间与日出时间的间隔，长期日出后>2小时才起=节律不同步"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "自然疗愈依赖度：主动寻求山水、植物、阳光修复", "risk": "缺少与自然的连接，压力时不会借助自然环境恢复（1-5分）", "remedy": "自然疗愈习惯：每周安排一次户外自然接触（散步/园艺/晒太阳），记录身心变化", "selfTest": "统计近一个月主动接触自然的次数，0次=自然疗愈缺位"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "环境感知敏锐度：对天气、气压、温度的生理感应", "risk": "对环境变化迟钝，天气或气压变化引发身体不适却不知原因（1-5分）", "remedy": "环境觉察：记录身体状态与天气/气压的关联，提前做好应对（保暖/补水/休息）", "selfTest": "连续7天记录身体不适与环境变化的对应，能识别≥1种规律=觉察建立，全无察觉=敏锐度低"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "生态责任行为：垃圾分类、低碳生活、动植物保护", "risk": "缺少生态责任意识，日常生活中无环保行动（1-5分）", "remedy": "微环保行动：从垃圾分类、减少一次性用品开始，逐步建立低碳生活习惯", "selfTest": "连续7天记录环保行为次数，日均0次=生态责任行动缺位"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "跨文化智慧：东方\"天人合一\"与原住民\"万物有灵\"", "risk": "缺少「人与自然一体」的整体观，把环境仅当作索取对象（1-5分）", "remedy": "整体观培养：阅读或体验「天人合一」理念，在决策中纳入对环境与整体的影响考量", "selfTest": "连续7天记录「考虑整体影响」的决策次数，0次=整体观未被应用"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "工具驾驭能力：对核心生产工具的熟练掌控", "risk": "对核心工作工具一知半解，效率低下却不愿系统学习（1-5分）", "remedy": "工具精进：选定1-2个核心工具，系统学习进阶功能，每周实践一个新技巧", "selfTest": "连续7天记录因工具不熟练导致的低效时刻，日均≥2次=工具驾驭不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "物品能量管理：断舍离、维护保养、秩序感建立", "risk": "物品堆积杂乱、疏于维护，生活空间缺乏秩序感（1-5分）", "remedy": "物品管理：按「使用频率」分批断舍离，建立物品归位与定期保养习惯", "selfTest": "连续14天记录整理/丢弃物品的动作，0次=物品能量管理缺位"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "金钱之外的财富观：房产、股权、收藏品认知", "risk": "财富观狭窄，只认现金储蓄，忽视资产配置与多元价值（1-5分）", "remedy": "财富观拓宽：学习房产、股权、收藏等资产特性，结合自身情况建立多元财富认知", "selfTest": "能否说出至少3类资产形式及其风险收益特征，说不出=财富观偏窄"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "人机交互边界：数字化时代与虚拟世界的平衡", "risk": "过度沉浸数字世界，现实人际与身心活动被严重挤压（1-5分）", "remedy": "数字边界：设定屏幕使用上限与无屏幕时段，把时间投资到真实连接与身体活动", "selfTest": "连续7天记录屏幕使用时长，日均>6小时或现实活动<1小时=人机边界失衡"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "跨文化智慧：西方\"理性工具使用\"与东方\"物我合一\"", "risk": "看待工具非黑即白，要么过度依赖技术、要么排斥技术（1-5分）", "remedy": "整合视角：学习「用工具而不被工具用」，在效率与人文之间寻找平衡", "selfTest": "连续7天记录「被工具牵着走」的时刻，日均≥2次=工具关系失衡"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "规则适应性：对法律、制度、潜规则的理解适应", "risk": "对规则要么漠视违规、要么僵化不懂变通，处处碰壁（1-5分）", "remedy": "规则认知：区分法律底线、制度流程与潜规则，守住底线同时学习灵活适应", "selfTest": "连续7天记录因不懂规则造成的摩擦，日均≥1次=规则适应性不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "系统博弈能力：在复杂系统中寻找最优解", "risk": "在复杂人际或组织系统中缺乏策略，常被局面牵着走（1-5分）", "remedy": "系统思维：画出资方、关系、利益格局图，识别关键节点，采取多赢策略", "selfTest": "回顾近1个月一次复杂局面，能否说出关键相关方与自己的策略，说不清=系统博弈能力弱"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "契约精神：合同、承诺、信用体系的重视执行", "risk": "轻视契约与承诺，随意违约或忽视信用积累（1-5分）", "remedy": "信用建设：认真对待每个约定，无法履行时提前沟通，主动维护个人信用记录", "selfTest": "统计近一个月未兑现的约定次数，≥2次且未沟通=契约精神不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "宏观趋势洞察：对经济周期、政策导向的感知力", "risk": "对宏观趋势与政策变化迟钝，决策常滞后于环境变化（1-5分）", "remedy": "趋势关注：每周固定阅读行业与政策信息，记录对本行业的影响判断", "selfTest": "连续4周是否形成趋势判断笔记，<2次=宏观洞察力不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "跨文化智慧：西方\"契约精神\"与东方\"顺势而为\"", "risk": "固守单一文化视角，在规则与变通间缺乏灵活智慧（1-5分）", "remedy": "双重视角：在坚守契约底线的前提下学会顺势调整，避免教条与投机两端", "selfTest": "连续7天记录「死守规则/随意变通」导致的问题，日均≥1次=文化智慧失衡"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "天赋与事业匹配度（当前事业是否发挥自身核心天赋）", "risk": "当前工作几乎用不上自己的核心天赋，长期做着「不擅长也不喜欢」的事（1-5分）", "remedy": "天赋盘点：列出3项核心天赋，评估当前工作中用到比例，逐步把工作向天赋区调整", "selfTest": "统计一周工作中用到核心天赋的时间占比，<20%=天赋与事业严重错配"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "兴趣与工作关联度（工作内容中符合自身兴趣的比例）", "risk": "工作内容与兴趣几乎无关，每天靠意志硬撑、缺乏内在动力（1-5分）", "remedy": "兴趣嵌入：在当前岗位中寻找可结合兴趣的任务，或在业余开展兴趣相关的探索", "selfTest": "连续7天记录工作中的「投入时刻」，日均<30分钟=兴趣与工作脱节"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "市场需求与赛道前景（所在行业是增长期/成熟期/衰退期）", "risk": "所在行业处于衰退期或需求萎缩，努力却难有增长（1-5分）", "remedy": "赛道评估：调研行业趋势与市场需求，评估转型或拓展相邻赛道的可能性", "selfTest": "能否说出所在行业当前处于增长/成熟/衰退哪一期及依据，答不出=赛道认知模糊"}, {"dim": "事业链", "l2": "赛道契合度", "l3": "价值观与事业一致性（是否认可事业的社会价值、商业逻辑）", "risk": "不认可所做事业的价值，内心抵触其商业逻辑或社会意义（1-5分）", "remedy": "价值澄清：明确自己的核心价值排序，评估当前事业与其一致程度，寻找价值契合点", "selfTest": "连续7天记录「觉得工作有意义」的时刻，日均0次=价值观与事业冲突"}]}, {"id": "six_19", "code": "S48", "name": "事业影响力指数", "system": "事业六", "group": "career", "icon": "🚀", "color": "#6D28D9", "cat": "事业六", "dims": [{"dim": "事业链", "l2": "价值实现路径", "l3": "成长型思维建立", "risk": "持有固定型思维，认为能力天生不变，遇挑战就退缩（1-5分）", "remedy": "成长型思维训练：把「我不行」改为「我还不会」，记录每周学到的一项新能力", "selfTest": "连续7天记录「回避挑战」的次数，日均≥2次=固定型思维明显"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "社会认可获取方式（通过专业能力/个人品牌/行业贡献获得声望）", "risk": "缺少获得社会认可的清晰路径，成就不被看见（1-5分）", "remedy": "认可路径设计：选定「专业/品牌/贡献」一条主线，制定可积累声望的具体行动", "selfTest": "统计近3个月获得的外部认可（推荐/评价/邀约）次数，0次=认可路径未建立"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "个人品牌打造方向（明确个人标签、传播渠道、目标受众）", "risk": "没有清晰的个人品牌定位，别人说不清你的专长与标签（1-5分）", "remedy": "品牌定位：明确「我是谁/帮谁/解决什么」，选择1-2个渠道持续输出", "selfTest": "请3位同行用一句话描述你的专长，答案分散=品牌定位模糊"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "经济独立达标程度（收入能否覆盖生活需求、实现财务自由）", "risk": "收入长期无法覆盖支出，经济不独立、依赖他人（1-5分）", "remedy": "财务独立计划：核算收支缺口，制定增收与节流方案，设定6-12个月达标目标", "selfTest": "连续3个月记录收入/支出比，<1=经济未独立"}, {"dim": "事业链", "l2": "价值实现路径", "l3": "事业成就感来源（从目标达成/帮助他人/自我成长中获得满足）", "risk": "从工作中几乎感受不到成就感，长期感到空虚倦怠（1-5分）", "remedy": "成就感来源梳理：识别真正带来满足的来源，主动增加相关工作比重", "selfTest": "连续7天记录「有成就感」的时刻，日均0次=成就感来源缺失"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "人脉信息资源价值（通过关系获取的信息对决策的帮助程度）", "risk": "拥有人脉却很少从中获得有价值的信息，资源未被激活（1-5分）", "remedy": "关系价值盘点：列出关键人脉及其擅长领域，明确可向谁咨询什么，定期维护", "selfTest": "统计近一个月通过人脉获得的「有用信息」，0条=人脉信息价值未开发"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "机会资源获取效率（通过关系获得推荐、合作机会的频率）", "risk": "很少通过关系获得机会，缺少主动争取推荐的意识（1-5分）", "remedy": "机会激活：向关键人脉明确说明你正在寻找的机会，让对方知道可以如何帮你", "selfTest": "统计近3个月由人脉带来的推荐/合作机会次数，0次=机会获取效率偏低"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "情感资源支持力度（遇到情绪问题时获得陪伴、鼓励的程度）", "risk": "情绪低落时缺少可获得陪伴与鼓励的关系支持（1-5分）", "remedy": "支持网络清单：列出3位可倾诉的对象，约定互助方式，脆弱时主动联系而非独自硬扛", "selfTest": "回顾最近3次情绪低落，获得有效陪伴≥2次为正常，0次=情感支持缺位"}, {"dim": "关键关系链", "l2": "资源杠杆率", "l3": "物质资源互助水平（与关系对象间应急物质支持的便捷度）", "risk": "遇到经济或物质困难时，缺少可便捷获得互助的关系（1-5分）", "remedy": "互助关系培育：平时主动在能力范围内帮助他人，建立 reciprocity 信任，明确可互助的对象", "selfTest": "设想「急需借一笔周转金」，能否说出≥1位可开口的对象，说不出=物质互助水平不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "自然节律同步度：作息顺应日出日落、四季变化", "risk": "作息长期昼夜颠倒、违背自然节律，身体与精神状态紊乱（1-5分）", "remedy": "节律回归：逐步提前入睡、早起见光，按季节调整作息与活动强度", "selfTest": "连续7天记录入睡时间与日出时间的间隔，长期日出后>2小时才起=节律不同步"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "自然疗愈依赖度：主动寻求山水、植物、阳光修复", "risk": "缺少与自然的连接，压力时不会借助自然环境恢复（1-5分）", "remedy": "自然疗愈习惯：每周安排一次户外自然接触（散步/园艺/晒太阳），记录身心变化", "selfTest": "统计近一个月主动接触自然的次数，0次=自然疗愈缺位"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "环境感知敏锐度：对天气、气压、温度的生理感应", "risk": "对环境变化迟钝，天气或气压变化引发身体不适却不知原因（1-5分）", "remedy": "环境觉察：记录身体状态与天气/气压的关联，提前做好应对（保暖/补水/休息）", "selfTest": "连续7天记录身体不适与环境变化的对应，能识别≥1种规律=觉察建立，全无察觉=敏锐度低"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "生态责任行为：垃圾分类、低碳生活、动植物保护", "risk": "缺少生态责任意识，日常生活中无环保行动（1-5分）", "remedy": "微环保行动：从垃圾分类、减少一次性用品开始，逐步建立低碳生活习惯", "selfTest": "连续7天记录环保行为次数，日均0次=生态责任行动缺位"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "跨文化智慧：东方\"天人合一\"与原住民\"万物有灵\"", "risk": "缺少「人与自然一体」的整体观，把环境仅当作索取对象（1-5分）", "remedy": "整体观培养：阅读或体验「天人合一」理念，在决策中纳入对环境与整体的影响考量", "selfTest": "连续7天记录「考虑整体影响」的决策次数，0次=整体观未被应用"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "工具驾驭能力：对核心生产工具的熟练掌控", "risk": "对核心工作工具一知半解，效率低下却不愿系统学习（1-5分）", "remedy": "工具精进：选定1-2个核心工具，系统学习进阶功能，每周实践一个新技巧", "selfTest": "连续7天记录因工具不熟练导致的低效时刻，日均≥2次=工具驾驭不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "物品能量管理：断舍离、维护保养、秩序感建立", "risk": "物品堆积杂乱、疏于维护，生活空间缺乏秩序感（1-5分）", "remedy": "物品管理：按「使用频率」分批断舍离，建立物品归位与定期保养习惯", "selfTest": "连续14天记录整理/丢弃物品的动作，0次=物品能量管理缺位"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "金钱之外的财富观：房产、股权、收藏品认知", "risk": "财富观狭窄，只认现金储蓄，忽视资产配置与多元价值（1-5分）", "remedy": "财富观拓宽：学习房产、股权、收藏等资产特性，结合自身情况建立多元财富认知", "selfTest": "能否说出至少3类资产形式及其风险收益特征，说不出=财富观偏窄"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "人机交互边界：数字化时代与虚拟世界的平衡", "risk": "过度沉浸数字世界，现实人际与身心活动被严重挤压（1-5分）", "remedy": "数字边界：设定屏幕使用上限与无屏幕时段，把时间投资到真实连接与身体活动", "selfTest": "连续7天记录屏幕使用时长，日均>6小时或现实活动<1小时=人机边界失衡"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "跨文化智慧：西方\"理性工具使用\"与东方\"物我合一\"", "risk": "看待工具非黑即白，要么过度依赖技术、要么排斥技术（1-5分）", "remedy": "整合视角：学习「用工具而不被工具用」，在效率与人文之间寻找平衡", "selfTest": "连续7天记录「被工具牵着走」的时刻，日均≥2次=工具关系失衡"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "规则适应性：对法律、制度、潜规则的理解适应", "risk": "对规则要么漠视违规、要么僵化不懂变通，处处碰壁（1-5分）", "remedy": "规则认知：区分法律底线、制度流程与潜规则，守住底线同时学习灵活适应", "selfTest": "连续7天记录因不懂规则造成的摩擦，日均≥1次=规则适应性不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "系统博弈能力：在复杂系统中寻找最优解", "risk": "在复杂人际或组织系统中缺乏策略，常被局面牵着走（1-5分）", "remedy": "系统思维：画出资方、关系、利益格局图，识别关键节点，采取多赢策略", "selfTest": "回顾近1个月一次复杂局面，能否说出关键相关方与自己的策略，说不清=系统博弈能力弱"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "契约精神：合同、承诺、信用体系的重视执行", "risk": "轻视契约与承诺，随意违约或忽视信用积累（1-5分）", "remedy": "信用建设：认真对待每个约定，无法履行时提前沟通，主动维护个人信用记录", "selfTest": "统计近一个月未兑现的约定次数，≥2次且未沟通=契约精神不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "宏观趋势洞察：对经济周期、政策导向的感知力", "risk": "对宏观趋势与政策变化迟钝，决策常滞后于环境变化（1-5分）", "remedy": "趋势关注：每周固定阅读行业与政策信息，记录对本行业的影响判断", "selfTest": "连续4周是否形成趋势判断笔记，<2次=宏观洞察力不足"}, {"dim": "关键关系链", "l2": "生态与系统链接", "l3": "跨文化智慧：西方\"契约精神\"与东方\"顺势而为\"", "risk": "固守单一文化视角，在规则与变通间缺乏灵活智慧（1-5分）", "remedy": "双重视角：在坚守契约底线的前提下学会顺势调整，避免教条与投机两端", "selfTest": "连续7天记录「死守规则/随意变通」导致的问题，日均≥1次=文化智慧失衡"}, {"dim": "事业链", "l2": "财富杠杆与风控合规", "l3": "知识产权质押融资", "risk": "有知识产权却不知道可用于质押融资，资金周转困难（1-5分）", "remedy": "融资认知：了解知识产权质押融资的条件与流程，评估自身资产适配性", "selfTest": "能否说出知识产权质押融资的基本条件，说不出=融资渠道认知不足"}, {"dim": "事业链", "l2": "财富杠杆与风控合规", "l3": "机构投资吸引与资金提前回笼", "risk": "不懂得展示价值吸引投资，资金回笼慢、发展受限（1-5分）", "remedy": "融资准备：梳理核心价值与商业模型，准备清晰的融资/回款方案", "selfTest": "能否向他人清晰讲明项目的投资价值，讲不清=融资表达不足"}, {"dim": "事业链", "l2": "财富杠杆与风控合规", "l3": "资产流动性提升", "risk": "资产大量沉淀在难变现的形态，流动性差（1-5分）", "remedy": "流动性管理：评估资产变现周期，适度配置高流动性资产，避免资金链紧张", "selfTest": "估算一个月内可变现资产占比，<20%=流动性偏低"}, {"dim": "事业链", "l2": "财富杠杆与风控合规", "l3": "全流程法律法规符合性", "risk": "经营活动存在合规盲区，可能触碰法律红线（1-5分）", "remedy": "合规审查：梳理业务各环节的法律要求，定期自查或请专业审核", "selfTest": "能否列出业务的≥3项合规要求，列不出=合规意识不足"}, {"dim": "事业链", "l2": "财富杠杆与风控合规", "l3": "税务合规性保障", "risk": "税务处理不规范，存在漏报错报风险（1-5分）", "remedy": "税务规范：了解相关税务义务，保留凭证，必要时请专业财税支持", "selfTest": "能否说清主要税种的申报义务，说不清=税务合规不足"}, {"dim": "事业链", "l2": "财富杠杆与风控合规", "l3": "金融与法律风险防控", "risk": "缺乏金融与法律风险的防控意识，暴露在高风险敞口中（1-5分）", "remedy": "风险防控：识别主要金融/法律风险点，设定底线与应急预案，必要时专业咨询", "selfTest": "能否说出当前最大的1项金融/法律风险及应对，说不出=风险防控缺位"}]}];
+/* FHES_SIX_ADV_BEGIN — 顾问端客户主档 家庭六/事业六/个人六自查入口（S37–S54，2026-12-17） */
+(function(){
+  var SURVEYS = (window.FHES_SIX_INDEX_SURVEYS || []).concat(window.FHES_PERSONAL_SIX_SURVEYS || []);
+  if(!SURVEYS.length) return;
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var KEY='fhes_six_ans_', CID=function(){return (typeof state!=='undefined'&&state.detailId)||'me'};
+  function load(){try{return JSON.parse(localStorage.getItem(KEY+CID())||'{}')}catch(e){return {}}}
+  function save(o){try{localStorage.setItem(KEY+CID(),JSON.stringify(o))}catch(e){}}
+  function byId(id){for(var i=0;i<SURVEYS.length;i++)if(SURVEYS[i].id===id)return SURVEYS[i];return null}
+  function body(){return $('detailBody')}
+
+  function pickerHtml(){
+    var ans=load(),h='';
+    h+='<div style="font-size:13px;color:#64748B;line-height:1.6;margin-bottom:12px">顾问可在此引导客户逐项自评（1–5 分），结果按本源观察项呈现，供顾问结合六维本源深度解读。客户侧同一份答卷通过本地存档同步口径（S37–S54，含个人六）。本自查仅作生活方式参考，不构成医学或心理诊断。</div>';
+    ['家庭六','事业六','个人六'].forEach(function(sys){
+      h+='<div style="font-size:14px;font-weight:700;margin:14px 0 8px;color:'+(sys==='家庭六'?'#0F6E56':(sys==='事业六'?'#C2410C':'#0EA5E9'))+'">'+(sys==='家庭六'?'🏠 家庭六指数':(sys==='事业六'?'💼 事业六指数':'🧘 个人六指数'))+'</div>';
+      SURVEYS.filter(function(s){return s.system===sys}).forEach(function(s){
+        var rec=ans[s.id],done=rec&&rec.answers&&Object.keys(rec.answers).length;
+        var pct=done?Math.round(done/s.dims.length*100):0;
+        h+='<div style="border:1px solid #E2E8F0;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px">';
+        h+='<div style="flex:1"><div style="font-size:14px;font-weight:600">'+s.icon+' '+esc(s.name)+' <span style="font-size:11px;color:#94A3B8">'+s.code+'</span></div>';
+        h+='<div style="font-size:12px;color:#64748B;margin-top:3px">'+s.dims.length+' 项观察 · '+(done?('进度 '+pct+'%'):'未开始')+'</div></div>';
+        h+='<button class="mini-btn" style="background:'+s.color+';color:#fff;border:none;white-space:nowrap" onclick="FHES_SIX_ADV.open(\''+s.id+'\')">'+(done?'继续':'开始')+'</button></div>';
+      });
+    });
+    return h;
+  }
+  function showPicker(){var b=body();if(b)b.innerHTML=pickerHtml()}
+
+  function openSheet(id,sidx){
+    var s=byId(id);if(!s)return;
+    var ans=load(),rec=ans[id]||{answers:{}};sidx=sidx||0;
+    if(sidx>=s.dims.length){showResult(id);return}
+    var d=s.dims[sidx],cur=rec.answers[sidx]||0;
+    var opts=[1,2,3,4,5].map(function(v){return '<button onclick="FHES_SIX_ADV.answer(\''+id+'\','+sidx+','+v+')" style="flex:1;padding:10px 4px;border:1px solid '+(cur===v?s.color:'#E2E8F0')+';background:'+(cur===v?s.color:'#fff')+';color:'+(cur===v?'#fff':'#334155')+';border-radius:8px;cursor:pointer;font-size:15px;font-weight:600">'+v+'</button>'}).join('');
+    var h='<div style="font-size:12px;color:#64748B;margin-bottom:4px">'+s.icon+' '+esc(s.name)+' · '+(sidx+1)+'/'+s.dims.length+'</div>';
+    h+='<div style="font-size:12px;color:#64748B">'+esc(d.dim)+' · '+esc(d.l2)+' · '+esc(d.l3)+'</div>';
+    h+='<div style="font-size:15px;line-height:1.7;padding:14px;background:#F8FAFC;border-radius:10px;margin:10px 0">'+esc(d.risk)+'</div>';
+    h+='<div style="font-size:13px;color:#64748B;margin-bottom:6px">按最近两周真实状态自评：1=完全没有 → 5=非常明显</div>';
+    h+='<div style="display:flex;gap:6px">'+opts+'</div>';
+    h+='<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">';
+    if(sidx>0)h+='<button class="mini-btn" onclick="FHES_SIX_ADV.open(\''+id+'\','+(sidx-1)+')">‹ 上一项</button>';
+    h+='<button class="mini-btn" style="background:'+s.color+';color:#fff;border:none" onclick="FHES_SIX_ADV.answer(\''+id+'\','+sidx+','+(cur||1)+',1)">'+(cur?'下一项 ›':'选1并继续 ›')+'</button>';
+    h+='<button class="mini-btn" onclick="FHES_SIX_ADV.showPicker()">返回列表</button>'+(s.system==='个人六'?'<button class="mini-btn" onclick="FHES_SIX_ADV.result(\''+id+'\')">查看六维诊断</button>':'')+'</div>';
+    var b=body();if(b)b.innerHTML=h;
+  }
+  function answer(id,sidx,v,next){
+    var ans=load(),rec=ans[id]||{answers:{}};rec.answers[sidx]=v;rec.savedAt=Date.now();ans[id]=rec;save(ans);
+    if(next)openSheet(id,sidx+1);else openSheet(id,sidx);
+  }
+  function showResult(id){
+    var s=byId(id);if(!s)return;
+    var rec=(load()[id]||{}).answers||{};
+    var keys=Object.keys(rec).map(Number).filter(function(k){return rec[k]>=4});
+    var h='<div style="font-size:13px;color:#64748B;line-height:1.6;margin-bottom:10px"><b>'+s.icon+' '+esc(s.name)+' · 自查结果</b><br>以下为自评 ≥4 分（较明显）的观察项，附调节方向与自测方法。</div>';
+    if(!keys.length){h+='<div style="padding:18px;background:#F0FDF4;border-radius:10px;color:#166534;font-size:14px">本次自评未出现 ≥4 分的明显关注项，状态较平稳。</div>'}
+    else keys.forEach(function(k){var d=s.dims[k];if(!d)return;
+      h+='<div style="border:1px solid #FCD34D;background:#FFFBEB;border-radius:10px;padding:12px;margin-bottom:10px">';
+      h+='<div style="font-size:14px;font-weight:600;color:#92400E">'+esc(d.dim)+' · '+esc(d.l3)+' <span style="font-size:12px;color:#B45309">'+rec[k]+'/5</span></div>';
+      h+='<div style="font-size:13px;margin-top:6px"><b>调节方向：</b>'+esc(d.remedy)+'</div>';
+      h+='<div style="font-size:13px;margin-top:4px"><b>自测方法：</b>'+esc(d.selfTest)+'</div></div>'});
+    if(s.system==='个人六' && window.__advSixSysApi && window.__advSixSysApi.diag){
+      var d=advPersonalDiag(CID());
+      window.__advP6LastSheet=id;
+      advP6ArchiveCycle(CID(),d);
+
+      h+='<div style="margin-top:14px;border-top:1px solid #E2E8F0;padding-top:12px">';
+      h+='<div style="font-size:14px;font-weight:700;color:#0284C7;margin-bottom:8px">个人六维指数诊断 <span style="font-size:11px;color:#94A3B8;font-weight:400">'+esc(d.algo)+'</span></div>';
+      if(d.any && d.total && d.total.idx!=null){
+        h+='<div style="font-size:13px;color:#334155;margin-bottom:10px">个人六维综合指数：<b style="color:#0284C7;font-size:17px">'+d.total.idx+'</b>'+(d.total.tier?(' · '+esc(d.total.tier.icon+d.total.tier.name)):'')+'</div>';
+        h+=advP6CycleCompareHtml(CID());
+
+        (d.rows||[]).forEach(function(r){
+          h+='<div style="border:1px solid #E2E8F0;border-radius:10px;padding:9px 11px;margin-bottom:8px">';
+          h+='<div style="display:flex;justify-content:space-between;font-size:12px;color:#334155"><span>'+esc(r.code)+' '+esc(r.name)+'</span><span>'+(r.tier?esc(r.tier.icon+r.tier.name):'未评定')+' · 覆盖'+r.coverage+'%</span></div>';
+          h+='<div style="height:8px;background:#E2E8F0;border-radius:6px;margin:7px 0 0"><div style="height:8px;width:'+(r.idx==null?0:r.idx)+'%;background:#0EA5E9;border-radius:6px"></div></div>';
+          if(r.concerns&&r.concerns.length)h+='<div style="font-size:11px;color:#92400E;margin-top:5px">关注项 '+r.concerns.length+' 项（自评≥4）</div>';
+          h+='</div>';
+        });
+      }else{
+        h+='<div style="padding:12px;background:#FFFBEB;border-radius:10px;color:#92400E;font-size:13px">尚未完成个人六自查，暂不生成指数，不臆造分数。</div>';
+      }
+      h+='<div style="font-size:11px;color:#94A3B8;margin-top:8px">'+esc(d.disclaimer||'本报告仅为生活方式自我观察参考，不构成医学或心理诊断。')+'</div>';
+      h+='<div style="margin-top:10px"><button class="mini-btn" onclick="window.__advP6Snapshot()">存档本次状态</button></div></div>';
+
+    }
+    h+='<div style="margin-top:14px"><button class="mini-btn" onclick="FHES_SIX_ADV.showPicker()">返回专项列表</button></div>';
+    var b=body();if(b)b.innerHTML=h;
+  }
+
+  var ADV_P6_CYCLE_PREFIX='fhes_p6free_cycle_';
+  function advP6CycleKey(mid){return ADV_P6_CYCLE_PREFIX+mid}
+  function advP6LoadCycle(mid){try{return JSON.parse(localStorage.getItem(advP6CycleKey(mid))||'null')}catch(e){return null}}
+  function advP6SnapshotOf(d){
+    if(!d||!d.any||!d.rows||!d.rows.length)return null;
+    var vals=d.rows.map(function(r){return r.idx}).filter(function(x){return x!=null});
+    var mean=vals.length?Math.round(vals.reduce(function(a,b){return a+b},0)/vals.length):null;
+    var low=d.rows.filter(function(r){return r.idx!=null&&r.idx<70}).length;
+    return {ts:Date.now(),total:(d.total&&d.total.idx!=null)?d.total.idx:mean,mean:mean,low:low,
+      rows:d.rows.map(function(r){return{id:r.id,name:r.name,idx:r.idx}})};
+  }
+  function advP6ArchiveCycle(mid,d){
+    var snap=advP6SnapshotOf(d);if(!snap)return null;
+    mid=mid||CID();var all=advP6LoadCycle(mid),prev=all&&all.last?all.last:null;
+    var sig=JSON.stringify(snap.rows.map(function(r){return r.idx}));
+    if(prev&&prev.sig===sig)return all;
+    var rec={cycle:prev?(prev.cycle||0)+1:1,ts:snap.ts,total:snap.total,mean:snap.mean,low:snap.low,
+      rows:snap.rows,sig:sig,prev:prev?{cycle:prev.cycle,ts:prev.ts,total:prev.total,mean:prev.mean,low:prev.low,rows:prev.rows}:null};
+    var out={last:rec,history:((all&&all.history)||[]).concat([rec]).slice(-12)};
+    try{localStorage.setItem(advP6CycleKey(mid),JSON.stringify(out))}catch(e){}
+    return out;
+  }
+  function advP6DeltaHtml(now,before,goodWhenDown){
+    if(typeof now!=='number'||typeof before!=='number')return '';
+    var d=now-before,good=goodWhenDown?d<0:d>0;
+    if(d===0)return ' <span style="color:#94A3B8">—</span>';
+    return ' <span style="color:'+(good?'#1F7A5C':'#E8892B')+'">'+(d>0?'▲ +':'▼ ')+d+'</span>';
+  }
+  function advP6CycleCompareHtml(mid){
+    var all=advP6LoadCycle(mid),cur=all&&all.last,prev=cur&&cur.prev;
+    var h='<div style="border:1px dashed #BAE6FD;border-radius:10px;padding:11px;background:#F0F9FF;margin:10px 0">';
+    h+='<div style="font-size:13px;font-weight:600;color:#0369A1;margin-bottom:8px">跨周期校准对照（个人六维 · 同口径内核）</div>';
+    if(!cur){h+='<div style="font-size:12px;color:#0369A1;line-height:1.6">顾问端首次诊断后自动存档，下一次查看诊断即可看到 ▲▼ 变化对照。</div>'}
+    else if(!prev){h+='<div style="font-size:12px;color:#0369A1;line-height:1.6">第 '+cur.cycle+' 次存档（综合 '+cur.total+'）。完成下一次自测后可对照变化。</div>'}
+    else{
+      h+='<div style="font-size:12px;color:#0369A1;margin-bottom:6px">第 '+prev.cycle+' 次 → 第 '+cur.cycle+' 次 · '+new Date(prev.ts).toLocaleDateString('zh-CN')+' → '+new Date(cur.ts).toLocaleDateString('zh-CN')+'</div>';
+      h+='<div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px 4px;font-size:12px;text-align:center;align-items:center">';
+      h+='<div style="color:#64748B;text-align:left">指标</div><div style="color:#64748B">上次</div><div style="color:#64748B">本次</div>';
+      var rows=[['综合指数',prev.total,cur.total,false],['六维均值',prev.mean,cur.mean,false],['待提升维度(&lt;70)',prev.low,cur.low,true]];
+      rows.forEach(function(r){
+        h+='<div style="color:#64748B;text-align:left">'+r[0]+'</div><div style="color:#64748B">'+r[1]+'</div><div style="color:#0F172A">'+r[2]+advP6DeltaHtml(r[2],r[1],r[3])+'</div>';
+      });
+      h+='</div>';
+    }
+    h+='<div style="font-size:11px;color:#64748B;margin-top:8px;line-height:1.6">真实改变以练习陪伴证据为准，问卷只作参考；存档仅记录指数聚合值，不改写作答、不重算内核。</div>';
+    h+='</div>';return h;
+  }
+  function advP6CycleState(mid){
+    var all=advP6LoadCycle(mid||CID());
+    if(!all||!all.last)return{count:0,cycle:0,any:false};
+    return{count:(all.history||[]).length,cycle:all.last.cycle,any:true,last:all.last};
+  }
+  function advPersonalDiag(mid){
+    mid=mid||CID();
+    var d=window.__advSixSysApi&&window.__advSixSysApi.diag?window.__advSixSysApi.diag('personal',mid,'A'):null;
+    var sv=(d&&d.systems&&d.systems.personal)||{rows:[],total:null,any:false};
+    var rows=(sv.rows||[]).map(function(r){return {
+      id:r.id,code:r.code||'',name:r.name||'',idx:(r.idx==null?null:r.idx),
+      tier:r.tier?{name:r.tier.name||'',icon:r.tier.icon||'',note:r.tier.note||''}:null,
+      concerns:(r.concerns||[]).map(function(c){return {dim:c.dim||'',l3:c.l3||'',v:c.v,remedy:c.remedy||'',selfTest:c.selfTest||''}}),
+      coverage:r.coverage||0,answered:r.answered||0,total:r.total||0,source:r.source||'none'
+    }});
+    return {mid:mid,algo:(d&&d.algo)||null,any:!!sv.any,rows:rows,
+      total:sv.total?{idx:sv.total.idx,tier:sv.total.tier?{name:sv.total.tier.name||'',icon:sv.total.tier.icon||''}:null}:null,
+      disclaimer:(d&&d.disclaimer)||'本报告仅为生活方式自我观察参考，不构成医学或心理诊断。'};
+  }
+  window.__advPersonal6Api={diag:advPersonalDiag,algo:'FHES_SIX_SYSTEM/v1',api:'PERSONAL6FREE/v2',
+    cycle:function(mid){return advP6CycleState(mid||CID())},
+    archive:function(mid){return advP6ArchiveCycle(mid||CID(),advPersonalDiag(mid||CID()))}};
+  window.__advP6Snapshot=function(){var _m=CID();advP6ArchiveCycle(_m,advPersonalDiag(_m));if(window.__advP6LastSheet&&window.FHES_SIX_ADV&&window.FHES_SIX_ADV.result)window.FHES_SIX_ADV.result(window.__advP6LastSheet);};
+
+  window.FHES_SIX_ADV={
+    showPicker:showPicker, open:openSheet, answer:answer, result:showResult,
+    openTab:function(){ if(typeof state!=='undefined') state.detailTab='sixIndex'; if(typeof switchTab==='function') switchTab('sixIndex'); }
+  };
+
+  // 包装 openDetail：追加第6个tab
+  var _open=window.openDetail;
+  if(typeof _open==='function') window.openDetail=function(){
+    var r=_open.apply(this,arguments);
+    try{
+      var th=$('detailTabs');
+      if(th && !th.querySelector('[data-t="sixIndex"]')){
+        var d=document.createElement('div');d.className='tab';d.setAttribute('data-t','sixIndex');
+        d.textContent='家庭六/事业六/个人六自查';
+        d.onclick=function(){FHES_SIX_ADV.openTab()};
+        th.appendChild(d);
+      }
+    }catch(e){}
+    return r;
+  };
+  // 包装 renderDetailTab：sixIndex 分支
+  var _r=window.renderDetailTab;
+  if(typeof _r==='function') window.renderDetailTab=function(){
+    if(typeof state!=='undefined' && state.detailTab==='sixIndex'){ showPicker(); return; }
+    return _r.apply(this,arguments);
+  };
+})();
+/* FHES_SIX_ADV_END */
+</script>
+<!--FHES_SIX_ADV_END--><!--FAMLINK_START-->
+<script id="famMeetingLinkAdvBlock">
+(function(){
+  if(window.__famLinkAdvInstalled) return;
+  window.__famLinkAdvInstalled=true;
+  var D=document;
+  function E(id){return D.getElementById(id)}
+  function esc(s){try{return escHtml(s)}catch(e){}return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+  function parseObj(t){try{var o=(typeof t==='string')?JSON.parse(t):t;return (o&&typeof o==='object')?o:null}catch(e){return null}}
+  function curClient(){
+    try{
+      // getCidClient 是局部函数、全局不可达；直接按 state 取当前选中客户
+      var id=(typeof state!=='undefined')?(state.detailId||state.profCid||state.curCid):'';
+      var cs=(typeof state!=='undefined'&&state.clients)||[];
+      for(var i=0;i<cs.length;i++) if(cs[i]&&String(cs[i].id)===String(id)) return cs[i];
+      if(typeof getCidClient==='function') return getCidClient();
+    }catch(e){}
+    return null;
+  }
+  var FID_MEET=/^wb_fhes_fid_(.+?)_meeting_(\d+)$/;
+
+  // 从当前客户的 fidData 里定位 fid 与指数快照（annotate-only，不重算）
+  function snapAndFid(c){
+    var fd=(c&&c.fidData)||{},fid='';
+    var ks=Object.keys(fd);
+    for(var i=0;i<ks.length;i++){var m=FID_MEET.exec(ks[i]);if(m){fid=m[1];break}}
+    if(!fid){
+      try{fid=pickSelfFid(c&&c.selfData?c.selfData:{data:fd})||''}catch(e){}
+    }
+    if(!fid) return {fid:'',snap:null};
+    var sp=parseObj(fd['wb_fhes_fid_'+fid+'_index']);
+    return {fid:fid,snap:sp};
+  }
+  function snapLineHtml(){
+    var c=curClient(),r=snapAndFid(c),sp=r.snap;
+    var h='<div id="famMeetSnapAdv" style="margin:0 0 10px;border:1px solid #A7F3D0;background:#F0FDF4;border-radius:9px;padding:8px 10px;font-size:12px;color:#065F46;line-height:1.6">';
+    h+='<b>关联家庭和谐指数口径</b> <span style="color:#64748B">（客户端生成并上云 · 顾问端只读，不重算）</span><br>';
+    if(!sp||sp.idx==null){ h+='<span style="color:#64748B">尚未生成指数快照 · 不臆造</span>'; }
+    else{
+      var share='';
+      try{
+        var mw=sp.memberWeights||{};
+        if(sp.source==='measured'){
+          var parts=[];for(var k in mw){if(Object.prototype.hasOwnProperty.call(mw,k))parts.push((k==='me'?'我':k)+' '+Math.round((mw[k]||0)*100)+'%')}
+          share=parts.length?parts.join(' · '):'客户反馈占比';
+        }else{ share='未提供占比 · 成员等权（估算）'; }
+      }catch(e){share='—'}
+      h+='指数 <b>'+esc(sp.idx)+'</b> · 口径 '+esc(sp.algo||'—')+'<br>';
+      h+='关键人 '+esc(sp.keyPerson||'—')+' · '+esc(share)+'<br>';
+      h+='<span style="color:#64748B">快照时间 '+(sp.at?esc(new Date(sp.at).toLocaleString('zh-CN')):'—')+' · 仅展示口径，不参与会议聚合</span>';
+    }
+    h+='</div>';
+    return h;
+  }
+
+  function inject(node,parent,ref){
+    try{parent.insertBefore(D.createRange().createContextualFragment(snapLineHtml()),ref)}catch(e){}
+  }
+  function watchArchive(){
+    if(window.__famLinkAdvWatching) return;
+    window.__famLinkAdvWatching=true;
+    var tries=0,timer=setInterval(function(){
+      if(E('famMeetSnapAdv')){ if(++tries>3600)clearInterval(timer); return; }
+      // 仅客户主档 overview 显示
+      var inOverview=(typeof state!=='undefined')&&state.detailTab==='overview';
+      if(!inOverview){ if(++tries>3600)clearInterval(timer); return; }
+      var box=E('v18FamArchivePane');
+      if(box){
+        var card=box.querySelector('.v18fc-card')||box, head=box.querySelector('.v18fc-h');
+        if(head&&head.parentNode===card) inject(null,card,head.nextSibling);
+        else inject(null,card,card.firstChild);
+      }else{
+        // 档案卡未渲染时，退化挂到 detailBody 顶部（同属客户主档 overview 归户区）
+        var body=E('detailBody');
+        if(body&&body.firstChild) inject(null,body,body.firstChild);
+      }
+      if(++tries>3600) clearInterval(timer);
+    },600);
+  }
+
+  function install(){ watchArchive(); }
+  if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',install); else install();
+  window.__famLinkAdvApi={snapLineHtml:snapLineHtml,snapAndFid:snapAndFid};
+})();
+</script>
+<!--FAMLINK_END-->
+<!--ROLESVC_START-->
+<script id="roleSvcBlock">
+/* 角色服务总览页：三类付费角色（家庭主理人L2/创业者L3/健康顾问机构L4）服务交付视图。
+   复用 RC_ROLE_CLIENT_TIER / RC_ROLE_META / DLV_SUBS / state.clients，零新算法、不接支付不露价、不写疗效。*/
+(function(){
+  var D=document, RS_TAB="family";
+  var TIER=(typeof RC_ROLE_CLIENT_TIER!=="undefined")?RC_ROLE_CLIENT_TIER:{
+    family:{tier:"L2",name:"家庭健康主理人",workbench:"L2 家庭工作台"},
+    entrepreneur:{tier:"L3",name:"创业者（事业—健康双轴）",workbench:"L3 创业者工作台"},
+    advisor:{tier:"L4",name:"健康顾问 / 机构",workbench:"L4 服务者操作台"}
+  };
+  var ROLES=[["family","家庭主理人"],["entrepreneur","创业者"],["advisor","健康顾问 / 机构"]];
+  var SUBS=(typeof DLV_SUBS!=="undefined")?DLV_SUBS:[];
+  function clientsOf(role){
+    try{var cs=(typeof state!=="undefined"&&state.clients)||[];
+      return cs.filter(function(c){var r=c&&(c.role||c.clientRole);
+        if(!r)return false;
+        return r===role||(role==="advisor"&&(r==="consultant"||r==="advisor"));
+      })}catch(e){return []}
+  }
+  function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(m){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[m]})}
+  function tabHtml(){
+    var h='<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:8px;flex-wrap:wrap">';
+    ROLES.forEach(function(p){var k=p[0];h+='<button class="mini-btn" data-rs="'+k+'" onclick="window.__rsTab(\''+k+'\')"'
+      +(RS_TAB===k?' style="background:#2D8B6F;color:#fff"':'')+'>'+esc(p[1])+'</button>'})
+    return h+'</div></div>';
+  }
+  function bodyHtml(){
+    var k=RS_TAB,t=TIER[k]||{},label=(ROLES.filter(function(p){return p[0]===k})[0]||[])[1]||k;
+    var h='<div class="card" style="border:1px solid #0E7490;border-radius:14px;padding:16px">';
+    h+='<div style="font-size:15px;font-weight:700;color:#0E7490;margin-bottom:6px">'+esc(label)+' · 服务交付总览</div>';
+    h+='<div style="font-size:12px;color:#64748B;line-height:1.7;margin-bottom:12px">客户档位 '+esc(t.tier||"—")
+      +" · "+esc(t.name||"")+" · 对应 "+esc(t.workbench||"—")
+      +'。以下为顾问可交付的服务项与客户入口；服务内容仅作生活方式陪伴参考，不构成医学诊断。';
+    h+='</div>';
+    h+='<div style="font-size:13px;font-weight:600;margin:10px 0 6px">可交付服务清单</div>';
+    h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">';
+    SUBS.forEach(function(s){h+='<span class="tag" style="border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:12px">'+esc(s[1])+'</span>'})
+    h+='</div>';
+    var cs=clientsOf(k);
+    h+='<div style="font-size:13px;font-weight:600;margin:10px 0 6px">对应客户（'+cs.length+'）</div>';
+    if(!cs.length){h+='<div style="padding:12px;background:var(--muted,#F8FAFC);border-radius:8px;font-size:13px;color:var(--muted-foreground,#64748B)">暂无该档位客户（客户角色未标注时不臆造）</div>'}
+    else{h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
+      cs.forEach(function(c){h+='<button class="mini-btn" onclick="window.__rsOpen(\''+esc(c.id)+'\')">查看 '+esc(c.name||c.id)+'</button>'})
+      h+='</div>'}
+    h+='<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button class="mini-btn" onclick="window.__rsGo(\'assess\')">客户快测 / 报告</button>'
+      +'<button class="mini-btn" onclick="window.__rsGo(\'paidsvc\')">付费服务交付台</button></div>';
+    h+='<div style="font-size:11px;color:var(--muted-foreground,#64748B);margin-top:12px;line-height:1.6">服务交付参考 · 不构成医学诊断 · 产品码核销在对应工作台办理，本页不收款、不露价、不写疗效。</div>';
+    return h+'</div>';
+  }
+  window.renderRoleSvc=function(){
+    var host=D.getElementById("page-rolesvc");if(!host)return;
+    host.innerHTML=tabHtml()+bodyHtml();
+  };
+  window.__rsTab=function(k){RS_TAB=k;window.renderRoleSvc()};
+  window.__rsOpenRole=function(k){RS_TAB=k;try{switchPage('rolesvc')}catch(e){};try{window.renderRoleSvc&&window.renderRoleSvc()}catch(e){}};
+  window.__rsGo=function(id){try{switchPage(id)}catch(e){}};
+  window.__rsOpen=function(id){try{openDetail(id)}catch(e){}};
+})();
+</script>
+<!--ROLESVC_END-->
+<script id="fhesModelShadowBlock">
+/* __FHES_SKINNY_NOREVERT_V1__ 本地回退开关彻底移除 */
+/* FHES P2 · 模型云灰度切流（白名单起步，__FHES_MODEL_CUTOVER_V2__）· 顾问端
+ * 服务端 gate：relay /api/model/diagnose 回带 grayHit；仅白名单 mid 切云端权威。
+ * ORIG_DIAG 保存原始内核用于真比对（杜绝包装后自己比自己的假绿）；本地回退开关已移除，评分权威唯一走模型云。
+ * 内核零改、DOM 零交集（仅 #detailBody，不碰 CLI 任何 DOM）。 */
+
+/* __FHES_GATE_ADV_V1__ 运行时闸：唯一权威 + 禁止本地回落 + 友好话术（DOM 零交集，仅 #detailBody） */
+(function(){
+  if(window.__FHES_GATE_ADV_V1__) return; window.__FHES_GATE_ADV_V1__=true;
+  var D=document, lastNotice=0;
+  function loggedIn(){
+    try{
+      if(typeof fhesAuth==='function'){var a=fhesAuth();var s=a&&a.getSession&&a.getSession();if(s&&(s.accessToken||s.token))return true;}
+    }catch(e){}
+    try{var raw=localStorage.getItem('fhes_auth_session')||localStorage.getItem('fhes_auth')||'';if(raw&&raw.length>20)return true;}catch(e){}
+    return false;
+  }
+  function shell(system,mid,model,reason){
+    return {mid:mid||'me',system:system||'all',algo:'FHES_SIX_SYSTEM/v1',ts:Date.now(),model:model||'A',
+      systems:{},fused:null,any:false,__blocked:true,__reason:reason,
+      disclaimer:'本结果仅供参考，不构成医疗诊断或疗效承诺',hotline:'如有不适请及时就医'};
+  }
+  function notice(reason){
+    var now=Date.now(); if(now-lastNotice<60000) return;
+    var host=D.getElementById('detailBody'); if(!host) return;
+    lastNotice=now;
+    var g=D.getElementById('fhesModelGate');
+    if(!g){ g=D.createElement('div'); g.id='fhesModelGate';
+      g.style.cssText='position:relative;z-index:60;margin:10px 0;padding:12px 14px;border:1px solid #0F766E;border-radius:10px;background:#F0FDF4;color:#0F3D33;font-size:13px;line-height:1.7';
+      host.insertBefore(g,host.firstChild); }
+    var loginBtn='<button type="button" class="mini-btn" data-fhes-gate="login" style="background:#2D8B6F;color:#fff;border:none;padding:4px 12px;border-radius:6px;margin-left:8px;cursor:pointer">去登录</button>';
+    var retryBtn='<button type="button" class="mini-btn" data-fhes-gate="retry" style="background:#2D8B6F;color:#fff;border:none;padding:4px 12px;border-radius:6px;margin-left:8px;cursor:pointer">重试</button>';
+    g.innerHTML = reason==='auth'
+      ? '<div>为生成云端专属测评结果，请先登录。'+loginBtn+'</div>'
+      : '<div>模型服务暂时忙，请稍后重试；重新登录也可恢复服务。'+retryBtn+'</div>';
+    g.querySelectorAll('[data-fhes-gate]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var k=b.getAttribute('data-fhes-gate');
+        try{ if(k==='login'){ location.reload(); }
+             else { window.__FHES_MODEL_AUTHORITATIVE={}; g.remove(); lastNotice=0; if(typeof window.__fhesModelShadow==='function')window.__fhesModelShadow('personal','me','A'); } }catch(e){ location.reload(); }
+      });
+    });
+  }
+  window.__FHES_SCORE_GATE=function(system,mid,model){
+    mid=mid||'me'; model=model||'A';
+    var key=[system,mid,model].join('~');
+    var a=(window.__FHES_MODEL_AUTHORITATIVE||{})[key];
+    if(a&&a.systems&&typeof a==='object') return {ok:true,data:a};
+    var reason=loggedIn()?'degraded':'auth';
+    notice(reason);
+    return {ok:false,blocked:true,shell:shell(system,mid,model,reason),reason:reason};
+  };
+  // diag 体首闸覆盖全部路径；原 shadow 包装的 ORIG_DIAG 捕获的是带闸原始 diag，链路一致。
+})();
+(function(){
+  if(window.__FHES_MODEL_CUTOVER_V2__) return; window.__FHES_MODEL_CUTOVER_V2__=true;
+  window.__FHES_MODEL_DIFF=window.__FHES_MODEL_DIFF||[];
+  window.__FHES_MODEL_SHADOW=window.__FHES_MODEL_SHADOW||{};
+  window.__FHES_MODEL_AUTHORITATIVE=window.__FHES_MODEL_AUTHORITATIVE||{};
+  var D=document, done={};
+  function mid(){ try{return (typeof state!=='undefined'&&state.detailId)||'me'}catch(e){return 'me'} }
+  var ORIG_DIAG=null;
+  try{ if(window.__advSixSysApi&&typeof window.__advSixSysApi.diag==='function') ORIG_DIAG=window.__advSixSysApi.diag; }catch(e){}
+  function badge(){
+    var h=D.querySelector('#detailBody'); if(!h) return null;
+    var b=D.getElementById('fhesModelBadge');
+    if(!b){ b=D.createElement('div'); b.id='fhesModelBadge';
+      b.style.cssText='font-size:11px;line-height:1.4;opacity:.75;margin:6px 0 2px;padding:2px 6px;border:1px solid var(--border,#2D8B6F);border-radius:6px;display:inline-block';
+      h.insertBefore(b,h.firstChild); }
+    return b;
+  }
+  var _st={ver:'',cloud:'init',auth:false};
+  function renderBadge(){ try{var b=badge();if(!b)return;
+      var tail=_st.auth&&_st.cloud==='ok'?' · 云端权威':_st.cloud==='ok'?' · 校验通过':_st.cloud==='off'?' · 云离线/本地计算':'';
+      var txt='内核 v1'+(_st.ver?' · 模型云 '+_st.ver:'')+tail;
+      b.textContent=txt;b.style.color=(_st.cloud==='off')?'#b45309':'';
+    }catch(e){}
+  }
+  function setBadge(txt, degraded){ if(txt.indexOf('模型云')>=0){_st.ver=(txt.match(/模型云\s*([\d.]+)/)||[])[1]||_st.ver;} if(degraded){_st.cloud='off';} renderBadge(); }
+  function post(path,obj){
+    try{ if(typeof apiPost!=='function') return Promise.resolve(null);
+      return Promise.resolve(apiPost(path,obj)).then(function(r){ if(!r||typeof r.json!=='function') return null; return r.json(); });
+    }catch(e){ return Promise.resolve(null); }
+  }
+  function rowsIdx(sv){ try{return (sv.rows||[]).map(function(x){return x.idx}).join(',')}catch(e){return ''} }
+  try{
+    if(window.__advSixSysApi&&typeof window.__advSixSysApi.diag==='function'&&ORIG_DIAG){
+      window.__advSixSysApi.diag=function(system,m,model){
+        m=m||mid(); model=model||'A';
+        var a=window.__FHES_MODEL_AUTHORITATIVE[[system,m,model].join('~')];
+        if(a&&a.systems) return a;
+        return ORIG_DIAG.apply(window.__advSixSysApi,arguments);
+      };
+    }
+  }catch(e){}
+  function localDiag(system,m,model){ try{ return ORIG_DIAG?ORIG_DIAG.call(window.__advSixSysApi,system,m,model):null; }catch(e){ return null; } }
+  function shadow(system,m,model){
+    m=m||mid(); model=model||'A';
+    var key=[system,m,model].join('~'); if(done[key])return; done[key]=1;
+    var local=localDiag(system,m,model), ans={};
+    try{ ans=JSON.parse(localStorage.getItem('fhes_six_ans_'+m)||'{}'); }catch(e){}
+    post('/api/model/diagnose',{system:system,mid:m,model:model,answers:ans}).then(function(c){
+      if(!c||c.degraded||!c.ok||!c.data){ _st.cloud='off'; _st.auth=false; renderBadge(); return; }
+      _st.cloud='ok'; renderBadge();
+      try{
+        var cs=(c.data.systems&&c.data.systems[system])||{};
+        var ls=(local&&local.systems&&local.systems[system])||{};
+        var ct=cs.total&&cs.total.idx, lt=ls.total&&ls.total.idx;
+        if(ct!==lt || rowsIdx(cs)!==rowsIdx(ls)){
+          if(window.__FHES_MODEL_DIFF.length<50) window.__FHES_MODEL_DIFF.push({t:Date.now(),system:system,mid:m,cloud:ct,local:lt,cloudRows:rowsIdx(cs),localRows:rowsIdx(ls)});
+          console.warn('[FHES model shadow diff]',window.__FHES_MODEL_DIFF[window.__FHES_MODEL_DIFF.length-1]);
+        }
+        window.__FHES_MODEL_SHADOW[key]=c.data;
+        if(c.grayHit===true){ window.__FHES_MODEL_AUTHORITATIVE[key]=c.data; _st.auth=true; renderBadge(); }
+      }catch(e){}
+    });
+  }
+  window.__fhesModelShadow=shadow;
+  window.__fhesModelAuthority=function(key){ return window.__FHES_MODEL_AUTHORITATIVE[key]||null; };
+  function ver(){ post('/api/model/version',{}).then(function(v){
+    if(!v||v.degraded){ _st.cloud='off'; renderBadge(); return; }
+    var d=v.data||{}; _st.ver=d.svcVersion||'?'; if(_st.cloud!=='off')_st.cloud='ok'; renderBadge();
+  }); }
+  try{
+    ver(); setTimeout(ver,1500); setInterval(ver,60000);
+    var tries=0, t=setInterval(function(){
+      var h=D.querySelector('#detailBody');
+      if(h){ try{shadow('personal',mid(),'A');}catch(e){} clearInterval(t); }
+      if(++tries>120) clearInterval(t);
+    },500);
+  }catch(e){}
+})();
+</script>
+<script id="fhesResumeAdvBlock">/* __FHES_RESUME_ADV_V1__ · 断后身份与数据无缝续接 A2/B1/C · ADV · 内核零改 */
+!function(){
+  if(window.__FHES_RESUME_ADV_DONE__)return;window.__FHES_RESUME_ADV_DONE__=true;
+  var PendKey="fhes_resume_pending",CtxKey="fhes_resume_ctx",TOK="x-fhes-user-token",RID="x-fhes-req-id";
+  function jget(k){try{var v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+  function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function ctxGet(){try{return JSON.parse(sessionStorage.getItem(CtxKey)||"{}")||{}}catch(e){return{}}}
+  function ctxSet(p){try{sessionStorage.setItem(CtxKey,JSON.stringify(Object.assign({},ctxGet(),p,{ts:Date.now()})))}catch(e){}}
+  function reqId(){return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+  function hdrOf(init){
+    var h=(init&&init.headers)||{};
+    try{if(h&&typeof h.forEach==="function"){var o={};h.forEach(function(v,k){o[k]=v});return o}}catch(e){}
+    return h;
+  }
+  // A2: SDK getSession 取最新 token（内部 ensure 自动 refresh）；与 relay 登录写入同源
+  function freshToken(){
+    try{
+      var a=(typeof window.fhesAuthCons==="function")?window.fhesAuthCons():null;
+      if(a&&a.getSession)return a.getSession().then(function(r){var d=r&&r.data||{},sess=d.session||d;return(sess&&(sess.accessToken||sess.access_token))||""}).catch(function(){return""});
+    }catch(e){}
+    return Promise.resolve((typeof session!=="undefined"&&session&&session.access_token)||"");
+  }
+  function enqueue(path,method,body){
+    var a=jget(PendKey);if(a.length>=50)a.shift();
+    a.push({path:path,method:method||"POST",body:body,ts:Date.now(),reqId:reqId()});jset(PendKey,a);
+  }
+  function takeQueue(){var a=jget(PendKey);jset(PendKey,[]);return a}
+  var _orig=window.fetch;
+  if(typeof _orig==="function" && !_orig.__fhesResumeWrapped){
+    var wrapped=function(input,init){
+      var self=this;
+      var url=(typeof input==="string")?input:(input&&input.url)||"";
+      var hdr=hdrOf(init);
+      var hadToken=!!(hdr&&hdr[TOK]);
+      var method=((init&&init.method)||"GET").toUpperCase();
+      var isWrite=/POST|PUT|PATCH|DELETE/.test(method);
+      var body=init&&init.body;
+      function attempt(over){
+        var i2=Object.assign({},init||{});
+        var h2=Object.assign({},hdr);
+        if(over)Object.assign(h2,over);
+        i2.headers=h2;
+        return _orig.call(self,input,i2);
+      }
+      return attempt().then(function(r){
+        if(r&&r.status===401&&hadToken){
+          return freshToken().then(function(tok){
+            if(!tok||tok===hdr[TOK])return r;
+            var over={};over[TOK]=tok;over[RID]=reqId();
+            return attempt(over);
+          }).catch(function(){return r});
+        }
+        return r;
+      }).catch(function(err){
+        if(isWrite&&url.indexOf("/api/")>=0)enqueue(url,method,body);
+        throw err;
+      });
+    };
+    wrapped.__fhesResumeWrapped=true;wrapped.__orig=_orig;
+    try{window.fetch=wrapped}catch(e){}
+  }
+  function flush(){
+    var q=takeQueue();if(!q.length)return Promise.resolve(0);
+    var of=(window.fetch&&window.fetch.__orig)||window.fetch;
+    return freshToken().then(function(tok){
+      q.forEach(function(it){
+        try{
+          var h={"Content-Type":"application/json"};
+          if(tok)h[TOK]=tok;h[RID]=it.reqId||reqId();
+          var u=it.path+(it.path.indexOf("?")>=0?"&":"?")+"sharecode=7JURFAAY5E";
+          of.call(window,u,{method:it.method||"POST",headers:h,body:it.body}).catch(function(){enqueue(it.path,it.method,it.body)});
+        }catch(e){}
+      });
+      return q.length;
+    });
+  }
+  window.__fhesResume={freshToken:freshToken,enqueue:enqueue,take:takeQueue,flush:flush,ctxSet:ctxSet,ctxGet:ctxGet,PendKey:PendKey,CtxKey:CtxKey};
+  try{window.addEventListener("online",function(){setTimeout(flush,300)})}catch(e){}
+  function capture(){try{var a=location.hash||"";var t=document.querySelector(".tab.on,.nav-item.on,[aria-selected=true]");ctxSet({view:a||(t&&t.id)||"",mid:(t&&t.dataset&&t.dataset.mid)||""})}catch(e){}}
+  try{window.addEventListener("hashchange",capture)}catch(e){}
+  try{document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")capture()})}catch(e){}
+  window.__fhesResumeRestore=function(){var c=ctxGet();try{if(c.view&&c.view.charAt(0)==="#"&&location.hash!==c.view)location.hash=c.view}catch(e){}return c};
+  capture();
+}();
+</script>
+<script id="fhesTemp8AdvBlock">/* __FHES_TEMP8_ADV_V1__ · 8点温度基线监测 · ADV · uiVer=1.1 · 内核零改 */
+!function(){
+  if(window.__FHES_TEMP8_ADV_DONE__)return;window.__FHES_TEMP8_ADV_DONE__=true;
+  /* === 算法核心（_temp8_core.js 逐字内嵌，与 CLI 同源） === */
+/* FHES 8 点温度基线指数 · 算法核心（单一权威源）
+ * 可在 Node 直接 require 做真值/变异测试，也可原样内嵌浏览器注入块。
+ * 权重 A/G/T = 0.40/0.30/0.30（主理人 2026-12-19 拍板）。
+ * 纯计算：不读 DOM、不读 localStorage、不写任何外部状态。
+ * W / CFG 暴露为可变对象，便于变异测试精确触达断言。
+ */
+(function (root) {
+  "use strict";
+  // 8 个下肢对称测温点；order 从远心(toe=0)到近心(knee=3)
+  var POS = [
+    { key: "left_big_toe",  side: "L", name: "左大脚趾", group: "toe",   order: 0 },
+    { key: "right_big_toe", side: "R", name: "右大脚趾", group: "toe",   order: 0 },
+    { key: "left_instep",   side: "L", name: "左脚面",   group: "instep",order: 1 },
+    { key: "right_instep",  side: "R", name: "右脚面",   group: "instep",order: 1 },
+    { key: "left_ankle",    side: "L", name: "左脚踝",   group: "ankle", order: 2 },
+    { key: "right_ankle",   side: "R", name: "右脚踝",   group: "ankle", order: 2 },
+    { key: "left_knee",     side: "L", name: "左膝盖",   group: "knee",  order: 3 },
+    { key: "right_knee",    side: "R", name: "右膝盖",   group: "knee",  order: 3 }
+  ];
+  var GROUPS = ["toe", "instep", "ankle", "knee"];
+  var GROUP_NAME = { toe: "大脚趾", instep: "脚面", ankle: "脚踝", knee: "膝盖" };
+  // 组名 → readings key 后缀（脚趾实际 key 是 big_toe，必须显式映射，勿用组名直拼）
+  var GROUP_KEY = { toe: "big_toe", instep: "instep", ankle: "ankle", knee: "knee" };
+  // 权重（可变，便于变异测试）；默认拍板值
+  var W = { A: 0.40, G: 0.30, T: 0.30 };
+  // 阈值（可变，便于变异测试）
+  var CFG = {
+    ANCHOR: 36.75,   // 温度锚点（沿用现有 tempScoreOf）
+    TEMP_K: 40,      // 温度系数（沿用现有）
+    REF_SEC: 1680,   // 28 分钟，低于此标"仅供参考"
+    COV_MIN: 0.5,    // 覆盖率下限，低于此不评分
+    VALID_MIN: 34, VALID_MAX: 43
+  };
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function mean(arr) {
+    if (!arr || !arr.length) return null;
+    var s = 0, n = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var v = Number(arr[i]);
+      if (!isNaN(v) && v >= CFG.VALID_MIN && v <= CFG.VALID_MAX) { s += v; n++; }
+    }
+    return n ? s / n : null;
+  }
+  function validVals(arr) {
+    var out = [];
+    if (!arr || !arr.length) return out;
+    for (var i = 0; i < arr.length; i++) {
+      var v = Number(arr[i]);
+      if (!isNaN(v) && v >= CFG.VALID_MIN && v <= CFG.VALID_MAX) out.push(v);
+    }
+    return out;
+  }
+  function meansOf(readings) {
+    var m = {};
+    for (var i = 0; i < POS.length; i++) m[POS[i].key] = mean((readings && readings[POS[i].key]) || []);
+    return m;
+  }
+
+  // 指标 A：双侧对称分
+  function scoreA(means) {
+    var parts = [], detail = [];
+    for (var g = 0; g < GROUPS.length; g++) {
+      var grp = GROUPS[g], suf = GROUP_KEY[grp];
+      var l = means["left_" + suf], r = means["right_" + suf];
+      if (l == null || r == null) continue; // 单侧缺测：该组不参与
+      var d = Math.abs(l - r), s;
+      if (d < 0.5) s = 100;
+      else if (d <= 1.5) s = 100 - (d - 0.5) * 50;
+      else s = Math.max(0, 50 - (d - 1.5) * 50);
+      parts.push(s);
+      detail.push({ group: grp, name: GROUP_NAME[grp], left: Math.round(l*100)/100, right: Math.round(r*100)/100, diff: Math.round(d*100)/100, score: Math.round(s) });
+    }
+    if (!parts.length) return { score: null, detail: detail };
+    var avg = parts.reduce(function (a, b) { return a + b; }, 0) / parts.length;
+    return { score: Math.round(avg), detail: detail };
+  }
+
+  // 指标 G：梯度方向分（近心端温度应更高：膝>踝>面>趾）
+  function scoreG(means) {
+    var parts = [], detail = [];
+    var sides = ["L", "R"];
+    var segs = [
+      { hi: "knee",   lo: "ankle",  label: "膝−踝" },
+      { hi: "ankle",  lo: "instep", label: "踝−面" },
+      { hi: "instep", lo: "big_toe",label: "面−趾" }
+    ];
+    for (var si = 0; si < sides.length; si++) {
+      var side = sides[si], pre = side === "L" ? "left_" : "right_";
+      for (var sj = 0; sj < segs.length; sj++) {
+        var sg = segs[sj];
+        var hi = means[pre + sg.hi], lo = means[pre + sg.lo];
+        if (hi == null || lo == null) continue;
+        var d = hi - lo, s;
+        if (d > 0) s = 100;
+        else if (d === 0) s = 60;
+        else s = Math.max(0, 60 + d * 40);
+        parts.push(s);
+        detail.push({ side: side, seg: sg.label, diff: Math.round(d*100)/100, score: Math.round(s) });
+      }
+    }
+    if (!parts.length) return { score: null, detail: detail };
+    var avg = parts.reduce(function (a, b) { return a + b; }, 0) / parts.length;
+    return { score: Math.round(avg), detail: detail };
+  }
+
+  // 指标 T：温度水平分（沿用锚点 / 系数）
+  function scoreT(allVals) {
+    if (!allVals.length) return { score: null, avg: null };
+    var avg = allVals.reduce(function (a, b) { return a + b; }, 0) / allVals.length;
+    var s = clamp(Math.round(100 - Math.abs(avg - CFG.ANCHOR) * CFG.TEMP_K), 0, 100);
+    return { score: s, avg: Math.round(avg * 100) / 100 };
+  }
+
+  function curveDelta(readings) {
+    var maxRound = 0;
+    for (var i = 0; i < POS.length; i++) maxRound = Math.max(maxRound, ((readings && readings[POS[i].key]) || []).length);
+    var perMin = [];
+    for (var r = 0; r < maxRound; r++) {
+      var vals = [];
+      for (var p = 0; p < POS.length; p++) {
+        var v = Number(((readings && readings[POS[p].key]) || [])[r]);
+        if (!isNaN(v) && v >= CFG.VALID_MIN && v <= CFG.VALID_MAX) vals.push(v);
+      }
+      perMin.push(vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length * 100) / 100 : null);
+    }
+    var first = null, last = null;
+    for (var a = 0; a < perMin.length; a++) if (perMin[a] != null) { first = perMin[a]; break; }
+    for (var b = perMin.length - 1; b >= 0; b--) if (perMin[b] != null) { last = perMin[b]; break; }
+    var delta = (first != null && last != null) ? Math.round((last - first) * 100) / 100 : null;
+    return { perMin: perMin, first: first, last: last, delta: delta };
+  }
+
+  function anomaliesOf(aRes, gRes, tRes, isRef, coverage) {
+    var out = [];
+    aRes.detail.forEach(function (d) {
+      if (d.diff > 1.5) out.push({ code: "ASYM_" + d.group, level: "warn", text: d.name + "双侧温差 " + d.diff + "℃，建议关注下肢循环，下次重点观察" });
+      else if (d.diff > 0.5) out.push({ code: "ASYM_" + d.group, level: "tip", text: d.name + "双侧温差 " + d.diff + "℃，可在下次监测时留意" });
+    });
+    gRes.detail.forEach(function (d) {
+      if (d.diff < 0) out.push({ code: "GRAD_" + d.side + "_" + d.seg, level: "tip", text: (d.side === "L" ? "左" : "右") + "侧" + d.seg + "梯度偏弱，建议结合体感观察" });
+    });
+    if (tRes.avg != null) {
+      if (tRes.avg < 35.5) out.push({ code: "T_LOW", level: "tip", text: "整体温度偏低，注意保暖与环境温度影响" });
+      else if (tRes.avg > 37.5) out.push({ code: "T_HIGH", level: "tip", text: "整体温度偏高，可结合活动与环境因素观察" });
+    }
+    if (coverage < 1) out.push({ code: "COV", level: "tip", text: "部分测温点缺测，结果仅基于已采集点位计算" });
+    if (isRef) out.push({ code: "REF", level: "tip", text: "监测不足 28 分钟，本次数据仅供参考" });
+    return out;
+  }
+
+  /* 主入口：score(session)
+   * session: { readings:{pos:[...]}, durationSec:number, mode?:string }
+   */
+  function score(session) {
+    var readings = (session && session.readings) || {};
+    var durationSec = (session && Number(session.durationSec)) || 0;
+    var means = meansOf(readings);
+    var aRes = scoreA(means);
+    var gRes = scoreG(means);
+    var allVals = [];
+    var validPos = 0;
+    for (var i = 0; i < POS.length; i++) {
+      var vv = validVals(readings[POS[i].key] || []);
+      if (vv.length) validPos++;
+      allVals = allVals.concat(vv);
+    }
+    var coverage = validPos / POS.length;
+    var tRes = scoreT(allVals);
+    var isRef = durationSec < CFG.REF_SEC;
+    var baseline8 = null;
+    if (coverage >= CFG.COV_MIN && aRes.score != null && gRes.score != null && tRes.score != null) {
+      baseline8 = clamp(Math.round(aRes.score * W.A + gRes.score * W.G + tRes.score * W.T), 0, 100);
+    }
+    var curve = curveDelta(readings);
+    return {
+      A: aRes.score, G: gRes.score, T: tRes.score,
+      baseline8: baseline8,
+      coverage: Math.round(coverage * 100) / 100,
+      validPos: validPos,
+      isReferenceOnly: isRef,
+      report: {
+        avgDiff4: aRes.detail,
+        gradient6: gRes.detail,
+        avgTemp: tRes.avg,
+        delta: curve.delta,
+        curve: curve.perMin,
+        anomalies: anomaliesOf(aRes, gRes, tRes, isRef, coverage)
+      }
+    };
+  }
+
+  var api = {
+    POS: POS, GROUPS: GROUPS, GROUP_NAME: GROUP_NAME, GROUP_KEY: GROUP_KEY,
+    W: W, CFG: CFG,
+    clamp: clamp, mean: mean, score: score
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.__FHES_TEMP8_CORE__ = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+  /* === 存储：独立 key，滚动 50 条 === */
+  var SK="wb_fhes_cons_temp8Sessions";
+  function sessLoad(){try{var a=JSON.parse(localStorage.getItem(SK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function sessSave(a){try{a=a.slice(-50);localStorage.setItem(SK,JSON.stringify(a))}catch(e){}}
+  function latest(){var a=sessLoad();return a.length?a[a.length-1]:null}
+  function ofCid(cid){var a=sessLoad().filter(function(s){return s.cid===cid});return a.length?a[a.length-1]:null}
+  function tc(v){v=Number(v);if(isNaN(v))return{c:"#94A3B8",n:"缺"};if(v<35)return{c:"#3B82F6",n:"冷"};if(v<36)return{c:"#22C55E",n:"凉"};if(v<=37)return{c:"#EAB308",n:"温"};return{c:"#EF4444",n:"热"}}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function pad(n){return n<10?"0"+n:""+n}
+  function fmt(sec){return pad(Math.floor(sec/60))+":"+pad(sec%60)}
+  function toast(msg){
+    var t=document.getElementById("fhesT8AdvToast");
+    if(!t){t=document.createElement("div");t.id="fhesT8AdvToast";t.style.cssText="position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:100001;background:#0F172A;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.28);display:none;max-width:90vw;text-align:center";document.body.appendChild(t)}
+    t.textContent=msg;t.style.display="block";if(t._tm)clearTimeout(t._tm);t._tm=setTimeout(function(){t.style.display="none"},2200);
+  }
+  /* === 通用多线折线 === */
+  var LCOL=["#7C3AED","#0EA5E9","#10B981","#F59E0B","#EF4444","#8B5CF6","#EC4899","#14B8A6"];
+  function mkChart(cv,series,title){
+    if(!cv||!cv.getContext)return;var g=cv.getContext("2d"),W=cv.width,H=cv.height;g.fillStyle="#fff";g.fillRect(0,0,W,H);
+    var lo=null,hi=null;series.forEach(function(se){(se.vals||[]).forEach(function(v){if(v==null||isNaN(v))return;lo=lo==null?v:Math.min(lo,v);hi=hi==null?v:Math.max(hi,v)})});
+    if(lo==null){g.fillStyle="#94A3B8";g.font="12px sans-serif";g.fillText("暂无逐点数据",40,H/2);return}
+    lo=Math.floor(lo-0.3);hi=Math.ceil(hi+0.3);if(hi-lo<1)hi=lo+1;
+    var px=function(i,n){return 42+(n<=1?0:(W-52)*i/(n-1))},py=function(v){return 14+(H-34)*(1-(v-lo)/(hi-lo))};
+    g.strokeStyle="#E2E8F0";g.lineWidth=1;for(var k=0;k<=4;k++){var yy=14+(H-34)*k/4;g.beginPath();g.moveTo(42,yy);g.lineTo(W-8,yy);g.stroke()}
+    g.fillStyle="#64748B";g.font="10px sans-serif";g.fillText(hi.toFixed(1),2,18);g.fillText(lo.toFixed(1),2,H-12);
+    series.forEach(function(se,si){var vals=se.vals||[],color=se.color||LCOL[si%LCOL.length];g.strokeStyle=color;g.lineWidth=se.dash?1:2;if(se.dash)g.setLineDash([4,3]);g.beginPath();var first=true;
+      vals.forEach(function(v,i){if(v==null||isNaN(v)){first=true;return}var x=px(i,vals.length),y=py(v);if(first){g.moveTo(x,y);first=false}else g.lineTo(x,y)});g.stroke();g.setLineDash([]);
+      if(!se.dash){g.fillStyle=color;vals.forEach(function(v,i){if(v==null||isNaN(v))return;var x=px(i,vals.length),y=py(v);g.beginPath();g.arc(x,y,2.2,0,Math.PI*2);g.fill()})}
+    });if(title){g.fillStyle="#475569";g.font="11px sans-serif";g.fillText(title,42,H-2)}
+  }
+  function legendHtml(names){return '<div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0 10px;font-size:11px;color:#475569">'+names.map(function(n,i){return '<span><span style="display:inline-block;width:9px;height:9px;background:'+LCOL[i%LCOL.length]+';border-radius:2px;margin-right:3px;vertical-align:middle"></span>'+esc(n)+'</span>'}).join("")+'</div>'}
+  var CORE=window.__FHES_TEMP8_CORE__,POS=CORE.POS,t8State=null,timer=null;
+  function posSeries(readings){return POS.map(function(p,i){return {name:p.name,color:LCOL[i%LCOL.length],vals:(readings&&readings[p.key])||[]}})}
+  function avgSeries(curve){return {name:"8点均值",color:"#0F172A",dash:true,vals:curve||[]}}
+  function overlay(){var o=document.getElementById("fhesT8AdvOverlay");if(!o){o=document.createElement("div");o.id="fhesT8AdvOverlay";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.62);display:none;align-items:center;justify-content:center;padding:16px";document.body.appendChild(o)}return o}
+  function close(){var o=overlay();o.style.display="none";if(timer){clearInterval(timer);timer=null}t8State=null}
+  function clientOptions(sel){var cs=(typeof window.state!=="undefined"&&window.state&&window.state.clients)||[];var h='<select id="fhesT8AdvCid" style="width:100%;padding:6px;font-size:14px;border:1px solid #CBD5E1;border-radius:7px"><option value="">— 选择客户 —</option>';cs.forEach(function(c){h+='<option value="'+esc(c.id)+'"'+(sel===c.id?' selected':'')+'>'+esc(c.name||c.id)+'</option>'});return h+'</select>'}
+  function start(){
+    var cid=document.getElementById("fhesT8AdvCid")?document.getElementById("fhesT8AdvCid").value:"";
+    if(!cid){alert("请先选择客户");return}
+    t8State={cid:cid,startAt:Date.now(),durationSec:0,readings:{},round:0,total:30,prefill:{}};
+    POS.forEach(function(p){t8State.readings[p.key]=[]});
+    var prev=ofCid(cid);if(prev&&prev.readings)POS.forEach(function(p){var a=prev.readings[p.key];if(a&&a.length)t8State.prefill[p.key]=a[a.length-1]});
+    var o=overlay();o.style.display="flex";render();
+    timer=setInterval(function(){if(!t8State)return;t8State.durationSec=Math.floor((Date.now()-t8State.startAt)/1000);var t=document.getElementById("fhesT8AdvTimer");if(t)t.textContent=fmt(t8State.durationSec)+" / 30:00"},1000);
+  }
+  function render(){
+    if(!t8State)return;var o=overlay(),done=t8State.round;
+    var h='<div style="width:100%;max-width:600px;max-height:92vh;overflow:auto;background:#fff;border-radius:14px;padding:18px;font-size:14px;color:#1E293B">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:17px">8 点温度基线监测 · 顾问代录入</b><button onclick="window.__temp8adv.close()" style="border:none;background:#F1F5F9;border-radius:8px;padding:4px 10px;cursor:pointer">关闭</button></div>';
+    h+='<div style="font-size:12px;color:#64748B;margin-bottom:10px">下肢 8 对称点 · 30 分钟每分钟一轮　<span id="fhesT8AdvRound" style="display:inline-block;background:#E0F2FE;color:#0284C7;font-weight:800;border-radius:20px;padding:2px 10px;margin:0 4px">第 '+done+' / 30 轮</span>　<span id="fhesT8AdvTimer" style="color:#0369A1;font-weight:700">'+fmt(t8State.durationSec)+' / 30:00</span></div>';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">';
+    POS.forEach(function(p){var arr=t8State.readings[p.key],last=arr.length?arr[arr.length-1]:t8State.prefill[p.key],cc=last!=null?tc(last):{c:"#E2E8F0",n:"待测"};
+      h+='<div style="border:1px solid #E2E8F0;border-radius:9px;padding:8px;background:'+cc.c+'18"><div style="font-size:12px;color:#475569;margin-bottom:4px">'+esc(p.name)+' <span style="float:right;color:'+cc.c+'">'+cc.n+'</span></div><input id="fhesT8Adv_'+p.key+'" type="number" step="0.1" min="34" max="43" value="'+(last!=null?last:"")+'" placeholder="36.5" style="width:100%;padding:5px 7px;font-size:14px;border:1px solid #CBD5E1;border-radius:7px"></div>'});
+    h+='</div><div style="font-size:12px;color:#475569;font-weight:600;margin-bottom:2px">实时趋势（逐轮 · 8 点）</div>';
+    h+='<canvas id="fhesT8AdvLiveChart" width="520" height="140" style="width:100%;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:2px"></canvas>';
+    h+=legendHtml(POS.map(function(p){return p.name}));
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">';
+    h+='<button onclick="window.__temp8adv.usePrev()" style="background:#F1F5F9;border:none;border-radius:8px;padding:7px 12px;cursor:pointer">沿用上轮值</button>';
+    h+='<button id="fhesT8AdvRecBtn" onclick="window.__temp8adv.record()" style="background:#0284C7;color:#fff;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:700">记录本轮</button>';
+    h+='<button onclick="window.__temp8adv.finish()" style="background:#2D8B6F;color:#fff;border:none;border-radius:8px;padding:7px 14px;cursor:pointer">结束并出报告</button></div>';
+    h+='<p class="cr-tip" style="font-size:12px;color:#64748B;line-height:1.7">仅评估下肢温度对称性与趋势，<b>不属于医学诊断</b>。温度异常仅提示关注循环与下次观察，不替代医院检查与执业医师判断。</p></div>';
+    o.innerHTML=h;mkChart(document.getElementById("fhesT8AdvLiveChart"),posSeries(t8State.readings),"轮次 → 温度（℃）");
+  }
+  function readInputs(){POS.forEach(function(p){var el=document.getElementById("fhesT8Adv_"+p.key);if(!el)return;var v=parseFloat(el.value);if(!isNaN(v)&&v>=34&&v<=43){t8State.readings[p.key].push(Math.round(v*10)/10);t8State.prefill[p.key]=Math.round(v*10)/10}})}
+  function usePrev(){if(!t8State)return;POS.forEach(function(p){var el=document.getElementById("fhesT8Adv_"+p.key);if(el&&t8State.prefill[p.key]!=null)el.value=t8State.prefill[p.key]})}
+  function record(){
+    if(!t8State)return;readInputs();t8State.round++;
+    var badge=document.getElementById("fhesT8AdvRound");if(badge)badge.textContent="第 "+t8State.round+" / 30 轮";
+    mkChart(document.getElementById("fhesT8AdvLiveChart"),posSeries(t8State.readings),"轮次 → 温度（℃）");
+    var b=document.getElementById("fhesT8AdvRecBtn");if(b){b.style.background="#2D8B6F";b.textContent="✓ 已记录 "+t8State.round+" 轮";setTimeout(function(){if(b){b.style.background="#0284C7";b.textContent="记录本轮"}},900)}
+    toast("✓ 已记录第 "+t8State.round+" / 30 轮 · 8 点");
+  }
+  function finish(){
+    if(!t8State)return;readInputs();t8State.durationSec=Math.floor((Date.now()-t8State.startAt)/1000);
+    var sc=CORE.score({readings:t8State.readings,durationSec:t8State.durationSec,mode:"manual"});
+    var sess={id:"T8A"+Date.now().toString(36),ts:Date.now(),cid:t8State.cid,durationSec:t8State.durationSec,isReferenceOnly:sc.isReferenceOnly,mode:"manual",readings:t8State.readings,scores:{A:sc.A,G:sc.G,T:sc.T,baseline8:sc.baseline8},report:sc.report};
+    var a=sessLoad();a.push(sess);sessSave(a);if(timer){clearInterval(timer);timer=null}showReport(sess,sc);
+  }
+  function openForm(){var o=overlay();var h='<div style="width:100%;max-width:420px;background:#fff;border-radius:14px;padding:18px;font-size:14px;color:#1E293B">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">8 点温度监测 · 顾问代录入</b><button onclick="window.__temp8adv.close()" style="border:none;background:#F1F5F9;border-radius:8px;padding:4px 10px;cursor:pointer">关闭</button></div>';
+    h+='<div style="font-size:13px;color:#475569;margin-bottom:10px">选择客户后开始 30 分钟监测（每分钟录入 8 点，共 240 条）。</div><div style="margin-bottom:12px">'+clientOptions()+'</div>';
+    h+='<button onclick="window.__temp8adv.start()" style="width:100%;background:#0284C7;color:#fff;border:none;border-radius:9px;padding:9px;font-weight:700;cursor:pointer">开始监测</button></div>';o.innerHTML=h;o.style.display="flex";
+  }
+  function showReport(sess,sc){
+    var o=overlay(),b8=sc.baseline8,ref=sc.isReferenceOnly;
+    var h='<div style="width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#fff;border-radius:14px;padding:18px;font-size:14px;color:#1E293B">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:17px">监测报告</b><button onclick="window.__temp8adv.close()" style="border:none;background:#F1F5F9;border-radius:8px;padding:4px 10px;cursor:pointer">关闭</button></div>';
+    if(b8==null)h+='<div style="padding:14px;background:#FEF2F2;border-radius:9px;color:#991B1B">有效测温点不足 50%，本次不评分。</div>';
+    else{
+      h+='<div style="text-align:center;padding:10px;background:linear-gradient(135deg,#0284C7,#2D8B6F);color:#fff;border-radius:10px;margin-bottom:12px"><div style="font-size:13px;opacity:.9">温度基线指数 · 8 点综合</div><div style="font-size:38px;font-weight:800">'+b8+'</div><div style="font-size:12px;opacity:.9">A='+sc.A+' · G='+sc.G+' · T='+sc.T+(ref?'　【仅供参考·不足28分钟】':'')+'</div></div>';
+      h+='<div style="font-size:13px;font-weight:600;margin-bottom:2px">8 个测温点 · 逐轮折线</div>';
+      h+='<canvas id="fhesT8AdvChart" width="520" height="220" style="width:100%;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:2px"></canvas>';
+      h+=legendHtml(POS.map(function(p){return p.name}).concat(["8点均值(虚线)"]));
+      var an=sc.report.anomalies||[];h+='<div style="font-size:13px;line-height:1.9">';
+      if(an.length)an.forEach(function(x){h+='<div style="color:'+(x.level==="warn"?"#B45309":"#475569")+'">· '+esc(x.text)+'</div>'});else h+='<div style="color:#2D8B6F">· 双侧温差、梯度方向与温度水平均在观察区间内</div>';h+='</div>';
+    }
+    h+='<p class="cr-tip" style="font-size:12px;color:#64748B;line-height:1.7;margin-top:10px">仅供个人健康管理参考，<b>不属于医学服务</b>，不替代医院检查与执业医师判断。</p></div>';
+    o.innerHTML=h;if(b8!=null){var ss=posSeries(sess.readings);ss.push(avgSeries(sc.report.curve));mkChart(document.getElementById("fhesT8AdvChart"),ss,"轮次 → 温度（℃）")}
+  }
+  /* === 历史面板：入口按钮打开 === */
+  function t8Date(ts){try{var d=new Date(ts);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())}catch(e){return ""}}
+  function cname(cid){var cs=(typeof window.state!=="undefined"&&window.state&&window.state.clients)||[];for(var i=0;i<cs.length;i++)if(cs[i].id===cid)return cs[i].name||cid;return cid}
+  function openHistory(){
+    var o=overlay();var all=sessLoad().slice().sort(function(x,y){return (x.ts||0)-(y.ts||0)});
+    var h='<div style="width:100%;max-width:620px;max-height:92vh;overflow:auto;background:#fff;border-radius:14px;padding:18px;font-size:14px;color:#1E293B">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:17px">8 点温度 · 历次与趋势</b><button onclick="window.__temp8adv.close()" style="border:none;background:#F1F5F9;border-radius:8px;padding:4px 10px;cursor:pointer">关闭</button></div>';
+    if(!all.length){h+='<div style="font-size:13px;color:#64748B;padding:10px;border:1px dashed #E2E8F0;border-radius:10px">尚无 8 点温度会话记录。完成一次 30 分钟监测后，这里会显示历次指数趋势与各次 8 点逐轮折线。</div>'}
+    else{
+      h+='<div style="font-size:13px;color:#475569;margin-bottom:4px">历次温度基线指数（baseline8 · 0–100，非医学评估）</div>';
+      h+='<canvas id="t8AdvTrendChart" width="580" height="150" style="width:100%;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:8px"></canvas>';
+      h+='<div style="font-size:13px;color:#475569;margin:8px 0 4px">历次记录（'+all.length+' 条，点击展开该次 8 点逐轮折线）</div>';
+      all.slice().reverse().forEach(function(s){var b=s.scores&&s.scores.baseline8,rounds=0;try{rounds=(s.readings[POS[0].key]||[]).length}catch(e){}
+        h+='<div style="border:1px solid #E2E8F0;border-radius:9px;margin-bottom:6px;overflow:hidden"><div onclick="window.__temp8adv.toggleHist(\''+s.id+'\')" style="padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;font-size:13px"><span>'+esc(cname(s.cid))+' · '+t8Date(s.ts)+'　指数 <b style="color:#0284C7">'+(b==null?"未评分":b)+'</b>'+(s.isReferenceOnly?' <span style="color:#B45309">参考</span>':'')+'</span><span style="color:#64748B">'+rounds+' 轮 ▾</span></div>';
+        h+='<div id="t8Advh_'+s.id+'" style="display:none;padding:8px;border-top:1px solid #E2E8F0"><div id="t8Advhc_'+s.id+'"></div>'+legendHtml(POS.map(function(p){return p.name}))+'</div></div>'});
+    }
+    h+='</div>';o.innerHTML=h;o.style.display="flex";
+    if(all.length){var cv=document.getElementById("t8AdvTrendChart");mkChart(cv,[{name:"baseline8",color:"#0284C7",vals:all.map(function(s){return s.scores&&s.scores.baseline8!=null?s.scores.baseline8:null})}],"历次 → 温度基线指数")}
+  }
+  function toggleHist(id){var box=document.getElementById("t8Advh_"+id);if(!box)return;var open=box.style.display!=="none";box.style.display=open?"none":"block";
+    if(!open){var host=document.getElementById("t8Advhc_"+id);if(host&&!host.firstChild){var cv=document.createElement("canvas");cv.width=580;cv.height=200;cv.style.cssText="width:100%;border:1px solid #E2E8F0;border-radius:8px";host.appendChild(cv);var s=null,arr=sessLoad();for(var i=0;i<arr.length;i++)if(arr[i].id===id){s=arr[i];break}if(s)mkChart(cv,posSeries(s.readings),"轮次 → 温度（℃）")}}}
+  /* === mount：入口 + 查看历史 === */
+  function mount(){
+    try{
+      if(document.getElementById("fhesT8AdvEntry"))return;
+      var box=document.getElementById("stDevBox")||document.querySelector('.station-dev')||null;var anchor=null;
+      var btns=document.querySelectorAll("button");for(var i=0;i<btns.length;i++){if(btns[i].textContent&&btns[i].textContent.indexOf("新增采集记录")>=0){anchor=btns[i];break}}
+      var wrap=document.createElement("div");wrap.id="fhesT8AdvEntry";wrap.style.cssText="margin:8px 0";
+      var n=sessLoad().length;
+      wrap.innerHTML='<button onclick="window.__temp8adv.openForm()" style="width:100%;background:#0EA5E9;color:#fff;border:none;border-radius:9px;padding:9px;font-weight:700;cursor:pointer">开始 8 点温度监测（30 分钟 · 240 条）</button>'+
+        '<button onclick="window.__temp8adv.openHistory()" style="width:100%;margin-top:6px;background:#F1F5F9;color:#0C4A6E;border:1px solid #BAE6FD;border-radius:9px;padding:7px;font-weight:700;cursor:pointer">查看 8 点历史与趋势'+(n?'（'+n+' 条）':'')+'</button>';
+      if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(wrap,anchor);else if(box)box.insertBefore(wrap,box.firstChild);
+    }catch(e){}
+  }
+  var _origPull=(typeof window.stPullClientCell==="function")?window.stPullClientCell:null;
+  if(_origPull&&!_origPull.__temp8Wrapped){var wp=function(){var r=_origPull.apply(this,arguments);try{stPullClientSummary()}catch(e){}return r};wp.__temp8Wrapped=true;wp.__orig=_origPull;try{window.stPullClientCell=wp}catch(e){}}
+  function stPullClientSummary(){var cs=(typeof window.state!=="undefined"&&window.state&&window.state.clients)||[];var found=null;for(var i=0;i<cs.length;i++){var ce=cs[i].cloudTemp8;if(ce&&ce.baseline8!=null){found={name:cs[i].name||cs[i].id,s:ce};break}}if(found&&typeof stToast==="function")stToast("已带入 "+found.name+" 的 8 点温度基线 "+found.s.baseline8)}
+  try{if(typeof ALGO_DEF!=="undefined"&&ALGO_DEF){ALGO_DEF.temp8On=1;ALGO_DEF.temp8W=0.25;ALGO_DEF.temp8Weights={A:0.40,G:0.30,T:0.30}}}catch(e){}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){mount();setTimeout(mount,400);setTimeout(mount,1200)});else{mount();setTimeout(mount,400);setTimeout(mount,1200)}
+  try{var mo=new MutationObserver(function(){var a=document.querySelector('button');if(a&&!document.getElementById("fhesT8AdvEntry"))mount()});mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+  window.__temp8adv={core:CORE,uiVer:"1.1",openForm:openForm,openHistory:openHistory,start:start,record:record,usePrev:usePrev,finish:finish,close:close,
+    score:function(s){return CORE.score(s)},sessions:sessLoad,latest:latest,ofCid:ofCid,key:SK,mark:"__FHES_TEMP8_ADV_V1__",toast:toast,toggleHist:toggleHist,mkChart:mkChart,posSeries:posSeries};
+  mount();
+}();
+</script>
 </body>
 </html>
