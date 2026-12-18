@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FHES 按客户情况推荐测试 · 全维度决策规格</title>
+<style>
+:root{--brand:#0F766E;--brand-deep:#115E59;--ink:#1E293B;--sub:#475569;--line:#E2E8F0;--bg:#F8FAFC;--amber:#B45309;--amberbg:#FFFBEB;--purple:#7C3AED;--blue:#1D4ED8;--red:#B91C1C;--green:#15803D}
+*{box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);line-height:1.75;margin:0;background:#fff;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 44px 80px}
+h1{font-size:26px;color:var(--brand-deep);margin:0 0 6px;border-bottom:3px solid var(--brand);padding-bottom:12px}
+h2{font-size:20px;color:#fff;background:var(--brand);padding:8px 14px;border-radius:8px;margin:38px 0 16px}
+h3{font-size:16px;color:var(--brand-deep);margin:24px 0 10px;border-left:4px solid var(--brand);padding-left:10px}
+h4{font-size:14px;color:var(--purple);margin:16px 0 8px}
+p{margin:8px 0}
+.lead{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 18px;color:var(--sub);font-size:13px}
+.meta{color:var(--sub);font-size:12px;margin-bottom:22px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg);color:var(--brand-deep);font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#FCFDFE}
+code,.mono{font-family:"SFMono-Regular",Consolas,monospace;background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px;color:#0F172A}
+.tag{display:inline-block;padding:1px 9px;border-radius:20px;font-size:11px;margin:1px 3px 1px 0;white-space:nowrap}
+.t-blue{background:#DBEAFE;color:var(--blue)}.t-teal{background:#CCFBF1;color:var(--brand-deep)}.t-amber{background:#FEF3C7;color:var(--amber)}.t-purple{background:#EDE9FE;color:var(--purple)}.t-red{background:#FEE2E2;color:var(--red)}.t-green{background:#DCFCE7;color:var(--green)}.t-gray{background:#F1F5F9;color:var(--sub)}
+.callout{border-left:4px solid var(--amber);background:var(--amberbg);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0;font-size:13px}
+.callout.red{border-color:var(--red);background:#FEF2F2}
+.callout.green{border-color:var(--green);background:#F0FDF4}
+.flowbox{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0;background:var(--bg)}
+.step{display:flex;gap:12px;align-items:flex-start;margin:9px 0}
+.step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.step .b{flex:1}
+.arrow{color:var(--brand);font-weight:600}
+.tree{font-family:"SFMono-Regular",Consolas,monospace;font-size:12px;line-height:1.9;background:#0F172A;color:#E2E8F0;padding:16px 20px;border-radius:10px;overflow-x:auto;white-space:pre}
+.tree .k{color:#5EEAD4}.tree .v{color:#FCD34D}.tree .c{color:#94A3B8}
+.small{font-size:12px;color:var(--sub)}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h4{margin-top:0}
+.toc{columns:2;font-size:13px}
+.toc a{color:var(--brand-deep);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.badge-num{display:inline-block;background:var(--brand);color:#fff;border-radius:6px;padding:0 7px;font-size:11px;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>FHES 按客户情况推荐测试 · 全维度决策规格</h1>
+<div class="meta">版本 v1.0 · 2026-12-19 · 基于线上 CLI 真源码逐字节取证（<code>8b4763ff</code> / V5.0.57）· 本文档仅为规格设计，未改任何代码、未碰线上</div>
+
+<div class="lead">
+<b>要解决的事：</b>客户带着「不同情况」进来——可能是轻/中/重不同的测评意愿、不同的人生阶段、34 项身心特征里的一项或几项、相互牵连的并发问题、以及当下最想解决的诉求。系统应据此<b>组合出一套该客户专属的测试项目</b>，并在测完后输出<b>对应的结果</b>。本文档把这套决策从散落在代码里的规则，收敛成一张可执行、可核对的完整决策体系。
+</div>
+
+<h3>目录</h3>
+<div class="toc">
+<a href="#c1">一、六维输入模型（总览）</a><br>
+<a href="#c2">二、维度1-2：测评强度 × 人生阶段</a><br>
+<a href="#c3">三、维度3：34 项异常特征全表</a><br>
+<a href="#c4">四、维度4：并发矩阵（两张）</a><br>
+<a href="#c5">五、维度5：客户需求解析（口语→特征）</a><br>
+<a href="#c6">六、维度6：合规闸门与能量档</a><br>
+<a href="#c7">七、组合决策规则（核心算法）</a><br>
+<a href="#c8">八、完整决策流程图</a><br>
+<a href="#c9">九、冲突消解与优先级</a><br>
+<a href="#c10">十、输出结果规范</a><br>
+<a href="#c11">十一、真实场景推演（8 例）</a><br>
+<a href="#c12">十二、代码依据索引</a><br>
+<a href="#c13">十三、边界与红线</a>
+</div>
+
+<h2 id="c1">一、六维输入模型（总览）</h2>
+<p>客户不是只给一个输入。真实场景里，系统同时拿到六类信息，它们<b>共同参与</b>推荐决策。这正是之前泛泛列图漏掉的部分。</p>
+
+<table>
+<tr><th>维度</th><th>输入是什么</th><th>从哪里来</th><th>影响什么</th><th>代码依据</th></tr>
+<tr><td><b>D1 测评强度</b></td><td>轻 / 中 / 重</td><td>客户选择 + 顾问建议 + 痛点复杂度</td><td>决定测试项目的<b>深度与题量</b></td><td><code>SKU_PAIN_MAP.tasks</code></td></tr>
+<tr><td><b>D2 人生阶段</b></td><td>A 筑基 / B 破局 / C 融通</td><td>年龄 / 在职 / 育儿 / 赡养 / 退休</td><td>决定评分的<b>六维权重模型</b></td><td>阶段判定函数 @139124</td></tr>
+<tr><td><b>D3 特征主诉</b></td><td>34 项里的 1 项或几项</td><td>客户点选痛点 / 自查 / 口语描述</td><td>决定<b>推荐哪些专项测试</b></td><td><code>BC_ITEM_CODE</code> / <code>SKU_PAIN_MAP</code></td></tr>
+<tr><td><b>D4 并发矩阵</b></td><td>主诉特征牵连出的其他高危特征</td><td>由 D3 经并发矩阵自动扩展</td><td>决定<b>追加哪些测试、并给出风险提醒</b></td><td><code>COMORBID</code> / <code>PAIN_CONCURRENT</code></td></tr>
+<tr><td><b>D5 当下需求</b></td><td>想解决某一项 / 某几项</td><td>客户口语 / 点选「探图法」卡点</td><td>决定<b>推荐排序与组合焦点</b></td><td><code>SYMPTOM_KWS</code> / <code>fhesPainRec</code></td></tr>
+<tr><td><b>D6 合规与能量档</b></td><td>医疗红线 / 家庭红线 / LEI 1-5 档</td><td>客户档案 + 已有评估</td><td><b>过滤</b>不合规项目、按档位微调</td><td><code>fhesComplyGate</code> / <code>computeLEI</code></td></tr>
+</table>
+
+<div class="callout green">
+<b>一句话概括决策：</b>D5（需求）与 D3（特征）确定「测什么方向」→ D4（并发）扩展出「还要连带测什么」→ D1（强度）与 D2（阶段）确定「测多深、怎么算分」→ D6（合规）做最后过滤 → 输出一套<b>专属测试组合</b>，测完输出<b>五档能量 + 六维指数 + 短板建议 + AI 解读</b>。
+</div>
+
+<h2 id="c2">二、维度1-2：测评强度 × 人生阶段</h2>
+
+<h3>2.1 维度1 · 测评强度（轻 / 中 / 重）</h3>
+<p>强度不是客户随便选的标签，而是对应代码里三档真实存在的测试组合。痛点越复杂、客户意愿越强，推荐的强度越高。</p>
+<table>
+<tr><th>强度</th><th>包含测试项目</th><th>总题量级</th><th>适用场景</th><th>输出深度</th></tr>
+<tr><td><span class="tag t-green">轻</span> 快速自查</td><td>专项前置自查 8 题 / 34 项体感单项 / 探微 36 题</td><td>8–36 题</td><td>客户只是想先看看、探图法单点卡点</td><td>单项体感分 + 能量基线</td></tr>
+<tr><td><span class="tag t-blue">中</span> 深度自评</td><td>专项自查 8 题 + 问道 57 题 + 探微 36 题</td><td>约 100 题</td><td>客户明确想解决某问题，愿意深一层</td><td>六维指数 + 能量档 + 短板建议</td></tr>
+<tr><td><span class="tag t-purple">重</span> 精报告</td><td>专项自查 + 问道 57 题 + 微壹生个人六 93 题（创业则深度 136 题）+ 探微 36 题</td><td>180–280 题</td><td>付费转化意向 / 复杂并发 / 精报告诉求</td><td>全套报告 + AI 解读 + 跨周期对照</td></tr>
+</table>
+<p class="small">依据：<code>W01/W02/W03</code> 任务链（自查8题→问道57→探微36）、<code>B01</code>（自查→深度创业136→问道57→探微36）、<code>TW_ARC_SERIES</code>（探微36/问道57/日新18）、个人六免费版 S49–S54 共 93 项。</p>
+
+<h3>2.2 维度2 · 人生阶段（A / B / C）</h3>
+<p>系统据客户档案自动判定，决定内核用哪套六维权重算分（同一份作答，不同阶段总分会不同）。</p>
+<div class="tree"><span class="c">// 判定顺序（源码逐字节）</span>
+若 <span class="k">band=senior</span>（年长）:
+    仍在职 / 创业 / 赡养 / 转型突破 → <span class="v">B 破局期</span>
+    否则（退休 / 空巢）            → <span class="v">C 融通期</span>
+若 <span class="k">band=child / youth</span> 或 有求学标签        → <span class="v">A 筑基期</span>
+若 有转型标签                                        → <span class="v">B 破局期</span>
+若 事业冲刺 / 育儿 / 赡养 / 家庭幼年期 / 学龄期      → <span class="v">B 破局期</span>
+若 有退休标签                                        → <span class="v">C 融通期</span>
+默认（未登记人生期）                                 → <span class="v">A 筑基期</span></div>
+<table>
+<tr><th>阶段</th><th>名称</th><th>权重特征</th><th>典型人群</th></tr>
+<tr><td><span class="tag t-green">A</span></td><td>筑基期</td><td>harmony / vitality 各 0.25（均衡打底）</td><td>学生、年轻人、未登记人生期</td></tr>
+<tr><td><span class="tag t-blue">B</span></td><td>破局期</td><td>insight / influence 各 0.25（突破导向）</td><td>事业冲刺、育儿、赡养、转型、年长仍在职</td></tr>
+<tr><td><span class="tag t-purple">C</span></td><td>融通期</td><td>harmony / abundance 各 0.2，influence 0.2（整合导向）</td><td>退休、空巢、子女独立</td></tr>
+</table>
+<p class="small">依据：<code>TIER_WEIGHTS</code> / <code>TIER_WEIGHTS_B</code> / <code>TIER_WEIGHTS_C</code> / <code>TIER_MODEL_NAME</code> @142000。</p>
+
+<h2 id="c3">三、维度3：34 项异常特征全表</h2>
+<p>这是「客户不同情况」的基本单元。34 项各有唯一编码 <code>S01–S34</code>，分属六条链。客户可以是其中<b>任一项</b>，也可以<b>多项并发</b>。</p>
+
+<h3>3.1 34 项特征 × 六链分组 × 归属专项</h3>
+<table>
+<tr><th>编码</th><th>特征名</th><th>六链归属</th><th>聚类专项(SKU)</th><th>编码</th><th>特征名</th><th>六链归属</th><th>聚类专项(SKU)</th></tr>
+<tr><td>S01</td><td>睡眠体感不佳</td><td>身体能量链</td><td>P4</td><td>S18</td><td>季节敏感</td><td>家族链</td><td>P10</td></tr>
+<tr><td>S02</td><td>情绪波动</td><td>家庭链</td><td>P9</td><td>S19</td><td>运动不足</td><td>身体能量链</td><td>N11</td></tr>
+<tr><td>S03</td><td>精力透支</td><td>身体能量链</td><td>P9</td><td>S20</td><td>肠道不适</td><td>身体能量链</td><td>N09</td></tr>
+<tr><td>S04</td><td>消化不适</td><td>身体能量链</td><td>N09</td><td>S21</td><td>口腔问题</td><td>身体能量链</td><td>N10</td></tr>
+<tr><td>S05</td><td>疼痛不适</td><td>身体能量链</td><td>N12</td><td>S22</td><td>营养失衡</td><td>身体能量链</td><td>N09</td></tr>
+<tr><td>S06</td><td>呼吸相关体感</td><td>身体能量链</td><td>N12</td><td>S23</td><td>作息紊乱</td><td>身体能量链</td><td>N09</td></tr>
+<tr><td>S07</td><td>皮肤问题</td><td>身体能量链</td><td>N10</td><td>S24</td><td>体重波动</td><td>身体能量链</td><td>N09</td></tr>
+<tr><td>S08</td><td>代谢状态参考</td><td>身体能量链</td><td>N09</td><td>S25</td><td>毛发状态</td><td>身体能量链</td><td>N10</td></tr>
+<tr><td>S09</td><td>免疫低下</td><td>身体能量链</td><td>N10</td><td>S26</td><td>头痛头晕</td><td>身体能量链</td><td>N12</td></tr>
+<tr><td>S10</td><td>认知模糊</td><td>生命本源链</td><td>N15</td><td>S27</td><td>体能下降</td><td>身体能量链</td><td>N11</td></tr>
+<tr><td>S11</td><td>社交回避</td><td>关键关系链</td><td>P9</td><td>S28</td><td>活动不足</td><td>身体能量链</td><td>N11</td></tr>
+<tr><td>S12</td><td>动力缺失</td><td>生命本源链</td><td>N15</td><td>S29</td><td>物质依赖</td><td>生命本源链</td><td>N14</td></tr>
+<tr><td>S13</td><td>意义感缺失</td><td>家庭链</td><td>N15</td><td>S30</td><td>数字过载</td><td>生命本源链</td><td>N13</td></tr>
+<tr><td>S14</td><td>饮食偏嗜</td><td>身体能量链</td><td>N09</td><td>S31</td><td>孤独感</td><td>关键关系链</td><td>P9</td></tr>
+<tr><td>S15</td><td>成瘾倾向</td><td>生命本源链</td><td>N14</td><td>S32</td><td>视疲劳</td><td>身体能量链</td><td>N13</td></tr>
+<tr><td>S16</td><td>环境适应</td><td>家族链</td><td>P10</td><td>S33</td><td>体态不良</td><td>身体能量链</td><td>N11</td></tr>
+<tr><td>S17</td><td>工作压力</td><td>事业链</td><td>P9</td><td>S34</td><td>恢复力弱</td><td>生命本源链</td><td>P9</td></tr>
+</table>
+<div class="callout">
+<b>六链归属</b>（<code>CHAIN6</code>）：身体能量链 21 项 · 生命本源链 6 项（认知/动力/恢复力/成瘾/物质/数字）· 关键关系链 2 项（社交/孤独）· 家庭链 2 项（情绪/意义）· 家族链 2 项（环境/季节）· 事业链 1 项（压力）。<b>聚类专项</b>（<code>ITEM_CLUSTER</code>）把每个特征映射到一张专项自查卷，这是「特征→测试项目」的第一跳。
+</div>
+
+<h3>3.2 聚类专项 → 具体测试任务</h3>
+<p>同一个专项下的特征，共用一组测试任务。这就是客户点选痛点后，系统给出的「建议先做这些自查」。</p>
+<table>
+<tr><th>专项</th><th>覆盖特征</th><th>推荐测试任务</th></tr>
+<tr><td>N09 脾胃/代谢/营养</td><td>S04 S08 S14 S20 S22 S23 S24</td><td>34项体感自查·消化 / 代谢 / 营养 三张专项卷</td></tr>
+<tr><td>N10 免疫/口腔/皮肤/毛发</td><td>S07 S09 S21 S25</td><td>34项体感自查·免疫 / 皮肤 / 口腔 三张专项卷</td></tr>
+<tr><td>N11 运动/体态/耐力</td><td>S19 S27 S28 S33</td><td>34项体感自查·耐力 / 运动 / 体态 三张专项卷</td></tr>
+<tr><td>N12 疼痛/呼吸/头痛</td><td>S05 S06 S26</td><td>34项体感自查·疼痛 / 呼吸 / 头痛 三张专项卷</td></tr>
+<tr><td>N13 护眼/数字健康</td><td>S30 S32</td><td>34项体感自查·护眼 / 数字健康 两张专项卷</td></tr>
+<tr><td>N14 成瘾/物质依赖 <span class="tag t-red">合规高危</span></td><td>S15 S29</td><td>34项体感自查·成瘾 / 物质依赖（谨慎推进）</td></tr>
+<tr><td>N15 认知/意义/动机</td><td>S10 S12 S13</td><td>34项体感自查·认知 / 动机 / 意义 三张专项卷</td></tr>
+<tr><td>W01/W02/W03 财富事业</td><td>S17 + 财务/事业/丰盛观</td><td>前置自查8题 → 问道57题 → 探微36题</td></tr>
+<tr><td>B01 创业 <span class="tag t-purple">最深</span></td><td>创业心力</td><td>创业自查8题 → 深度创业136题 → 问道57题 → 探微36题</td></tr>
+</table>
+<p class="small">依据：<code>SKU_PAIN_MAP</code>（N09–N15/W01–W03/B01，含 tasks + auto + note）+ <code>ITEM_CLUSTER</code>。</p>
+
+<h2 id="c4">四、维度4：并发矩阵（两张）</h2>
+<p>这是「考虑并发矩阵」的落点。客户的一个主诉，往往牵连其他问题。代码里有<b>两张</b>并发矩阵，用途不同：</p>
+<div class="grid2">
+<div class="card"><h4>矩阵 A · COMORBID（通用并发图）</h4>
+<p class="small">34 项全覆盖，每项挂 <code>[目标特征, 强度, 原因]</code>。做完测评后，系统对检出的异常项查这张图，追加<b>「并发风险提醒」</b>（high=🔴 / medium=🟡 / low=🟢）。</p>
+<p class="small">源码：<code>fhes-data.js</code> <code>window.COMORBID</code>，34 个 key 各有 3–6 条关联。</p>
+</div>
+<div class="card"><h4>矩阵 B · PAIN_CONCURRENT（痛点→并发组）</h4>
+<p class="small">按「痛点族」组织，每个族有 <code>coreName</code> + 高风险 <code>risks[]</code>（含 id/name/强度/机理）。客户点选某痛点后，直接展示「据 FHES 34 项并发矩阵」的关联卡片，并可一键「去做自查」。</p>
+<p class="small">源码：<code>fhes-rx-shelf.js</code> <code>PAIN_CONCURRENT</code>：sleep / child / couple / home / mind 五族。</p>
+</div>
+</div>
+
+<h3>4.1 矩阵 A · COMORBID 关键高并发边（节选，均为源码原文）</h3>
+<table>
+<tr><th>主诉特征</th><th>高并发关联（high）</th><th>中强度关联（medium）</th></tr>
+<tr><td>S01 睡眠</td><td>疼痛、情绪、精力</td><td>认知、免疫</td></tr>
+<tr><td>S02 情绪</td><td>睡眠、疼痛、意义感</td><td>消化、社交、动力</td></tr>
+<tr><td>S03 精力透支</td><td>睡眠、认知</td><td>动力、运动</td></tr>
+<tr><td>S09 免疫</td><td>睡眠、压力</td><td>精力、皮肤</td></tr>
+<tr><td>S15 成瘾</td><td>睡眠、情绪、压力、意义感</td><td>精力</td></tr>
+<tr><td>S17 压力</td><td>睡眠、情绪、精力、成瘾</td><td>消化、认知</td></tr>
+<tr><td>S19 运动不足</td><td>代谢</td><td>精力、睡眠、疼痛、免疫</td></tr>
+<tr><td>S24 体重</td><td>代谢、饮食、活动量</td><td>体能</td></tr>
+<tr><td>S30 数字过载</td><td>视疲劳、睡眠</td><td>头痛、成瘾、体态</td></tr>
+<tr><td>S34 恢复力弱</td><td>压力、情绪</td><td>睡眠、精力、动力</td></tr>
+</table>
+<p class="small">完整 34 项并发图已全部取证，此处节选高频边。规则：只提醒<b>未被客户选中且未重复</b>的关联项（<code>seen</code> 去重），避免刷屏。</p>
+
+<h3>4.2 矩阵 B · PAIN_CONCURRENT 痛点族并发组</h3>
+<table>
+<tr><th>痛点族</th><th>核心</th><th>高并发伴随信号（含机理）</th></tr>
+<tr><td>sleep 睡眠</td><td>睡眠障碍</td><td>情绪波动（昼夜节律紊乱致神经递质失衡）、精力透支（互为因果恶性循环）、疼痛不适（痛-醒循环）、恢复力弱（皮质醇夜间不降）</td></tr>
+<tr><td>child 孩子</td><td>情绪波动</td><td>孤独感（催产素/内啡肽缺乏）、意义感缺失（存在性焦虑）、工作压力（HPA轴持续激活）、睡眠障碍（皮质醇节律紊乱）</td></tr>
+<tr><td>couple 伴侣</td><td>社交连接与孤独感</td><td>情绪波动、工作压力、社交回避（社会疼痛激活）、意义感缺失（中）</td></tr>
+<tr><td>home 家宅</td><td>环境适应力下降</td><td>季节敏感（自主神经调节滞后）、睡眠（中）、工作压力（中）</td></tr>
+<tr><td>mind 心智</td><td>情绪波动</td><td>精力透支（交感神经过度激活）、工作压力（HPA轴持续激活）、疼痛（中）、认知（中）</td></tr>
+</table>
+
+<h2 id="c5">五、维度5：客户需求解析（口语 → 特征）</h2>
+<p>客户往往不会说「我 S01 睡眠体感不佳」，而是说「我最近老睡不着」。系统用 <code>SYMPTOM_KWS</code> 把口语关键词识别成特征编码，再进入推荐。这是「客户现在的需求，想解决某一项或几项」的落点。</p>
+
+<h3>5.1 口语关键词 → 特征（全量，节选高频）</h3>
+<div class="grid2">
+<table>
+<tr><th>特征</th><th>触发关键词</th></tr>
+<tr><td>S01 睡眠</td><td>失眠、睡不着、入睡、早醒、夜醒、多梦、熬夜</td></tr>
+<tr><td>S02 情绪</td><td>情绪、烦躁、焦虑、低落、抑郁、易怒、发脾气</td></tr>
+<tr><td>S03 精力</td><td>累、疲惫、疲劳、没劲、乏力、困倦、透支</td></tr>
+<tr><td>S04 消化</td><td>胃、消化、腹胀、反酸、嗳气、食欲</td></tr>
+<tr><td>S05 疼痛</td><td>痛、疼、酸痛、僵硬、颈肩、腰、背、关节</td></tr>
+<tr><td>S09 免疫</td><td>感冒、免疫、抵抗力、疱疹、伤口</td></tr>
+<tr><td>S17 压力</td><td>压力、工作、加班、倦怠、过劳</td></tr>
+<tr><td>S30 数字</td><td>屏幕、用眼、低头族、刷手机、屏幕时间</td></tr>
+</table>
+<table>
+<tr><th>特征</th><th>触发关键词</th></tr>
+<tr><td>S10 认知</td><td>注意力、记忆、脑雾、反应慢、走神、专注</td></tr>
+<tr><td>S20 肠道</td><td>排便、便秘、腹泻、胀气、肠鸣、腹痛</td></tr>
+<tr><td>S24 体重</td><td>体重变化、增重、减重、发胖、BMI</td></tr>
+<tr><td>S26 头痛</td><td>头痛、偏头痛、头晕、头胀、太阳穴</td></tr>
+<tr><td>S29 物质</td><td>酒精、饮酒、咖啡因、咖啡、吸烟、戒酒</td></tr>
+<tr><td>S32 视疲劳</td><td>眼睛、视力、眼干、近视、干眼</td></tr>
+<tr><td>S33 体态</td><td>体态、驼背、颈椎、脊柱、圆肩、坐姿</td></tr>
+<tr><td>S34 恢复力</td><td>恢复力、减压、放松、紧绷、抗压</td></tr>
+</table>
+</div>
+<p class="small">34 项关键词表已全部取证。客户可同时命中多个关键词 → 得到多项主诉 → 触发并发扩展。</p>
+
+<h3>5.2 客户诉求的三种形态</h3>
+<table>
+<tr><th>形态</th><th>例子</th><th>系统如何解析</th></tr>
+<tr><td>单项明确</td><td>「我就想解决睡不着」</td><td>命中 S01 → 按 A 矩阵扩展（情绪/精力/疼痛）→ 推睡眠专项+轻量测评</td></tr>
+<tr><td>多项并列</td><td>「睡不好、又累、还焦虑」</td><td>命中 S01+S03+S02 → 合并并发图 → 取高频共现 → 推中强度组合</td></tr>
+<tr><td>模糊诉求</td><td>「最近整个人不对劲」</td><td>无明确关键词 → 走通用入口（探微36），先建能量基线再定位</td></tr>
+</table>
+
+<h2 id="c6">六、维度6：合规闸门与能量档</h2>
+<div class="grid2">
+<div class="card"><h4>合规闸门（<code>fhesComplyGate</code>）</h4>
+<p>推荐项目落地前，先过两道闸：<b>医疗红线</b>（<code>fhesMedicalRed</code>）与<b>家庭红线</b>（<code>fhesFamilyRed</code>）。命中红线的 SKU 被过滤，只留关怀陪伴，不推付费转化。</p>
+<p class="small">成瘾/物质依赖（N14）标注「合规高危·谨慎」。</p>
+</div>
+<div class="card"><h4>能量档 LEI（<code>computeLEI</code> / <code>fhesRecByTier</code>）</h4>
+<p>已有评估的客户按 LEI 总分分 1–5 档：<code>≥85→5 / ≥70→4 / ≥55→3 / ≥40→2 / 其余→1</code>。查 <code>FHES_REC_MATRIX</code> 按「感知/解读/干预/复盘/家道」五环节给下一步 SKU。</p>
+<p class="small">无评估则默认 tierIdx=4，走常规推荐。</p>
+</div>
+</div>
+<div class="callout red"><b>红线：</b>医疗红线命中 → 引导就医，不做任何测评转化的暗示；云离线 → 禁止评分，友好引导登录；全程非医疗评估，报告必带 disclaimer 与 120 提示。</div>
+
+<h2 id="c7">七、组合决策规则（核心算法）</h2>
+<p>下面是把六维输入真正变成「一套测试项目」的可执行算法。每一步都对应代码里的真实函数或数据结构。</p>
+
+<div class="flowbox">
+<div class="step"><span class="n">1</span><div class="b"><b>解析需求</b>（D5）：客户口语/点选 → <code>SYMPTOM_KWS</code> → 命中特征集合 <code>F={f1,f2,...}</code>。无命中 → F=∅ 走通用入口。</div></div>
+<div class="step"><span class="n">2</span><div class="b"><b>确认主诉</b>（D3）：若客户显式点选 34 项里的某几项，与 F 合并去重；单一项即单项，多项即并发起点。</div></div>
+<div class="step"><span class="n">3</span><div class="b"><b>并发扩展</b>（D4）：对 F 中每项查 <code>COMORBID</code>，取 high（必加提醒）/ medium（可选提醒）/ low（仅提示）<b>未被选中、未重复</b>的关联项 → 并发集 <code>C</code>。若属 sleep/child/couple/home/mind 痛点族，再叠 <code>PAIN_CONCURRENT</code> 的机理卡片。</div></div>
+<div class="step"><span class="n">4</span><div class="b"><b>聚类映射</b>：<code>F ∪ C</code> → <code>ITEM_CLUSTER</code> → 专项 SKU 集合 → <code>SKU_PAIN_MAP</code> 展开为具体测试任务（专项自查卷 / 问道57 / 探微36 / 个人六93 / 创业136）。</div></div>
+<div class="step"><span class="n">5</span><div class="b"><b>定强度</b>（D1）：单项+轻意愿 → 只取专项自查+探微36；明确解决+中意愿 → 加问道57；多项并发/精报告/转化意向 → 上个人六93或创业136。</div></div>
+<div class="step"><span class="n">6</span><div class="b"><b>定阶段权重</b>（D2）：据档案判 A/B/C → 内核评分用对应 <code>TIER_WEIGHTS</code>。同一作答、不同阶段总分不同。</div></div>
+<div class="step"><span class="n">7</span><div class="b"><b>合规过滤</b>（D6）：<code>fhesComplyGate</code> 过滤医疗/家庭红线 SKU；按 LEI 档微调深度（低档少推付费、高档可推精报告）。</div></div>
+<div class="step"><span class="n">8</span><div class="b"><b>输出</b>：专属测试组合 + 测完的五档能量/六维指数/短板建议/并发提醒/AI解读/产品方案。</div></div>
+</div>
+
+<h3>7.1 组合决策的伪代码（可直接映射实现）</h3>
+<div class="tree"><span class="k">function</span> recommend(customer){
+  <span class="c">// D5 → D3</span>
+  F = matchKeywords(customer.words, SYMPTOM_KWS) ∪ customer.pickedFeatures;
+  <span class="k">if</span> (F.empty) <span class="k">return</span> genericEntry();  <span class="c">// 探微36 建基线</span>
+
+  <span class="c">// D4 并发扩展</span>
+  C = {};
+  <span class="k">for</span> (f <span class="k">in</span> F)
+    <span class="k">for</span> ([t,strength,why] <span class="k">in</span> COMORBID[f].t)
+      <span class="k">if</span> (!F.has(t) && !C.has(t)) C[t]={strength,why};
+
+  <span class="c">// D3→D4 聚类映射</span>
+  skus = ITEM_CLUSTER(F ∪ C.keys);
+  tasks = flatMap(skus, s => SKU_PAIN_MAP[s].tasks);
+
+  <span class="c">// D1 强度裁剪</span>
+  <span class="k">if</span> (intensity=='轻')  tasks = onlySelfCheck(tasks) + tanwei36;
+  <span class="k">if</span> (intensity=='中')  tasks = tasks + wendao57 + tanwei36;
+  <span class="k">if</span> (intensity=='重')  tasks = tasks + wendao57 + personal6_93 + tanwei36;  <span class="c">// 创业→136</span>
+
+  <span class="c">// D2 阶段权重</span>
+  model = judgeStage(customer.profile);  <span class="c">// A/B/C</span>
+
+  <span class="c">// D6 合规过滤</span>
+  tasks = fhesComplyGate(tasks, medicalRed, familyRed);
+  tasks = adjustByLEI(tasks, customer.leiTier);
+
+  <span class="k">return</span> {plan:tasks, model, comorbid:HIGH(C), output:outputSpec};
+}</div>
+
+<h2 id="c8">八、完整决策流程图</h2>
+<p>把六维输入到输出的完整路径画成决策树（Mermaid 语法，可在支持 Mermaid 的编辑器渲染）。</p>
+<div class="tree">
+flowchart TD
+  A[客户进入] --> B{诉求形态?}
+  B -->|单项明确| C[SYMPTOM_KWS 命中1项特征]
+  B -->|多项并列| D[命中多项特征]
+  B -->|模糊| E[通用入口: 探微36建基线]
+
+  C --> F[查 COMORBID 并发扩展]
+  D --> F
+  F --> G[ITEM_CLUSTER 聚类到专项SKU]
+  G --> H{SKU_PAIN_MAP 展开测试任务}
+
+  H --> I{测评强度 D1}
+  I -->|轻| J[专项自查 + 探微36]
+  I -->|中| K[+ 问道57 + 探微36]
+  I -->|重·常规| L[+ 个人六93 + 问道57 + 探微36]
+  I -->|重·创业| M[+ 深度创业136 + 问道57 + 探微36]
+
+  J --> N{人生阶段 D2}
+  K --> N
+  L --> N
+  M --> N
+  N -->|A筑基| N1[权重: harmony/vitality]
+  N -->|B破局| N2[权重: insight/influence]
+  N -->|C融通| N3[权重: harmony/abundance]
+
+  N1 --> O[fhesComplyGate 合规闸门]
+  N2 --> O
+  N3 --> O
+  E --> O
+  O -->|命中红线| P[只留关怀陪伴 + 引导就医]
+  O -->|通过| Q[输出专属测试组合]
+
+  Q --> R[客户作答 1-5分 → 模型云内核]
+  R --> S[输出: 五档能量 + 六维指数 + 短板concerns]
+  S --> T[+ 并发风险提醒 + AI解读 + 跨周期对照]
+  T --> U[加密落库为历次档案 → 更新LEI档 → 闭环]
+</div>
+
+<h2 id="c9">九、冲突消解与优先级</h2>
+<p>多维输入会打架，必须有明确的消解规则，否则推荐会摇摆。</p>
+<table>
+<tr><th>冲突场景</th><th>消解规则</th><th>理由</th></tr>
+<tr><td>多项主诉命中同一并发项</td><td><code>seen</code> 去重，只提醒一次，取最高强度</td><td>避免重复刷屏（源码已实现）</td></tr>
+<tr><td>并发项与客户已选主诉重叠</td><td>跳过（<code>abnormalIds.includes(target)</code> return）</td><td>已经是主诉，无需再提醒</td></tr>
+<tr><td>高强度 vs 低强度关联同时出现</td><td>high 必进测试组合，medium/low 仅作提醒</td><td>控制题量，聚焦高价值</td></tr>
+<tr><td>客户想要「重」但命中医疗红线</td><td>红线优先：降级为关怀陪伴，不推转化</td><td>合规高于商业</td></tr>
+<tr><td>强度意愿 vs 痛点复杂度矛盾</td><td>痛点复杂度高时，主动上调一档（顾问可确认）</td><td>复杂并发用轻量测不准</td></tr>
+<tr><td>人生阶段的年龄与状态矛盾（年长仍在职）</td><td>状态优先：判 B 破局（源码明确「不按普通退休」）</td><td>行为状态比年龄更能反映需求</td></tr>
+<tr><td>LEI 低档却推高价精报告</td><td>按档位下调，先推干预/复盘环节</td><td><code>FHES_REC_MATRIX</code> 档位适配</td></tr>
+</table>
+
+<h2 id="c10">十、输出结果规范</h2>
+<p>测完之后，不同强度输出不同深度的结果。所有结果共享同一套内核口径，评分解耦、唯一收敛模型云。</p>
+<table>
+<tr><th>输出项</th><th>轻</th><th>中</th><th>重</th><th>说明</th></tr>
+<tr><td>能量值 + 五档</td><td>✓</td><td>✓</td><td>✓</td><td>化境≥90 / 通透≥80 / 觉醒≥70 / 探索≥60 / 蛰伏&lt;60（<code>HEALTH_TIERS</code>）</td></tr>
+<tr><td>单项体感分 + 严重度</td><td>✓</td><td>✓</td><td>✓</td><td>正常/轻度/中度/重度，按 1-5 分映射</td></tr>
+<tr><td>六维五段指数</td><td>—</td><td>✓</td><td>✓</td><td>和谐/活力/成长/丰盈/洞察/影响，各落五段</td></tr>
+<tr><td>短板 concerns + remedy/selfTest</td><td>部分</td><td>✓</td><td>✓</td><td>每条含改善动作与自测方法</td></tr>
+<tr><td>并发风险提醒</td><td>—</td><td>✓</td><td>✓</td><td>high🔴/medium🟡/low🟢 + 机理</td></tr>
+<tr><td>AI 中文解读（DeepSeek）</td><td>—</td><td>—</td><td>✓</td><td>失败降级不崩，不影响评分</td></tr>
+<tr><td>跨周期对照（▲▼）</td><td>—</td><td>—</td><td>✓</td><td>个人六免费版/微壹生 cycle key</td></tr>
+<tr><td>加密落库为历次档案</td><td>✓</td><td>✓</td><td>✓</td><td>回填 LEI 档，供下次推荐闭环</td></tr>
+</table>
+<div class="callout green"><b>评分口径：</b>标准化 <code>(原始分-1)/4×100</code> → 分链加权（主链×1/非主链×0.6）→ 覆盖判定（&lt;0.7 标 <code>coverage_adjusted</code>，全缺 <code>idx=null</code>）→ 体系加权（D2 阶段权重）→ 五档落段。唯一权威在模型云，云离线禁止评分。</div>
+
+<h2 id="c11">十一、真实场景推演（8 例）</h2>
+
+<h3>例1 · 单项明确 · 轻 · 筑基期</h3>
+<p><b>输入：</b>学生说「我最近老睡不着」→ D5 命中 S01；D1 轻（只想先看看）；D2 默认 A 筑基。</p>
+<p><b>决策：</b>并发扩展 S01 → 情绪/精力/疼痛(high)；聚类 N09?否，S01→P4；SKU_PAIN_MAP 展开睡眠体感自查；轻强度只取自查 + 探微36；A 权重 harmony/vitality；合规通过。</p>
+<p><b>输出：</b>睡眠专项自查结果 + 探微能量基线 + 情绪/精力并发提醒（机理卡片）+ 改善动作。不给付费转化。</p>
+
+<h3>例2 · 多项并列 · 中 · 破局期</h3>
+<p><b>输入：</b>30岁职场人「睡不好、又累、还焦虑」→ 命中 S01+S03+S02；D1 中；D2 B 破局（事业冲刺）。</p>
+<p><b>决策：</b>三项互在并发图内（睡眠↔情绪↔精力高关联）→ 合并为「睡眠-情绪-精力」簇；聚类 S01→P4、S02/S03→P9；展开自查任务；中强度 + 问道57 + 探微36；B 权重 insight/influence。</p>
+<p><b>输出：</b>六维指数 + 能量档 + 三项短板 concerns（各带 remedy/selfTest）+ 并发提醒 + 关怀方案。</p>
+
+<h3>例3 · 痛点族 · 重 · 破局期</h3>
+<p><b>输入：</b>创业者「创业心力耗尽」→ D5 命中 B01 创业心力；D1 重；D2 B（仍在职）。</p>
+<p><b>决策：</b>走 B01 专属链：创业自查8题 → <b>深度创业136题</b> → 问道57 → 探微36；并发扩展涵盖压力/睡眠/情绪；B 权重；合规通过。</p>
+<p><b>输出：</b>天赋/使命/生态位/人脉/财富五维精报告 + 全维六维指数 + AI 解读 + 跨周期对照。</p>
+
+<h3>例4 · 财富痛点 · 中 · 融通期</h3>
+<p><b>输入：</b>退休人士「财务压力大」→ W01；D1 中；D2 C 融通（退休）。</p>
+<p><b>决策：</b>W01 链：财务压力自查8题 → 问道57 → 探微36；并发 S17 压力→睡眠/情绪(high)；C 权重 harmony/abundance；合规通过。</p>
+<p><b>输出：</b>压力画像 + 决策模式 + 六维报告 + 睡眠/情绪并发提醒。</p>
+
+<h3>例5 · 身体多项 · 中 · 破局期</h3>
+<p><b>输入：</b>「胃不好、代谢乱、还便秘」→ S04+S08+S20；D1 中；D2 B（育儿期）。</p>
+<p><b>决策：</b>三项同聚类 N09；并发 S20→消化(high)、S08→饮食(high)/运动(high)；展开 N09 三张专项自查（消化/代谢/营养）+ 问道57 + 探微36；B 权重。</p>
+<p><b>输出：</b>脾胃代谢专项结论 + 六维指数 + 饮食/运动并发提醒。</p>
+
+<h3>例6 · 模糊诉求 · 轻 · 筑基期</h3>
+<p><b>输入：</b>「整个人不对劲，说不上来」→ D5 无命中。</p>
+<p><b>决策：</b>走通用入口探微36建能量基线（D1 轻）；A 默认权重；无并发（尚未检出异常）。</p>
+<p><b>输出：</b>探微能量基线 + 五档定位；报告里提示「若想深入某方面，可选专项自查」，把模糊诉求转成明确主诉。</p>
+
+<h3>例7 · 合规拦截 · 重 · 破局期</h3>
+<p><b>输入：</b>客户想做「成瘾/物质依赖」深度测评 → S15/S29 → N14。</p>
+<p><b>决策：</b>N14 标注合规高危；<code>fhesComplyGate</code> 命中医疗红线 → 过滤付费转化，只留关怀陪伴 + 引导专业就医；即使客户要「重」也不给转化方案。</p>
+<p><b>输出：</b>关怀文案 + 就医引导 + 非医疗声明；不推产品。</p>
+
+<h3>例8 · 已有评估 · 档位微调 · 重</h3>
+<p><b>输入：</b>老客户 LEI=72（4档），主诉 S34 恢复力弱，想要精报告。</p>
+<p><b>决策：</b>S34→P9；并发压力/情绪(high)；<code>FHES_REC_MATRIX</code> 4档在「解读/干预」环节推 N06/P5；LEI 4档允许重强度但先看解读环节；C 或 B 权重按档案。</p>
+<p><b>输出：</b>个人六93 精报告 + 恢复力专项 + AI 解读 + 跨周期对照（与上次比 ▲▼）。</p>
+
+<h2 id="c12">十二、代码依据索引</h2>
+<table>
+<tr><th>规则</th><th>数据/函数</th><th>位置</th><th>指纹/版本</th></tr>
+<tr><td>34项编码+名称</td><td><code>BC_ITEM_NAME</code> / <code>BC_ITEM_CODE</code></td><td>CLI index @129100-129648</td><td rowspan="8">CLI <code>8b4763ff</code><br>V5.0.57<br>模型云内核 <code>5ae90138</code></td></tr>
+<tr><td>六链分组</td><td><code>CHAIN6</code></td><td>CLI index @129700</td></tr>
+<tr><td>症状→专项SKU</td><td><code>ITEM_CLUSTER</code></td><td>CLI index @452911</td></tr>
+<tr><td>痛点→测试任务</td><td><code>SKU_PAIN_MAP</code></td><td>CLI index @462790</td></tr>
+<tr><td>档位→SKU矩阵</td><td><code>FHES_REC_MATRIX</code> / <code>fhesRecByTier</code></td><td>CLI index @452427 / @511869</td></tr>
+<tr><td>口语→特征</td><td><code>SYMPTOM_KWS</code></td><td>fhes-rx-shelf.js @SYMPTOM_KWS</td></tr>
+<tr><td>并发图A</td><td><code>window.COMORBID</code>（34项）</td><td>fhes-data.js @153681</td></tr>
+<tr><td>并发图B</td><td><code>PAIN_CONCURRENT</code>（5族）</td><td>fhes-rx-shelf.js @8799</td></tr>
+<tr><td>人生阶段判定</td><td>阶段判定函数 + <code>TIER_WEIGHTS_*</code></td><td>CLI index @139124 / @142000</td><td>源码逐字节</td></tr>
+<tr><td>痛点推荐入口</td><td><code>fhesPainRec</code> / <code>painRecoSpecCard</code></td><td>CLI index @364248 / @363131</td><td>源码逐字节</td></tr>
+<tr><td>五档定级</td><td><code>HEALTH_TIERS</code></td><td>CLI index @HEALTH_TIERS</td><td>源码逐字节</td></tr>
+<tr><td>内核算法</td><td><code>FHES_SIX_SYSTEM/v1</code></td><td>模型云 kernel.js <code>5ae90138</code></td><td>IPT/1.1</td></tr>
+</table>
+
+<h2 id="c13">十三、边界与红线</h2>
+<div class="callout red">
+<b>四条不可破：</b><br>
+1. <b>云离线禁止评分</b>——评分解耦、唯一收敛模型云，云离线只做友好引导登录，绝不回落本地出分（物理瘦身后本地内核已移除）。<br>
+2. <b>非医疗评估</b>——不做诊断/疗效/用药建议，报告必带 disclaimer 与「急症拨打120」提示。<br>
+3. <b>合规闸门优先于转化</b>——医疗/家庭红线命中，只留关怀陪伴，不推付费方案。<br>
+4. <b>数据不越界</b>——推荐只用脱敏画像与特征编码，不上报真实客户明细；评分与解读解耦，解读失败不影响分数。
+</div>
+<div class="callout">
+<b>本轮边界：</b>本文档为规格设计，全部规则来自线上真源码逐字节取证；<b>未改任何代码、未部署、未碰线上</b>。若要把这套决策真正落到产品（例如把 D5 口语解析前端化、把并发扩展做成自动带出测试组合），需另行授权后走「规格→实施→验收→部署」流程。
+</div>
+
+<p class="small" style="margin-top:40px;text-align:center;color:#94A3B8">— FHES 全维度决策规格 v1.0 · 2026-12-19 · 询祐阁 · 询健康之道，祐生命之光 —</p>
+
+</div>
+</body>
+</html>
