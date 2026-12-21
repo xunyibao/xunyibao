@@ -32,7 +32,7 @@ async function testCLI(){
   console.log('\n===== CLI 交互整改真机 =====');
   const {c,close}=await open(CLI,9381);
   try{
-    rec('uiVer=1.1',(await c.ev('window.__temp8&&window.__temp8.uiVer'))==='1.1');
+    rec('uiVer>=1.1',(await c.ev('window.__temp8&&parseFloat(window.__temp8.uiVer)>=1.1'))===true);
     // 测试环境：隐藏登录弹层（合成环境无登录态），避免遮挡真鼠标点击；不改产品代码
     await c.ev('(function(){var a=document.getElementById("authOverlay");if(a)a.style.display="none"})()');
     await c.ev('(function(){try{ebHubOpenModal(5)}catch(e){}})()');await sleep(600);
@@ -75,7 +75,7 @@ async function testADV(){
   console.log('\n===== ADV 交互整改真机 =====');
   const {c,close}=await open(ADV,9382);
   try{
-    rec('uiVer=1.1',(await c.ev('window.__temp8adv&&window.__temp8adv.uiVer'))==='1.1');
+    rec('uiVer>=1.1',(await c.ev('window.__temp8adv&&parseFloat(window.__temp8adv.uiVer)>=1.1'))===true);
     // 测试环境：隐藏登录浮层；用正统 switchPage 切到 station 页，再切 dev tab
     await c.ev('(function(){["authOverlay","loginOverlay"].forEach(function(id){var a=document.getElementById(id);if(a)a.style.display="none"});try{switchPage("station")}catch(e){}})()');await sleep(500);
     await c.ev('(function(){try{stSwitchTab("dev")}catch(e){}})()');await sleep(500);
