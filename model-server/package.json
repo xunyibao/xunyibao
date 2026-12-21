@@ -1,0 +1,13 @@
+{
+  "name": "fhes-model-svc",
+  "version": "0.1.0",
+  "description": "FHES 单一权威模型内核云服务 FHES_SIX_SYSTEM/v1",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check kernel.js",
+    "crosscheck": "node test_crosscheck.js",
+    "test": "node test_api.js"
+  },
+  "dependencies": {}
+}
