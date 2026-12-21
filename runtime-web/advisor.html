@@ -512,8 +512,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--color-brand);box-shad
 <input type="text" id="loginUser" placeholder="用户名" value="" autocomplete="off">
 <input type="password" id="loginPass" placeholder="密码" value="" autocomplete="off">
 <button class="btn-login" onclick="doLogin()">登录</button>
-<details class="otp-more" style="border-top:1px solid #e2e8f0;margin-top:16px;padding-top:14px">
-<summary style="font-size:12px;color:#64748b;cursor:pointer;text-align:center;list-style:none">更多登录方式（手机验证码）</summary>
+<details class="otp-more" open style="border-top:1px solid #e2e8f0;margin-top:16px;padding-top:14px">
+<summary style="font-size:12px;color:#64748b;cursor:pointer;text-align:center;list-style:none">手机验证码登录（顾问请勿用账密）</summary>
 <div style="margin-top:12px">
 <input type="text" id="consPhone" placeholder="11 位手机号" value="" autocomplete="off">
 <button class="btn-login" id="consSendBtn" onclick="consAcctSend()">获取验证码</button>
@@ -575,6 +575,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--color-brand);box-shad
 <div class="page" id="page-prodops"><div class="mg-bar" id="mgbar-prodops"></div><div class="page" id="page-push"></div><div class="page" id="page-publish"></div><div class="page" id="page-skuconf"></div><div class="page" id="page-prodmaster"></div><div class="page" id="page-funnel"></div></div>
 <div class="page" id="page-prodcode"></div>
 <div class="page" id="page-users"></div>
+<div class="page" id="page-advisors"></div>
 <div class="page" id="page-tags"></div>
 <div class="page" id="page-rulesalgo"><div class="mg-bar" id="mgbar-rulesalgo"></div><div class="page" id="page-rules"></div><div class="page" id="page-algo"></div></div>
 <div class="page" id="page-datamgr"></div>
@@ -1420,6 +1421,7 @@ var NAV_ITEMS=[
 {id:'comp',n:'合规签署',ic:'<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'},
 {id:'prodops',n:'产品运营',ic:'<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>'},
 {id:'users',n:'人员管理',ic:'<path d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-2a4 4 0 100-8 4 4 0 000 8zm6 0a3 3 0 100-6 3 3 0 000 6z"/>'},
+{id:'advisors',n:'顾问管理',ic:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-7 2-7 5v1h14v-1c0-3-3-5-7-5z"/>'}, /* __FHES_ADVISOR_MGR_V1__ */
 {id:'tags',n:'标签与权限',ic:'<path d="M7 7h.01M7 3h5a2 2 0 011.41.59l7 7a2 2 0 010 2.82l-7 7a2 2 0 01-2.82 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/>'},
 {id:'rulesalgo',n:'规则与算法',ic:'<path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6l2.8 2.8m0-14.2l-2.8 2.8m-8.6 8.6l-2.8 2.8M12 8a4 4 0 100 8 4 4 0 000-8z"/>'},
 {id:'datamgr',n:'外置数据管理',ic:'<path d="M12 2C6.48 2 2 4.69 2 8v8c0 3.31 4.48 6 10 6s10-2.69 10-6V8c0-3.31-4.48-6-10-6zm0 2c4.42 0 8 1.79 8 4s-3.58 4-8 4-8-1.79-8-4 3.58-4 8-4z"/>'},
@@ -1435,7 +1437,7 @@ var NAV_GROUPS=[
 {g:'工作台',ids:['dash','agent','workqueue']},
 {g:'角色服务',ids:['rolesvc']},
 {g:'客户与评估',ids:['clients','basecond','stageguide','journey','assess']},
-{g:'运营与交付',ids:['acts','paidsvc','comp','prodcode','prodops','users','tags','rulesalgo','datamgr','fbinbank']},
+{g:'运营与交付',ids:['acts','paidsvc','comp','prodcode','prodops','users','advisors','tags','rulesalgo','datamgr','fbinbank']},
 {g:'模型进化',ids:['modelevo']}
 ];
 // ===== V4.54 合并页页内 Tab 机制（乙·彻底归并 23→13）=====
@@ -1708,6 +1710,7 @@ else if(state.page==='basecond')renderBaseCond();
 else if(state.page==='stageguide')renderStageGuide();
 else if(state.page==='comp')renderComp();
 else if(state.page==='users')renderUsers();
+else if(state.page==='advisors')renderAdvisors();
 else if(state.page==='tags')renderTags();
 else if(state.page==='datamgr')renderDataMgr();
 else if(state.page==='modelevo')renderModelevo();
@@ -1728,7 +1731,7 @@ var ROLE_LEVEL={consultant:0,senior:1,admin:2};
 // V4.6 算法配置 algo:1（资深顾问及以上）——顾问日常就要调整算法参数，原先 rules 只有管理员(2) 太紧，
 // 且「算法配置」是「规则参数」的真可写版，权限随之从 2 放到 1。
 // V4.54 归并入口权限：workqueue/clients/assess/acts/paidsvc/prodops 全员(0)；rulesalgo 取成员最低(资深 1)，rules Tab 页内再按 rules:2 收口
-var PAGE_PERM={dash:0,orders:0,family:0,tags:1,comp:1,push:0,publish:0,users:2,cmr:0,records:0,taskmgmt:0,station:0,practice:0,reports:0,algo:1,rules:2,profile:0,qtest:0,wec:0,stageguide:0,booking:0,salonev:0,checkin:0,workqueue:0,clients:0,assess:0,acts:0,paidsvc:0,prodops:0,skuconf:0,prodmaster:0,rulesalgo:1,datamgr:2,fbinbank:1,rolecodes:1,basecond:0,anomaly:0,funnel:1,prodcode:1,modelevo:2,rolesvc:0};
+var PAGE_PERM={dash:0,orders:0,family:0,tags:1,comp:1,push:0,publish:0,users:2,advisors:1,cmr:0,records:0,taskmgmt:0,station:0,practice:0,reports:0,algo:1,rules:2,profile:0,qtest:0,wec:0,stageguide:0,booking:0,salonev:0,checkin:0,workqueue:0,clients:0,assess:0,acts:0,paidsvc:0,prodops:0,skuconf:0,prodmaster:0,rulesalgo:1,datamgr:2,fbinbank:1,rolecodes:1,basecond:0,anomaly:0,funnel:1,prodcode:1,modelevo:2,rolesvc:0};
 // T01 三表角色：优先 session.roles（user_roles active 真值），回退 currentUser.role（本地账密兼容态；PAGE_PERM/ROLE_LEVEL 保留）
 function _consRoleLevelOf(id){return (typeof id==='string'&&Object.prototype.hasOwnProperty.call(ROLE_LEVEL,id))?ROLE_LEVEL[id]:-1}
 function _consSessionLevel(){
@@ -1828,6 +1831,7 @@ else if(id==='stageguide')renderStageGuide();
 else if(id==='journey')renderJourney();
 else if(id==='comp')renderComp();
 else if(id==='users')renderUsers();
+else if(id==='advisors')renderAdvisors();
 else if(id==='tags')renderTags();
 else if(id==='datamgr')renderDataMgr();
 else if(id==='modelevo')renderModelevo();
@@ -8070,9 +8074,9 @@ var keys=[];
 for(var k in codes){ if(codes.hasOwnProperty(k))keys.push(k); }
 keys.sort();
 if(!keys.length){
-return '<div style="font-size:13px;color:var(--mut);line-height:1.8">暂无角色授权码，请在上方发码。</div>'
+return '<div style="font-size:13px;color:var(--mut);line-height:1.8">暂无历史角色授权码。旧 H- 码已停用，新增请到「发码中心 → 角色权益」。</div>'
 +'<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
-+'<button class="btn btn-sm btn-pri" onclick="roleCodeSeedDemo()">一键导入示例码</button>'
+
 +'<span style="font-size:12px;color:var(--mut)">只补缺失，不覆盖已有：补出 H-FAM-01 / H-BIZ-01 / H-SVC-01 三条示例码，已存在的同名码一律跳过。</span>'
 +'</div>';
 }
@@ -8167,17 +8171,17 @@ if(!p)return;
 var codes=(d&&d.codes)?d.codes:{};
 var h='';
 h+='<div class="card"><div class="card-h">角色授权码 · 顾问维护</div><div class="card-b">'
-+'<div style="font-size:12px;color:var(--mut);line-height:1.7">角色授权码仅用于角色解锁，不构成医疗或投资依据。能力与身份由企业线下核实后发码，平台不做线上证件审核。</div>'
++'<div style="font-size:12px;color:var(--mut);line-height:1.7">旧 H- 码发码入口已停用（历史码客户端已不可兑换），新码请用「发码中心 → 角色权益」；本页仅保留存量码的停用 / 收回 / 查询。角色授权码不构成医疗或投资依据。</div>'
 +(d&&d.online?'':'<div style="margin-top:8px"><span class="badge b-red">云端未连接</span> <span style="font-size:12px;color:var(--mut)">当前为离线视图，发码与状态变更已停用，请联网后重试。</span></div>')
 +'<div style="margin-top:12px">'+roleCodesStatsHtml(d)+'</div>'
-+'<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)">'+roleCodesFormHtml()+'</div>'
++'<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)"><div style="font-size:13px;color:#475569;line-height:1.7">旧 H- 码发码功能已停用。请前往 <b>发码中心 → 角色权益</b> 生成 16 位角色权益码（客户端可兑换）。</div></div>'
 +'</div></div>';
 h+='<div class="card"><div class="card-h">码值 → 客户端档位对照</div><div class="card-b">'+roleCodesTierLegendHtml()+'</div></div>';
 h+='<div class="card"><div class="card-h">客户四角色总览（只读）</div><div class="card-b">'+roleCodesTierOverviewHtml(d)+'</div></div>';
 h+='<div class="card"><div class="card-h">码列表</div><div class="card-b">'
 +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">'
-+'<button class="btn btn-sm" onclick="roleCodeSeedDemo()">一键导入示例码'+(roleCodesSeedMissing(codes)?('（缺 '+roleCodesSeedMissing(codes)+' 条）'):'（三条齐备）')+'</button>'
-+'<span style="font-size:12px;color:var(--mut)">只补缺失，不覆盖已有。</span>'
+
++'<span style="font-size:12px;color:var(--mut)">历史 H- 码只读，不再新增示例码。</span>'
 +'</div>'
 +'<div id="rc-tbody">'+roleCodesTableHtml(codes)+'</div></div></div>';
 h+='<div class="card"><div class="card-h">停用 / 收回</div><div class="card-b">'+roleCodesActionsHtml(codes)+'</div></div>';
@@ -8188,7 +8192,7 @@ roleCodesMsg('');
 // 视图入口：占位 → 拉云端两表 → 装配四卡
 function renderRoleCodes(targetEl){
 var p=targetEl||$('page-rolecodes'); if(!p)return;
-p.innerHTML='<div class="card"><div class="card-h">角色授权码管理</div><div class="card-b"><div style="font-size:13px;color:var(--mut)">拉取中…</div></div></div>';
+p.innerHTML='<div class="card"><div class="card-h">角色授权码管理</div><div class="card-b"><div style="font-size:12px;color:#B45309;background:#FFFBEB;border:1px solid #FCD34D;border-radius:6px;padding:8px 10px;margin-bottom:8px">⚠ 旧 H- 格式角色授权码已全面停用、客户端不可兑换。新码请到「发码中心 → 角色权益」生成 16 位角色权益码。本页仅供历史 H- 码查询、停用与留痕。</div><div style="font-size:13px;color:var(--mut)">拉取中…</div></div></div>';
 roleCodesLoadAll().then(function(d){ roleCodesPaint(p,d); }).catch(function(){ roleCodesPaint(p,{online:false,codes:{},grants:{},ver:0,at:0}); });
 }
 // 发码：校验格式 / 重复 / 受限词 / 有效期与次数 → 读-改-写整表并整数版本戳 +1
@@ -8705,6 +8709,29 @@ function consAdminApi(path,body,method){
   });
 }
 // 登录后从云端账号侧拉列表刷新 localStorage 镜像；仅顾问账号集合，客户业务数据 DB.users 永不入列。
+// ===== __FHES_ADVISOR_MGR_V1__ 顾问管理页：只读查看顾问/资深顾问名册与绑定统计 =====
+async function renderAdvisors(){
+if(typeof canAccess==='function'&&!canAccess('advisors')){var box=$('page-advisors');if(box)box.innerHTML='<div class="note">无顾问管理权限（advisors:1 门禁未通过，需资深顾问及以上）</div>';return}
+var box=$('page-advisors');if(!box)return;
+box.innerHTML='<div class="card"><div class="card-h">顾问管理 <span class="badge b-blue" style="font-size:10px;margin-left:8px">只读查看</span></div>'
+  +'<div class="note">顾问身份以云端 profiles 为准；绑定客户数来自授权即绑定 / 绑定端点。管理写操作仍走既有端点（设置管靠 / 角色晋升），需超级管理员。</div>'
+  +'<div class="note" id="advRosterSync" style="color:#64748b;font-size:12px"></div><div id="advRosterBody">加载中…</div></div>';
+var sync=$('advRosterSync'), body=$('advRosterBody');
+try{
+var j=await consAdminApi('/api/advisor/roster',{},'GET');
+var list=(j&&j.advisors)||[];if(sync)sync.textContent='数据源：'+(j&&j.source||'?')+(j&&j.degraded?'（云端降级·本地兜底）':'')+' · '+(j&&j.scope==='managed'?'名下顾问':'全部顾问')+' · 共 '+list.length+' 人';
+if(!list.length){if(body)body.innerHTML='<div class="empty">暂无顾问名册数据</div>';return}
+var h='<div class="tbl-w"><table class="tbl"><thead><tr><th>工号</th><th>姓名</th><th>角色</th><th>手机</th><th>绑定客户</th><th>白名单</th><th>UID</th></tr></thead><tbody>';
+list.forEach(function(a){
+a=a||{};var role=a.role==='senior'?'资深顾问':(a.role==='admin'?'超级管理员':'顾问');
+var rc=a.role==='admin'?'b-orange':(a.role==='senior'?'b-purple':'b-blue');
+var ph=a.phone?escHtml(String(a.phone).replace(/^(\d{3})\d{4}(\d{4})$/,'$1****$2')):'-';
+h+='<tr><td>'+escHtml(String(a.code||'—'))+'</td><td>'+escHtml(String(a.name||'—'))+'</td><td>'+badge(role,rc)+'</td><td>'+ph+'</td><td>'+Number(a.boundClients||0)+'</td><td>'+(a.whitelisted?'<span class="badge b-green">在册</span>':'<span class="badge">—</span>')+'</td><td style="font-size:10px;color:#94a3b8">'+escHtml(String(a.uid||'').slice(0,8))+'</td></tr>';
+});
+h+='</tbody></table></div>';if(body)body.innerHTML=h;
+}catch(e){if(sync)sync.textContent='';if(body)body.innerHTML='<div class="note" style="color:#b91c1c">名册读取失败：'+escHtml((e&&e.message)||String(e))+'</div>'}
+}
+
 function consFetchUsers(){
   if(typeof canAccess==='function'&&!canAccess('users')){
     consAdminSyncState('local','无人员管理权限，仅本地镜像');
@@ -8893,7 +8920,7 @@ users.forEach(function(u){
 var rn=ROLES.find(function(r){return r.id===u.role})||{n:u.role};
 var phoneCell=u.phone?escHtml(u.phone)+' <span class="badge b-blue" style="font-size:10px">业务号</span>':'-';
 if(!u.platformPhoneSynced)phoneCell+=' <span class="badge" style="font-size:10px;color:#64748b;background:#f1f5f9">平台号未同步</span>';
-html+='<tr><td>'+escHtml(u.id)+'</td><td>'+escHtml(u.name)+'</td><td>'+escHtml(u.username)+'</td><td>'+badge(rn.n,'b-blue')+'</td><td>'+phoneCell+'</td><td>'+(u.status==='active'?'<span class="badge b-green">正常</span>':'<span class="badge b-red">禁用</span>')+'</td>';
+html+='<tr><td><span title="平台 uid: '+escHtml(u.id)+'">'+escHtml(String(u.id||'').slice(0,6).toUpperCase())+'</span> <span style="font-size:10px;color:#64748B">6位工号</span></td><td>'+escHtml(u.name)+'</td><td>'+escHtml(u.username)+'</td><td>'+badge(rn.n,'b-blue')+' <span style="font-size:10px;color:#64748B">多角色以云端为准</span></td><td>'+phoneCell+'</td><td>'+(u.status==='active'?'<span class="badge b-green">正常</span>':'<span class="badge b-red">禁用</span>')+'</td>';
 html+='<td>';
 if(u.id!==(typeof currentUser!=='undefined'&&currentUser&&currentUser.id)){
 html+='<button class="btn btn-sm" onclick="showUserForm(\''+consJsStr(u.id)+'\')">编辑</button> ';
@@ -13388,9 +13415,9 @@ function consAcctState(){return window.CONS_ACCT||(window.CONS_ACCT={uid:null,co
 function consAcctPaint(){
   var a=consAcctState();var b=document.getElementById('consAcctBody');if(!b)return;
   if(a.uid){
-    b.innerHTML='<div style="font-size:13px;color:var(--mut);margin-bottom:8px">你的顾问邀请码：</div>'
+    b.innerHTML='<div style="font-size:13px;color:var(--mut);margin-bottom:8px">你的顾问工号（发给客户填在授权弹窗）：</div>'
       +'<div style="font-size:22px;font-weight:800;letter-spacing:3px;color:var(--pri);margin-bottom:4px">'+escHtml(a.code||'')+'</div>'
-      +'<div style="font-size:12px;color:var(--mut);margin-bottom:12px">把此码发给客户，客户在客户端「云端账户」输入即可绑定你。</div>'
+      +'<div style="font-size:12px;color:var(--mut);margin-bottom:12px">把此工号发给客户：客户在客户端「数据授权」弹窗输入即可授权你；在「云端账户」输入可绑定归属。</div>'
       +'<button class="btn btn-pri" style="width:100%" onclick="consMyCustomers()">查看我的客户快测</button>'
       +'<div id="consCustMsg" style="font-size:12px;color:var(--mut);margin:8px 0"></div>'
       +'<div id="consCustList"></div>'
@@ -13502,12 +13529,13 @@ function consAppealResolveAt(i,decCode){
   }).catch(function(e){say('裁决异常：'+String((e&&e.message)||e||'未知错误'));});
 }
 var _consOtp=null;var CONS_PROFILE_ROLE='';/* P2-W1：profiles 真实角色缓存，senior/admin 重登不静默降级 */
+function consE(id){var r=document.getElementById('consAcctBody');var e=r?r.querySelector('#'+id):null;return e||document.getElementById(id)}/*FHES_ADV_OTP_DUP_FIX_V1*/
 function consAcctSend(){
   var a=fhesAuthCons();if(!a){consMsg('云端未就绪');return;}
-  var phone=(document.getElementById('consPhone').value||'').trim();
-  var err=document.getElementById('consPhoneErr');err.textContent='';
+  var phone=(consE('consPhone').value||'').trim();
+  var err=consE('consPhoneErr');err.textContent='';
   if(!/^1\d{10}$/.test(phone)){err.textContent='请输入正确的 11 位手机号';return;}
-  var btn=document.getElementById('consSendBtn');if(btn){btn.disabled=true;btn.textContent='发送中…';}
+  var btn=consE('consSendBtn');if(btn){btn.disabled=true;btn.textContent='发送中…';}
   a.sendOtp({phone:phone}).then(function(r){
     if(r.error){err.textContent=r.error.message||'发送失败';if(btn){btn.disabled=false;btn.textContent='获取验证码';}return;}
     _consOtp={phone:phone,verificationId:r.data&&r.data.verificationId,isExistingUser:r.data&&r.data.isExistingUser};
@@ -13516,12 +13544,12 @@ function consAcctSend(){
   }).catch(function(e){err.textContent=(e&&e.message)||'发送异常';if(btn){btn.disabled=false;btn.textContent='获取验证码';}});
 }
 var _consCd=null;
-function consStartCd(){var btn=document.getElementById('consSendBtn');if(!btn)return;var n=60;btn.disabled=true;if(_consCd)clearInterval(_consCd);_consCd=setInterval(function(){n--;if(n<=0){clearInterval(_consCd);btn.disabled=false;btn.textContent='重发验证码';}else{btn.textContent=n+' 秒后重发';}},1000);}
-function consMsg(m){var el=document.getElementById('consAcctMsg');if(el)el.textContent=m;}
+function consStartCd(){var btn=consE('consSendBtn');if(!btn)return;var n=60;btn.disabled=true;if(_consCd)clearInterval(_consCd);_consCd=setInterval(function(){n--;if(n<=0){clearInterval(_consCd);btn.disabled=false;btn.textContent='重发验证码';}else{btn.textContent=n+' 秒后重发';}},1000);}
+function consMsg(m){var el=consE('consAcctMsg');if(el)el.textContent=m;}
 function consAcctVerify(){
   var a=fhesAuthCons();if(!a){consMsg('云端未就绪');return;}
   if(!_consOtp){consMsg('请先获取验证码');return;}
-  var code=(document.getElementById('consCode').value||'').trim();
+  var code=(consE('consCode').value||'').trim();
   if(!code){consMsg('请输入验证码');return;}
   a.verifyOtp({phone:_consOtp.phone,verificationId:_consOtp.verificationId,isExistingUser:_consOtp.isExistingUser,token:code}).then(function(r){
     if(r.error){consMsg(r.error.message||'验证失败');return;}
@@ -13599,19 +13627,35 @@ function consAfterLogin(u){var _role=(typeof CONS_PROFILE_ROLE!=='undefined'&&CO
   try { if(typeof consVisitSyncPending==='function') consVisitSyncPending(); } catch(e) { if(typeof console!=='undefined'&&console.warn)console.warn('[P2-W1] 巡访待同步触发异常：',e); }
 }
 function consAcctSignOut(){var a=fhesAuthCons();if(a){a.signOut().then(function(){}).catch(function(){});}var s=consAcctState();s.uid=null;s.code='';if(typeof session!=='undefined'&&session)session.access_token='';consAcctPaint();}
+// ===== 角色体系4项 · 第2项：资深顾问管靠顾问 __FHES_ADVISOR_PARENT_V1__ =====
+// 获取“本人 + 帕下顾问”uid 集合；查询失败/无帕下时退化为仅本人（零回归）。
+function consManagedAdvisorIds(selfUid, cb){
+  var ids=[String(selfUid)];
+  var done=false; function finish(){ if(done)return; done=true; cb(ids); }
+  try{
+    if(typeof apiGet==='function'){
+      apiGet('/api/advisor/parent/mine').then(function(r){
+        try{ var ch=(r&&r.children)||[]; for(var i=0;i<ch.length;i++){ var c=String(ch[i]); if(ids.indexOf(c)<0)ids.push(c); } }catch(e){}
+        finish();
+      }).catch(finish);
+    } else { finish(); }
+  }catch(e){ finish(); }
+}
 function consMyCustomers(){
   var a=consAcctState();var c=fhesCloudCons();
   var msg=document.getElementById('consCustMsg'),list=document.getElementById('consCustList');
   if(!a.uid){msg.textContent='请先登录';return;}
   if(!c){msg.textContent='云端未就绪';return;}
   msg.textContent='加载中…';list.innerHTML='';
+  consManagedAdvisorIds(a.uid, function(ids){
   apiGet('/api/assess').then(function(rows){
-    rows=(rows||[]).filter(function(x){return x&&x.consultant_id===a.uid&&x.test_id!=='weekly_energy'})
+    rows=(rows||[]).filter(function(x){return x&&ids.indexOf(String(x.consultant_id))>=0&&x.test_id!=='weekly_energy'})
             .sort(function(x,y){return (y.created_at||0)-(x.created_at||0)});
     if(!rows.length){msg.textContent='暂无绑定客户提交过快测。';return;}
     msg.textContent='共 '+rows.length+' 条 · '+groupOwners(rows).length+' 位客户';
     list.innerHTML=renderConsCustomers(rows);
   }).catch(function(e){msg.textContent='查询异常：'+(e&&e.message?e.message:e);});
+  });
 }
 function groupOwners(rows){var m={};for(var i=0;i<rows.length;i++){var o=rows[i].owner_id;if(o)m[o]=1;}return Object.keys(m);}
 function renderConsCustomers(rows){
@@ -15006,6 +15050,7 @@ function hubWorkHtml(){
   h+='<button type="button" onclick="window.advHubGo(\'assess\',this)">评估数据</button>';
   h+='<button type="button" onclick="window.advHubGo(\'workqueue\',this)">工作队列</button>';
   h+='<button type="button" onclick="window.advHubGo(\'modelevo\',this)">模型进化</button>';
+if(typeof canAccess==='function'&&canAccess('advisors'))h+='<button type="button" onclick="window.advHubGo(\'advisors\',this)">顾问管理</button>'; /* __FHES_ADVISOR_ENTRY_V1__ */
   h+='<div class="advhub-rs" style="width:100%;margin-top:6px;padding-top:8px;border-top:1px solid var(--border)">';
   h+='<div class="advhub-h">角色服务</div>';
   h+='<button type="button" onclick="window.__rsOpenRole(\'family\')">家庭主理人</button>';
@@ -15024,6 +15069,7 @@ function hubMount(){
   root.innerHTML=hubCardHtml()+hubWorkHtml();
   var det=document.createElement("details");det.className="advhub-more";
   det.innerHTML='<summary>更多 · 全部功能导航</summary>';
+det.open=true; /* __FHES_ADVISOR_ENTRY_V1__ 默认展开，原导航全部项可见 */
   // 顺序关键：先把 root 插入 DOM（参照原 nav），再把 nav 移入已挂载的 det，
   // 否则 nav.parentNode 变成脱离文档的 det，整个工作台会脱离 DOM（假绿）。
   nav.parentNode.insertBefore(root,nav);
@@ -17379,7 +17425,7 @@ window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭�
   capture();
 }();
 </script>
-<script id="fhesTemp8AdvBlock">/* __FHES_TEMP8_ADV_V1__ · 8点温度基线监测 · ADV · uiVer=1.1 · 内核零改 */
+<script id="fhesTemp8AdvBlock">/* __FHES_TEMP8_ADV_V1__ · 8点温度基线监测 · ADV · uiVer=1.2 · 内核零改 */
 !function(){
   if(window.__FHES_TEMP8_ADV_DONE__)return;window.__FHES_TEMP8_ADV_DONE__=true;
   /* === 算法核心（_temp8_core.js 逐字内嵌，与 CLI 同源） === */
@@ -17537,44 +17583,7 @@ window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭�
   /* 主入口：score(session)
    * session: { readings:{pos:[...]}, durationSec:number, mode?:string }
    */
-  function score(session) {
-    var readings = (session && session.readings) || {};
-    var durationSec = (session && Number(session.durationSec)) || 0;
-    var means = meansOf(readings);
-    var aRes = scoreA(means);
-    var gRes = scoreG(means);
-    var allVals = [];
-    var validPos = 0;
-    for (var i = 0; i < POS.length; i++) {
-      var vv = validVals(readings[POS[i].key] || []);
-      if (vv.length) validPos++;
-      allVals = allVals.concat(vv);
-    }
-    var coverage = validPos / POS.length;
-    var tRes = scoreT(allVals);
-    var isRef = durationSec < CFG.REF_SEC;
-    var baseline8 = null;
-    if (coverage >= CFG.COV_MIN && aRes.score != null && gRes.score != null && tRes.score != null) {
-      baseline8 = clamp(Math.round(aRes.score * W.A + gRes.score * W.G + tRes.score * W.T), 0, 100);
-    }
-    var curve = curveDelta(readings);
-    return {
-      A: aRes.score, G: gRes.score, T: tRes.score,
-      baseline8: baseline8,
-      coverage: Math.round(coverage * 100) / 100,
-      validPos: validPos,
-      isReferenceOnly: isRef,
-      report: {
-        avgDiff4: aRes.detail,
-        gradient6: gRes.detail,
-        avgTemp: tRes.avg,
-        delta: curve.delta,
-        curve: curve.perMin,
-        anomalies: anomaliesOf(aRes, gRes, tRes, isRef, coverage)
-      }
-    };
-  }
-
+  function score(session) { /* __FHES_TEMP8_CORE_RETIRE_V1__ 本地算分退役：评分权威唯一收敛模型云；此桩绝不返回本地分数 */ return {blocked:true,baseline8:null,report:{anomalies:[]}}; }
   var api = {
     POS: POS, GROUPS: GROUPS, GROUP_NAME: GROUP_NAME, GROUP_KEY: GROUP_KEY,
     W: W, CFG: CFG,
@@ -17588,6 +17597,82 @@ window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭�
   var SK="wb_fhes_cons_temp8Sessions";
   function sessLoad(){try{var a=JSON.parse(localStorage.getItem(SK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
   function sessSave(a){try{a=a.slice(-50);localStorage.setItem(SK,JSON.stringify(a))}catch(e){}}
+  /* __FHES_TEMP8_CONSENT_V1__ ①客户键：ADV=当前选中客户 cid */
+  function t8ck(sess){
+    var k=(sess&&(sess.customer_key||sess.cid))||'';
+    if(k)return String(k);
+    try{ if(t8State&&t8State.cid)return String(t8State.cid) }catch(e){}
+    return '';
+  }
+  function t8Get(path){
+    try{ if(typeof window.apiGet==='function') return Promise.resolve(window.apiGet(path)); }catch(e){}
+    try{ return fetch(path).then(function(r){return r.json()}); }catch(e){ return Promise.resolve(null); }
+  }
+  var CLOUDHIST={sessions:[]};
+  /* __FHES_TEMP8_HISTORY_V1__ ②云端历史只读拉取（按客户 cid） */
+  function cloudHist(cid,cb){
+    var ck=cid||t8ck(null);
+    if(!ck){ cb&&cb({ok:0,err:'no_customer_key'}); return Promise.resolve(null); }
+    return t8Get('/api/temp8/history?customer_key='+encodeURIComponent(ck)).then(function(d){
+      if(d&&d.ok&&Array.isArray(d.sessions)){ CLOUDHIST.sessions=d.sessions; cb&&cb(d); }
+      else cb&&cb({ok:0,err:'history_unavailable'});
+      return d;
+    }).catch(function(){ cb&&cb({ok:0,err:'history_failed'}); return null; });
+  }
+  /* === 阶段二 M1：__FHES_TEMP8_CLOUD_V1__ 云端评分权威 + 脱敏会话上报（失败静默、本地兜底） === */
+  var CLOUD={on:true,ver:"M1",evalOk:0,evalFail:0,sessOk:0,sessFail:0};
+  function cloudPost(path,payload,cb){
+    try{
+      if(typeof apiPost!=="function"){cb&&cb(null);return}
+      var p=apiPost(path,payload);
+      if(!p||typeof p.then!=="function"){cb&&cb(null);return}
+      p.then(function(d){cb&&cb(d)},function(){cb&&cb(null)});
+    }catch(e){cb&&cb(null)}
+  }
+  /* === __FHES_TEMP8_CORE_RETIRE_V1__ 阶段二 M2 __FHES_TEMP8_CORE_RETIRE_V1__：本地内核退役 · 评分权威唯一收敛模型云 === */
+  var RETIRE={on:true,ver:"M2",blocked:0,cloudOk:0,cloudFail:0};
+  function cloudBlockMsg(){
+    try{toast("云端评分暂不可用：请确认已登录并联网后重试（历史记录仍可查看）")}catch(e){}
+  }
+  /* 本地算分退役桩：绝不返回本地分数 */
+  function retiredScore(){RETIRE.blocked++;cloudBlockMsg();return {blocked:true,baseline8:null,report:{anomalies:[{code:"CLOUD_UNAVAILABLE",level:"warn",text:"本地算分已退役，需云端评分服务"}]}}}
+  /* 云评分：经 relay 代理取模型云权威分；失败返回 null，绝不回落本地 */
+  function cloudScore(sess,cb){
+    try{
+      if(typeof apiPost!=="function"){RETIRE.cloudFail++;cb&&cb(null);return}
+      var p=apiPost("/api/model/temp8/evaluate",{customer_key:(sess.customer_key||t8ck(null)),readings:sess.readings,durationSec:sess.durationSec,mode:sess.mode||"manual"});
+      if(!p||typeof p.then!=="function"){RETIRE.cloudFail++;cb&&cb(null);return}
+      p.then(function(d){
+        try{
+          if(d&&d.ok&&d.data&&d.data.score&&d.data.score.baseline8!=null){RETIRE.cloudOk++;cb&&cb(d.data.score)}
+          else{RETIRE.cloudFail++;cb&&cb(null)}
+        }catch(e){RETIRE.cloudFail++;cb&&cb(null)}
+      },function(){RETIRE.cloudFail++;cb&&cb(null)});
+    }catch(e){RETIRE.cloudFail++;cb&&cb(null)}
+  }
+  function cloudSync(sess){
+    try{
+      cloudPost("/api/model/temp8/evaluate",{customer_key:t8ck(sess),readings:sess.readings,durationSec:sess.durationSec,mode:sess.mode||"manual"},function(d){
+        try{
+          if(d&&d.ok&&d.data&&d.data.score&&d.data.score.baseline8!=null){
+            var sc=d.data.score,a=sessLoad(),hit=false;
+            for(var i=0;i<a.length;i++)if(a[i]&&a[i].id===sess.id){
+              a[i].scores={A:sc.A,G:sc.G,T:sc.T,baseline8:sc.baseline8,coverage:sc.coverage};
+              a[i].report=sc.report;a[i].isReferenceOnly=sc.isReferenceOnly;
+              a[i].scoreSource="cloud";a[i].cloudTrace=d.traceId||null;
+              sessSave(a);CLOUD.evalOk++;hit=true;break
+            }
+            if(!hit)CLOUD.evalFail++;
+          }else CLOUD.evalFail++;
+        }catch(e){CLOUD.evalFail++}
+      });
+    }catch(e){CLOUD.evalFail++}
+    try{
+      var slim={id:sess.id,ts:sess.ts,durationSec:sess.durationSec,isReferenceOnly:sess.isReferenceOnly,readings:sess.readings,scores:sess.scores,report:sess.report,customer_key:t8ck(sess)};
+      cloudPost("/api/model/temp8/session",slim,function(d){if(d&&d.ok)CLOUD.sessOk++;else CLOUD.sessFail++});
+    }catch(e){CLOUD.sessFail++}
+  }
+
   function latest(){var a=sessLoad();return a.length?a[a.length-1]:null}
   function ofCid(cid){var a=sessLoad().filter(function(s){return s.cid===cid});return a.length?a[a.length-1]:null}
   function tc(v){v=Number(v);if(isNaN(v))return{c:"#94A3B8",n:"缺"};if(v<35)return{c:"#3B82F6",n:"冷"};if(v<36)return{c:"#22C55E",n:"凉"};if(v<=37)return{c:"#EAB308",n:"温"};return{c:"#EF4444",n:"热"}}
@@ -17659,9 +17744,19 @@ window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭�
   }
   function finish(){
     if(!t8State)return;readInputs();t8State.durationSec=Math.floor((Date.now()-t8State.startAt)/1000);
-    var sc=CORE.score({readings:t8State.readings,durationSec:t8State.durationSec,mode:"manual"});
-    var sess={id:"T8A"+Date.now().toString(36),ts:Date.now(),cid:t8State.cid,durationSec:t8State.durationSec,isReferenceOnly:sc.isReferenceOnly,mode:"manual",readings:t8State.readings,scores:{A:sc.A,G:sc.G,T:sc.T,baseline8:sc.baseline8},report:sc.report};
-    var a=sessLoad();a.push(sess);sessSave(a);if(timer){clearInterval(timer);timer=null}showReport(sess,sc);
+    var dur=t8State.durationSec,rds=t8State.readings,cid=t8State.cid;
+    if(timer){clearInterval(timer);timer=null}
+    cloudScore({readings:rds,durationSec:dur,mode:"manual",customer_key:cid},function(sc){
+      if(!sc){cloudBlockMsg();showCloudBlocked();t8State=null;return}
+      var sess={id:"T8A"+Date.now().toString(36),ts:Date.now(),cid:cid,durationSec:dur,isReferenceOnly:sc.isReferenceOnly,mode:"manual",readings:rds,scores:{A:sc.A,G:sc.G,T:sc.T,baseline8:sc.baseline8,coverage:sc.coverage},report:sc.report,scoreSource:"cloud",cloudAlgo:sc.algo||"TEMP8/1.0"};
+      var a=sessLoad();a.push(sess);sessSave(a);cloudSync(sess);
+      t8State=null;showReport(sess,sc);
+    });
+  }
+  function showCloudBlocked(){
+    var o=overlay();
+    o.innerHTML='<div style="width:100%;max-width:520px;background:#fff;border-radius:14px;padding:20px;font-size:14px;color:#1E293B"><b style="font-size:16px">需要云端评分服务</b><p style="line-height:1.8;margin-top:10px;color:#475569">本报告需连接云端评分服务。当前网络或登录状态异常，请确认联网并重新登录后重试。</p><p style="color:#94A3B8;font-size:12px;margin-top:8px">历史记录仍可查看。本系统以云端为唯一评分权威，不提供本地估算分数。</p><div style="text-align:right;margin-top:12px"><button onclick="window.__temp8adv.close()" style="border:none;background:#6D28D9;color:#fff;border-radius:8px;padding:6px 14px;cursor:pointer">知道了</button></div></div>';
+    o.style.display="flex";
   }
   function openForm(){var o=overlay();var h='<div style="width:100%;max-width:420px;background:#fff;border-radius:14px;padding:18px;font-size:14px;color:#1E293B">';
     h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">8 点温度监测 · 顾问代录入</b><button onclick="window.__temp8adv.close()" style="border:none;background:#F1F5F9;border-radius:8px;padding:4px 10px;cursor:pointer">关闭</button></div>';
@@ -17697,7 +17792,7 @@ window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭�
       h+='<canvas id="t8AdvTrendChart" width="580" height="150" style="width:100%;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:8px"></canvas>';
       h+='<div style="font-size:13px;color:#475569;margin:8px 0 4px">历次记录（'+all.length+' 条，点击展开该次 8 点逐轮折线）</div>';
       all.slice().reverse().forEach(function(s){var b=s.scores&&s.scores.baseline8,rounds=0;try{rounds=(s.readings[POS[0].key]||[]).length}catch(e){}
-        h+='<div style="border:1px solid #E2E8F0;border-radius:9px;margin-bottom:6px;overflow:hidden"><div onclick="window.__temp8adv.toggleHist(\''+s.id+'\')" style="padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;font-size:13px"><span>'+esc(cname(s.cid))+' · '+t8Date(s.ts)+'　指数 <b style="color:#0284C7">'+(b==null?"未评分":b)+'</b>'+(s.isReferenceOnly?' <span style="color:#B45309">参考</span>':'')+'</span><span style="color:#64748B">'+rounds+' 轮 ▾</span></div>';
+        h+='<div style="border:1px solid #E2E8F0;border-radius:9px;margin-bottom:6px;overflow:hidden"><div onclick="window.__temp8adv.toggleHist(\''+s.id+'\')" style="padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;font-size:13px"><span>'+esc(cname(s.cid))+' · '+t8Date(s.ts)+'　指数 <b style="color:#0284C7">'+(b==null?"未评分":b)+'</b>'+(s.isReferenceOnly?' <span style="color:#B45309">参考</span>':'')+(s.scoreSource==="cloud"?' <span style="color:#2D8B6F">☁云端'+(s.cloudAlgo||s.algo?' · '+(s.cloudAlgo||s.algo):'')+'</span>':'')+'</span><span style="color:#64748B">'+rounds+' 轮 ▾</span></div>';
         h+='<div id="t8Advh_'+s.id+'" style="display:none;padding:8px;border-top:1px solid #E2E8F0"><div id="t8Advhc_'+s.id+'"></div>'+legendHtml(POS.map(function(p){return p.name}))+'</div></div>'});
     }
     h+='</div>';o.innerHTML=h;o.style.display="flex";
@@ -17705,6 +17800,47 @@ window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭�
   }
   function toggleHist(id){var box=document.getElementById("t8Advh_"+id);if(!box)return;var open=box.style.display!=="none";box.style.display=open?"none":"block";
     if(!open){var host=document.getElementById("t8Advhc_"+id);if(host&&!host.firstChild){var cv=document.createElement("canvas");cv.width=580;cv.height=200;cv.style.cssText="width:100%;border:1px solid #E2E8F0;border-radius:8px";host.appendChild(cv);var s=null,arr=sessLoad();for(var i=0;i<arr.length;i++)if(arr[i].id===id){s=arr[i];break}if(s)mkChart(cv,posSeries(s.readings),"轮次 → 温度（℃）")}}}
+
+  /* ===== ui1.2 四项调整（顾问端） ===== */
+  /* 调整3：温度计分口径（顾问端以 8 点会话为权威，ALGO_DEF 已标 temp8On/W/Weights） */
+  /* __FHES_TEMP8_CLOUD_V1__ 修复 ui1.2 遗留 validSession 未定义 */
+  function validSession(s){if(!s||!s.scores||s.scores.baseline8==null)return false;if(s.scores.isReferenceOnly)return false;return true}
+  function tempBasis(cid){
+    try{var s=cid?ofCid(cid):latest();if(s&&validSession(s))return {src:"temp8",value:s.scores.baseline8,w:0.25}}catch(e){}
+    return {src:"none",value:null,w:0.25};
+  }
+  /* 调整1：温度监测归组——入口区加统一分组标题（DOM 包装，幂等） */
+  function groupZone(){
+    try{
+      var e=document.getElementById('fhesT8AdvEntry');if(!e)return;
+      if(document.getElementById('fhesT8AdvZoneLabel'))return;
+      var lab=document.createElement('div');lab.id='fhesT8AdvZoneLabel';
+      lab.style.cssText='font-size:13px;font-weight:800;color:#0369A1;margin:8px 0 4px;border-left:3px solid #0EA5E9;padding-left:8px';
+      lab.textContent='温度监测（采集表单值 + 8 点精测 · 同一活力出口）';
+      e.parentNode.insertBefore(lab,e);
+    }catch(e){}
+  }
+  /* 调整2：合并保存——包装 stSaveDev，静默落库 8 点会话 */
+  function save8Silent(){
+    if(!t8State||!t8State.round)return 0;
+    try{
+      readInputs();var dur=Math.floor((Date.now()-t8State.startAt)/1000),rds=t8State.readings,cid=t8State.cid,n=t8State.round;
+      if(timer){clearInterval(timer);timer=null}
+      t8State=null;
+      cloudScore({readings:rds,durationSec:dur,mode:"manual",customer_key:cid},function(sc){
+        if(!sc){cloudBlockMsg();return}
+        var sess={id:"T8A"+Date.now().toString(36),ts:Date.now(),cid:cid,durationSec:dur,isReferenceOnly:sc.isReferenceOnly,mode:"manual",readings:rds,scores:{A:sc.A,G:sc.G,T:sc.T,baseline8:sc.baseline8,coverage:sc.coverage},report:sc.report,scoreSource:"cloud",cloudAlgo:sc.algo||"TEMP8/1.0"};
+        var a=sessLoad();a.push(sess);sessSave(a);cloudSync(sess);
+      });
+      return n;
+    }catch(e){return 0}
+  }
+  var _origStSave=(typeof window.stSaveDev==="function")?window.stSaveDev:null;
+  if(_origStSave&&!_origStSave.__t8ui12){
+    var wst=function(){var r=_origStSave.apply(this,arguments);var n=0;try{n=save8Silent()}catch(e){}try{toast(n?("✓ 已保存采集记录 + 8 点温度（"+n+" 轮）"):"✓ 已保存采集记录（温度单值）")}catch(e){}return r};
+    wst.__t8ui12=true;wst.__orig=_origStSave;window.stSaveDev=wst;
+  }
+
   /* === mount：入口 + 查看历史 === */
   function mount(){
     try{
@@ -17715,7 +17851,7 @@ window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭�
       var n=sessLoad().length;
       wrap.innerHTML='<button onclick="window.__temp8adv.openForm()" style="width:100%;background:#0EA5E9;color:#fff;border:none;border-radius:9px;padding:9px;font-weight:700;cursor:pointer">开始 8 点温度监测（30 分钟 · 240 条）</button>'+
         '<button onclick="window.__temp8adv.openHistory()" style="width:100%;margin-top:6px;background:#F1F5F9;color:#0C4A6E;border:1px solid #BAE6FD;border-radius:9px;padding:7px;font-weight:700;cursor:pointer">查看 8 点历史与趋势'+(n?'（'+n+' 条）':'')+'</button>';
-      if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(wrap,anchor);else if(box)box.insertBefore(wrap,box.firstChild);
+      if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(wrap,anchor);else if(box)box.insertBefore(wrap,box.firstChild);groupZone();
     }catch(e){}
   }
   var _origPull=(typeof window.stPullClientCell==="function")?window.stPullClientCell:null;
@@ -17724,9 +17860,35 @@ window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭�
   try{if(typeof ALGO_DEF!=="undefined"&&ALGO_DEF){ALGO_DEF.temp8On=1;ALGO_DEF.temp8W=0.25;ALGO_DEF.temp8Weights={A:0.40,G:0.30,T:0.30}}}catch(e){}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){mount();setTimeout(mount,400);setTimeout(mount,1200)});else{mount();setTimeout(mount,400);setTimeout(mount,1200)}
   try{var mo=new MutationObserver(function(){var a=document.querySelector('button');if(a&&!document.getElementById("fhesT8AdvEntry"))mount()});mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
-  window.__temp8adv={core:CORE,uiVer:"1.1",openForm:openForm,openHistory:openHistory,start:start,record:record,usePrev:usePrev,finish:finish,close:close,
-    score:function(s){return CORE.score(s)},sessions:sessLoad,latest:latest,ofCid:ofCid,key:SK,mark:"__FHES_TEMP8_ADV_V1__",toast:toast,toggleHist:toggleHist,mkChart:mkChart,posSeries:posSeries};
+  window.__temp8adv={core:CORE,uiVer:"1.2",cloud:CLOUD,retire:RETIRE,retiredScore:retiredScore,cloudScore:cloudScore,cloudSync:cloudSync,tempBasis:tempBasis,groupZone:groupZone,save8Silent:save8Silent,openForm:openForm,openHistory:openHistory,start:start,record:record,usePrev:usePrev,finish:finish,close:close,
+    score:retiredScore,sessions:sessLoad,latest:latest,ofCid:ofCid,key:SK,mark:"__FHES_TEMP8_ADV_V1__",toast:toast,toggleHist:toggleHist,mkChart:mkChart,posSeries:posSeries,cloudHist:cloudHist,cloudH:CLOUDHIST};
   mount();
+}();
+</script>
+
+<script id="fhesAdvTemp8ConsentBlock">/* __FHES_TEMP8_ADV_CONSENT_V1__ · 独立同意状态入口（仅 #detailBody 域） */
+!function(){
+  if(window.__advTemp8Consent)return;
+  function get(path){try{if(typeof window.apiGet==='function')return Promise.resolve(window.apiGet(path))}catch(e){}try{return fetch(path).then(function(r){return r.json()})}catch(e){return Promise.resolve(null)}}
+  function check(cid){ if(!cid)return Promise.resolve({ok:0,err:'no_customer'}); return get('/api/fhes/consent?customer_key='+encodeURIComponent(cid)).then(function(d){return d||{ok:0,err:'unavailable'}}).catch(function(){return {ok:0,err:'unavailable'}}) }
+  function mount(){
+    try{
+      var host=document.getElementById('detailBody'); if(!host||document.getElementById('fhesAdvT8ConsentBtn'))return;
+      var b=document.createElement('button'); b.id='fhesAdvT8ConsentBtn';
+      b.style.cssText='margin:6px 8px;padding:6px 12px;background:#0EA5E9;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:12px';
+      b.textContent='温度数据授权状态';
+      b.onclick=function(){
+        var sel=document.getElementById('fhesT8AdvCid'); var cid=sel&&sel.value||'';
+        check(cid).then(function(d){
+          var ok=!!(d&&d.ok===1&&d.authorized===true);
+          try{ window.alert(ok?('该客户已授权 8 点温度数据'):('该客户尚未授权 8 点温度数据（需客户本人签署 temp8 范围）')); }catch(e){}
+        });
+      };
+      host.appendChild(b);
+    }catch(e){}
+  }
+  window.__advTemp8Consent={check:check,mount:mount,mark:'__FHES_TEMP8_ADV_CONSENT_V1__'};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 }();
 </script>
 </body>
