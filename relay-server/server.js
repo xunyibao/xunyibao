@@ -2437,6 +2437,52 @@ if (method === 'GET' && (url === '/api/users' || url.indexOf('/api/users?') === 
     return;
   }
 
+  // __FHES_ACTIONS_PROXY_V1__ 34项动作权威只读代理：客户端 JWT 守卫 -> 回源模型云 -> cases 投影去 source。
+  // 动作是公开生活化知识（无 PII），但沿用 client-ai 同构守卫；幂等只读，不写任何云库。
+  if (method === 'GET' && (url === '/api/actions/version' || url === '/api/actions/cases')) {
+    (async function () {
+      var _tok = clientJwtFromReq(req);
+      if (!_tok) { send(res, 401, { ok: 0, err: 'unauthorized: missing x-fhes-user-token' }); return; }
+      var _authed = await verifyUserSession(req, true);
+      if (!_authed) { send(res, 401, { ok: 0, err: 'unauthorized: invalid session' }); return; }
+      var _isCases = (url === '/api/actions/cases');
+      var _g = await fhesModelGet(_isCases ? '/v1/actions/cases' : '/v1/actions/version');
+      if (!_g || _g.degraded || !_g.ok || !_g.data) { send(res, 200, { ok: 0, degraded: true, reason: (_g && _g.reason) || 'model unavailable' }); return; }
+      var _d = _g.data;
+      if (_isCases) {
+        var _cases = Array.isArray(_d.cases) ? _d.cases.map(function(c) {
+          var o = {}; Object.keys(c || {}).forEach(function(k){ if (k !== 'source') o[k] = c[k]; }); return o;
+        }) : [];
+        var _rules = Array.isArray(_d.rules) ? _d.rules.map(function(r) {
+          var o = {}; Object.keys(r || {}).forEach(function(k){ if (k !== 'source') o[k] = r[k]; }); return o;
+        }) : [];
+        send(res, 200, { ok: 1, cases: _cases, rules: _rules, actionsVersion: _d.actionsVersion || '', digest: _d.digest || '', source: 'cloud' });
+      } else {
+        send(res, 200, { ok: 1, actionsVersion: _d.actionsVersion || '', digest: _d.digest || '', caseCount: _d.caseCount || 0, ruleCount: _d.ruleCount || 0, evidence: _d.evidence || {}, source: 'cloud' });
+      }
+    })();
+    return;
+  }
+  // __FHES_ADVISOR_ACTIONS_PROXY_V1__ 顾问态只读代理：有效会话守卫 -> 回源模型云 -> 保留 source 内部溯源（不对客）。
+  // 与客户端 /api/actions/* 的唯一差异：不投影剔除 source（供顾问判定把关），鉴权守卫同构；幂等只读，不写任何云库。
+  if (method === 'GET' && (url === '/api/advisor/actions/version' || url === '/api/advisor/actions/cases')) {
+    (async function () {
+      var _tok = clientJwtFromReq(req);
+      if (!_tok) { send(res, 401, { ok: 0, err: 'unauthorized: missing x-fhes-user-token' }); return; }
+      var _authed = await verifyUserSession(req, true);
+      if (!_authed) { send(res, 401, { ok: 0, err: 'unauthorized: invalid session' }); return; }
+      var _isCases = (url === '/api/advisor/actions/cases');
+      var _g = await fhesModelGet(_isCases ? '/v1/actions/cases' : '/v1/actions/version');
+      if (!_g || _g.degraded || !_g.ok || !_g.data) { send(res, 200, { ok: 0, degraded: true, reason: (_g && _g.reason) || 'model unavailable' }); return; }
+      var _d = _g.data;
+      if (_isCases) {
+        send(res, 200, { ok: 1, cases: _d.cases || [], rules: _d.rules || [], actionsVersion: _d.actionsVersion || '', digest: _d.digest || '', source: 'cloud', scope: 'advisor' });
+      } else {
+        send(res, 200, { ok: 1, actionsVersion: _d.actionsVersion || '', digest: _d.digest || '', caseCount: _d.caseCount || 0, ruleCount: _d.ruleCount || 0, evidence: _d.evidence || {}, source: 'cloud', scope: 'advisor' });
+      }
+    })();
+    return;
+  }
   if (method === 'POST') {
     readBody(req, async body => {
     // T02 真账密统一登录端点（公开：登录本身不要求既有令牌；fail-closed，密码不落日志）
@@ -3440,12 +3486,25 @@ if (url === '/api/admin/role/promote') {
           if (!_tok) { send(res, 401, { ok: 0, err: 'unauthorized: missing x-fhes-user-token' }); return; }
           var _authed = await verifyUserSession(req, true);
           if (!_authed) { send(res, 401, { ok: 0, err: 'unauthorized: invalid session' }); return; }
+          // __FHES_CLIENTAI_RAG_V1__ 接入模型云混合检索：客户端恒 role=client（不接受 body 传入，防越权）
+          // RAG 拒答→直接回合规文案不喂 LLM；RAG 命中→作为 system 上下文注入；RAG 降级→回落原直连路径。
+          var _ragCtx = null, _ragSources = [];
+          try {
+            var _rag = await fhesModelProxy('/v1/rag/query', { query: String((body && body.text) || ''), role: 'client' });
+            if (_rag && !_rag.degraded && _rag.ok && _rag.data) {
+              var _rd = _rag.data;
+              if (_rd.refuse === true) { send(res, 200, { ok: 1, text: _rd.answer, refuse: true, sources: [], ragVersion: _rd.ragVer || '' }); return; }
+              _ragCtx = _rd.answer || '';
+              _ragSources = Array.isArray(_rd.hits) ? _rd.hits.map(function(h){return {doc:h.doc,chapter:h.chapter,id:h.id,clearance:h.clearance,score:h.score};}) : [];
+            }
+          } catch(e){ /* RAG 不可用时静默降级为原直连 LLM */ }
           const KEY = LLM_KEY || '';
           if (!KEY) { send(res, 200, { unavailable: true, text: 'AI 服务暂未配置' }); return; }
           const llmUrl = LLM_URL || 'https://api.openai.com/v1/chat/completions';
           const llmModel = LLM_MODEL || 'gpt-4o-mini';
           const messages = Array.isArray(body.history) ? body.history.slice(-12) : [];
           messages.push({ role: 'user', content: String(body.text || '') });
+          if (_ragCtx) messages.splice(-1, 0, { role: 'system', content: '以下是经检索的知识库参考内容（离线确定性检索，仅供参考，不构成医学或心理诊断）。回答须基于这些内容，不得引入好转/排毒/瞑眩等表述，不得给出诊断或用药建议：\n' + _ragCtx });
           const ac = new AbortController();
           const timer = setTimeout(() => ac.abort(), 20000);
           /* data-agent:p0:v1 只读工具白名单：仅工具声明透传，执行仍在代码侧 */
@@ -3463,8 +3522,8 @@ if (url === '/api/admin/role/promote') {
             const msg = j && j.choices && j.choices[0] && j.choices[0].message;
             const txt = msg && msg.content;
             const tc = (msg && Array.isArray(msg.tool_calls) && msg.tool_calls.length) ? msg.tool_calls.map(c => ({ id:c.id, name:(c.function&&c.function.name)||'', args:(c.function&&c.function.arguments)||'{}' })) : [];
-            if (tc.length) send(res, 200, { tool_calls: tc, text: String(txt||'') });
-            else if (txt) send(res, 200, { text: String(txt) });
+            if (tc.length) send(res, 200, { tool_calls: tc, text: String(txt||''), sources: _ragSources });
+            else if (txt) send(res, 200, { text: String(txt), sources: _ragSources });
             else send(res, 200, { unavailable: true, text: 'AI 返回为空' });
           }).catch(() => { clearTimeout(timer); send(res, 200, { unavailable: true, text: 'AI 调用失败' }); });
           return;

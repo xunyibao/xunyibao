@@ -2,8 +2,12 @@
   "schema": "FHES_MODEL_MANIFEST/1",
   "algoVer": "FHES_SIX_SYSTEM/v1",
   "surveyVer": "2026.12",
-  "promptVer": "IPT/1.0",
+  "promptVer": "IPT/1.2",
+  "actionsVer": "ACT/1.1",
+  "conceptVer": "CONCEPT/1.0",
+  "xyzmapVer": "XYZMAP/1.1",
+  "ragVer": "RAG/1.0",
   "reportTemplateVer": "RPT/1.0",
   "svcVer": "0.2.0",
-  "updatedAt": "2026-12-18T00:00:00+08:00"
+  "updatedAt": "2026-12-22T00:00:00+08:00"
 }

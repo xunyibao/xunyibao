@@ -9,6 +9,9 @@ let kernel = require('./kernel'); // __FHES_D2_FIX__ 可热重载
 let surveys = require('./surveys.json'); // __FHES_MODEL_ADMIN_V1__ 可热重载
 let prompts = require('./prompts'); // __FHES_MODEL_ADMIN_V1__ 可热重载
 let temp8 = require('./temp8-core'); // __FHES_TEMP8_CLOUD_V1__ 8点温度算法权威（逐字同源两端）
+let actions = require('./actions'); // __FHES_ACTIONS_CLOUD_V1__ 34项动作推荐唯一权威
+let concepts = require('./concepts'); // __FHES_CONCEPTS_CLOUD_V1__ 首页三概念只读口径常量（不参与评分）
+let xyzmap = require('./xyzmap'); // __FHES_XYZMAP_CLOUD_V1__ 34项×X/Y/Z三轴全格位只读口径（不参与评分）
 // __FHES_TEMP8_ALGO_V1__ 多算法版本并存：注册表（v1 内核逐字不动，新版本在此登记）
 var TEMP8_ALGOS = Object.freeze({ 'TEMP8/1.0': temp8 });
 var TEMP8_ALGO_DEFAULT = 'TEMP8/1.0';
@@ -177,13 +180,14 @@ function modelPaths(){
   return {
     surveys: {file:'surveys.json', verKey:'surveyVer'},
     prompts: {file:'prompts.js',  verKey:'promptVer'},
-    manifest:{file:'model-manifest.json', verKey:'svcVer'}
+    manifest:{file:'model-manifest.json', verKey:'svcVer'},
+    actions: {file:'actions.js',       verKey:'actionsVer'}
   };
 }
 function currentVersionOf(part){ const p = modelPaths()[part]; return p ? (MANIFEST[p.verKey] || '') : ''; }
 function validateApply(part, payload, newVersion){
   const p = modelPaths()[part];
-  if (!p) return {ok:false, code:'BAD_PART', msg:'part must be surveys|prompts|manifest'};
+  if (!p) return {ok:false, code:'BAD_PART', msg:'part must be surveys|prompts|manifest|actions'};
   if (typeof newVersion !== 'string' || !newVersion) return {ok:false, code:'BAD_VERSION', msg:'newVersion required'};
   if (part === 'surveys'){
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {ok:false, code:'BAD_PAYLOAD', msg:'surveys payload must be object'};
@@ -218,6 +222,22 @@ function validateApply(part, payload, newVersion){
     for (let i=0;i<anchors.length;i++){ if (sys.indexOf(anchors[i]) < 0) return {ok:false, code:'BOUNDARY_SHRINK', msg:'boundary anchor lost: '+anchors[i]}; }
     return {ok:true, text:payload};
   }
+  if (part === 'actions'){
+    if (typeof payload !== 'string' || !payload) return {ok:false, code:'BAD_PAYLOAD', msg:'actions payload must be JS source string'};
+    let am = {exports:{}};
+    try { new Function('module','exports', payload)(am, am.exports); }
+    catch(e){ return {ok:false, code:'BAD_JS', msg:'actions source invalid'}; }
+    const ax = am.exports || {};
+    if (ax.VERSION !== newVersion) return {ok:false, code:'VERSION_MISMATCH', msg:'VERSION != newVersion'};
+    if (!Array.isArray(ax.CASES) || ax.CASES.length < 34) return {ok:false, code:'BAD_ACTIONS', msg:'CASES must be >=34 (baseline 34 immutable, append-only by class)'};
+    if (!Array.isArray(ax.RULES) || ax.RULES.length !== 34) return {ok:false, code:'BAD_ACTIONS', msg:'RULES must be 34'};
+    const dist={A:0,B:0,C:0}; ax.CASES.forEach(function(c){ if(c&&dist[c.evidence]!==undefined) dist[c.evidence]++; });
+    if (dist.A<7||dist.B<19||dist.C<8) return {ok:false, code:'BAD_DIST', msg:'evidence dist below baseline A7B19C8'};
+    const need=['fillActions','candidatesForSid','recommend']; for(let i=0;i<need.length;i++){ if(typeof ax[need[i]]!=='function') return {ok:false,code:'MISSING_EXPORT',msg:'missing '+need[i]}; }
+    const anchors=['CH_ME_BAN_BOTH','不构成医学或心理诊断']; const src=String(payload);
+    for(let i=0;i<anchors.length;i++){ if(src.indexOf(anchors[i])<0) return {ok:false,code:'BOUNDARY_SHRINK',msg:'anchor lost: '+anchors[i]}; }
+    return {ok:true, text:payload};
+  }
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {ok:false, code:'BAD_PAYLOAD', msg:'manifest payload must be object'};
   const fields = ['algoVer','surveyVer','promptVer','reportTemplateVer','svcVer'];
   for (let i=0;i<fields.length;i++){ if (typeof payload[fields[i]] !== 'string' || !payload[fields[i]]) return {ok:false, code:'BAD_MANIFEST', msg:'missing '+fields[i]}; }
@@ -237,6 +257,7 @@ function reloadModules(parts){
   VERSION = MANIFEST.svcVer;
   surveys = require('./surveys.json');
   prompts = require('./prompts');
+  try { delete require.cache[require.resolve('./actions')]; actions = require('./actions'); } catch(e){}
   try { delete require.cache[require.resolve('./kernel')]; kernel = require('./kernel'); } catch(e){} // __FHES_D2_FIX__ kernel 重建 SURVEYS
   INTERPRET_CACHE.clear();
 }
@@ -273,7 +294,22 @@ const server = http.createServer(async function(req,res){
       reportTemplate:MANIFEST.reportTemplateVer, promptVersion:MANIFEST.promptVer,
       manifestVersion:MANIFEST.schema, manifestUpdatedAt:MANIFEST.updatedAt,
       llmConfigured:!!LLM_KEY, llmModel:LLM_KEY?LLM_MODEL:'',
-      channel:'stable',systems:Object.keys(ALLOWED),temp8Algo:TEMP8_ALGO_DEFAULT,temp8Algos:Object.keys(TEMP8_ALGOS)})); return;
+      ragVersion:MANIFEST.ragVer||'RAG/1.0',actionsVersion:actions.VERSION,actionsDigest:actions.DIGEST,conceptVersion:concepts.VERSION,conceptsLoaded:!!concepts.THEORY,xyzmapVersion:xyzmap.VERSION,xyzmapLoaded:!!xyzmap.X_WORD_TO_GATE,channel:'stable',systems:Object.keys(ALLOWED),temp8Algo:TEMP8_ALGO_DEFAULT,temp8Algos:Object.keys(TEMP8_ALGOS)})); return;
+  }
+  // __FHES_ACTIONS_CLOUD_V1__ 34项动作推荐权威端点（只读，合规逻辑在 actions.js，非 LLM）
+  if (method === 'GET' && u === '/v1/actions/version'){
+    const dist={A:0,B:0,C:0}; actions.CASES.forEach(function(c){ if(c&&dist[c.evidence]!==undefined) dist[c.evidence]++; });
+    send(res,200,ok({actionsVersion:actions.VERSION,digest:actions.DIGEST,caseCount:actions.CASES.length,ruleCount:actions.RULES.length,evidence:dist})); return;
+  }
+  if (method === 'GET' && u === '/v1/actions/cases'){
+    send(res,200,ok({actionsVersion:actions.VERSION,digest:actions.DIGEST,cases:actions.CASES,rules:actions.RULES})); return;
+  }
+  if (method === 'POST' && u === '/v1/actions/recommend'){
+    const body = await readBody(req);
+    if (body.__badjson){ send(res,400,err('BAD_JSON','invalid JSON body')); return; }
+    const abn = Array.isArray(body.abnormal) ? body.abnormal : (Array.isArray(body.sids) ? body.sids.map(function(s){return {id:s};}) : []);
+    const items = actions.recommend(abn);
+    send(res,200,ok({items:items,count:items.length,actionsVersion:actions.VERSION})); return;
   }
   // __FHES_TEMP8_CLOUD_V1__ 8点温度评分权威 + 脱敏会话摘要（模型云侧，纯计算/append-only）
   if (method === 'POST' && u === '/v1/temp8/evaluate'){
@@ -530,6 +566,20 @@ const server = http.createServer(async function(req,res){
     send(res,404,err('NOT_FOUND','no such admin endpoint')); return;
   }
 
+  // __FHES_RAG_CLOUD_V1__ 混合检索知识库端点：离线确定性实现，三区物理隔离，口径同源 prompts.js
+  if (method === 'POST' && u === '/v1/rag/query'){
+    const body = await readBody(req);
+    if (body.__badjson){ send(res,400,err('BAD_JSON','invalid JSON body')); return; }
+    const q = String(body.query||'').trim();
+    const role = (body.role==='consultant'||body.role==='internal') ? body.role : 'client';
+    if (!q || q.length > 500){ send(res,400,err('BAD_QUERY','query required, <=500 chars')); return; }
+    try {
+      var ragmod = require('./rag/rag');
+      var a = ragmod.answer(q, role, {});
+      send(res,200,ok({answer:a.answer, hits:a.hits, refuse:!!a.refuse, zones:a.zones,
+        gate:a.gate||null, thresholds:a.thresholds||null, ragVer:MANIFEST.ragVer||'RAG/1.0'})); return;
+    } catch(e){ send(res,500,err('RAG_ERROR', String(e&&e.message||e).slice(0,160))); return; }
+  }
   // __FHES_MODEL_ADMIN_V1__ 占位审计替换为真实追溯（append-only history）
   if (method === 'GET' && u.indexOf('/v1/audit/') === 0){
     const id = u.slice('/v1/audit/'.length);
