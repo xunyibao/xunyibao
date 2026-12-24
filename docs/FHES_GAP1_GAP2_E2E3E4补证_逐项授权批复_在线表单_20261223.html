@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>FHES G2 · E2/E3/E4 补证逐项授权批复表</title>
+<style>
+:root{--bg:#f4f6fb;--card:#ffffff;--ink:#1f2733;--sub:#5b6675;--line:#d8e0ec;--head:#2f5597;--head2:#4472c4;--accent:#2d8b6f;--warn:#b00020;--soft:#f5f8fd;--e2:#e2efda;--e3:#fff2cc;--e4:#fce4d6;--e4p:#ededed;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 14px 60px}
+header{background:linear-gradient(135deg,var(--head),var(--head2));color:#fff;border-radius:14px;padding:20px 22px;box-shadow:0 6px 18px rgba(47,85,151,.18)}
+header h1{margin:0 0 6px;font-size:20px}
+header .sub{font-size:12.5px;opacity:.92}
+.notice{background:#fff;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:12.5px;color:var(--sub)}
+.notice b{color:var(--warn)}
+.bar-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.prog{flex:1;min-width:200px}
+.prog .lbl{font-size:12px;color:var(--sub);margin-bottom:6px}
+.track{height:10px;background:#e9eef6;border-radius:6px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.stat{font-size:13px;font-weight:700;color:var(--head)}
+.tb{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--head2);background:var(--head2);color:#fff;border-radius:8px;padding:8px 13px;font-size:12.5px;font-weight:600}
+button.ghost{background:#fff;color:var(--head2)}
+button.acc{background:var(--accent);border-color:var(--accent)}
+button:hover{filter:brightness(.96)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:14px 0 8px}
+.legend{font-size:12px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:700;color:#333}
+.chip.E2{background:var(--e2)}.chip.E3{background:var(--e3)}.chip.E4{background:var(--e4)}.chip.E4p{background:var(--e4p)}
+.group{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.ghead{background:var(--soft);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ghead .sid{font-weight:800;color:var(--head);font-size:14px}
+.ghead .nm{font-weight:600;font-size:13.5px}
+.ghead .gr{font-size:11px;color:var(--sub);background:#e9eef6;padding:1px 6px;border-radius:4px}
+.ghead .gap{font-size:11px;color:var(--sub);margin-left:auto}
+.row{display:grid;grid-template-columns:52px 66px 1fr 168px;gap:10px;padding:11px 14px;border-bottom:1px solid #eef2f8;align-items:start}
+.row:last-child{border-bottom:none}
+.row.odd{background:var(--soft)}
+.tno{font-weight:800;color:var(--head2);font-size:12.5px;padding-top:2px}
+.ekey .chip{margin-top:1px}
+.body{font-size:12.5px;color:var(--ink)}
+.body .spec{display:block;margin-top:4px;font-size:11.5px;color:var(--sub)}
+.ctrl select{width:100%;font-family:inherit;font-size:12px;padding:6px 6px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+.ctrl input{width:100%;margin-top:6px;font-family:inherit;font-size:11.5px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.ctrl select:focus,.ctrl input:focus{outline:2px solid #b8cff3;border-color:var(--head2)}
+.gen{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:18px}
+.gen h2{margin:0 0 8px;font-size:15px;color:var(--head)}
+.gen textarea{width:100%;min-height:120px;font-family:inherit;font-size:12.5px;padding:10px;border:1px solid var(--line);border-radius:8px;resize:vertical;color:var(--ink)}
+.gen .hint{font-size:11.5px;color:var(--sub);margin-top:6px}
+footer{margin-top:16px;font-size:11.5px;color:var(--sub);text-align:center;line-height:1.7}
+footer .disc{color:var(--warn);font-weight:600}
+@media(max-width:720px){.row{grid-template-columns:42px 58px 1fr;}.ctrl{grid-column:1/-1;display:flex;gap:6px}.ctrl select{width:56%}.ctrl input{width:44%;margin-top:0}.ghead .gap{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>FHES · GAP-1/GAP-2 10 项缺口 · E2/E3/E4 补证逐项授权批复</h1>
+<div class="sub">共 25 条（E2×10 / E3×9 / E4×5 / E4′×1）· 按缺口顺序 S05→S33 · 逐条勾选 · 批复仅本地暂存，不连接、不修改 FHES 任何线上业务云</div>
+</header>
+<div class="notice">
+<b>批复边界：</b>本表仅采集逐条授权意向，默认「未授权」。据批复补 <code>QW_TO_SPEC_TRUTH</code>／改权重／进评分主链／解除 A1 留白／部署均须据此逐项另行执行（E2 落地前必核 <code>TW_SPEC_TRUTH</code> 第一优先生成结果）。E6 保守口径为统一红线：禁诊断、不写疗效、隐藏坐标名、免责逐字。
+</div>
+<div class="bar-wrap">
+<div class="prog"><div class="lbl">批复进度</div><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="stat" id="stat">0 / 25</div>
+<div class="tb">
+<button class="ghost" id="allAgree">全部同意补证</button>
+<button class="ghost" id="allHold">全部维持留白</button>
+<button class="ghost" id="clearAll">清空重填</button>
+</div>
+</div>
+<div class="toolbar">
+<div class="legend">
+<span>图例：</span>
+<span class="chip E2">E2 失真核验</span>
+<span class="chip E3">E3 三轴/折算</span>
+<span class="chip E4">E4 A1留白登记</span>
+<span class="chip E4p">E4′ Z8承载分工</span>
+</div>
+</div>
+<div id="groups"></div>
+<div class="gen">
+<h2>一键生成规范批复文本</h2>
+<div class="tb" style="margin-bottom:10px">
+<button class="acc" id="genBtn">生成批复文本</button>
+<button class="ghost" id="copyBtn">复制批复文本</button>
+</div>
+<textarea id="out" placeholder="点击「生成批复文本」后，此处汇总已勾选条目，格式如：P01 同意补证；P05 维持留白·不补；其余暂缓"></textarea>
+<div class="hint">仅汇总「已选择」的条目；未选择项可在文本末尾标注「其余暂缓」。批复文本可复制回对话，作为逐条显式授权输入。</div>
+</div>
+<footer>
+基线：CLI d4d3a5d3 / 模型云 XYZMAP/1.1（xyzmap.js 1497b4f6）· 纯口径逐条批复表单 · 数据仅存本机浏览器 localStorage<br>
+免责：<span class="disc">仅为生活方式自我观察参考，不构成医学或心理诊断。</span>
+</footer>
+</div>
+<script>
+const DATA = [{"gap": 1, "sid": "S05", "name": "疼痛不适", "grade": "B", "code": "pain", "e": "E2", "body": "H2/H6 题号匹配＋`specSeverity` 可判定", "spec": "`SPEC:pain-H2`、`SPEC:pain-H6`", "tno": "P01"}, {"gap": 1, "sid": "S05", "name": "疼痛不适", "grade": "B", "code": "pain", "e": "E3", "body": "`形/气→xing,qi` 折算留痕＋`note`「B 级推演待验证（V2.1 §8）」对应核验", "spec": "`SPEC:pain-H2`、`SPEC:pain-H6`", "tno": "P02"}, {"gap": 2, "sid": "S07", "name": "皮肤问题", "grade": "C", "code": "skin", "e": "E2", "body": "H4/H7/L1 题号匹配＋`specSeverity`", "spec": "`SPEC:skin-H4`、`SPEC:skin-H7`、`SPEC:skin-L1`", "tno": "P03"}, {"gap": 2, "sid": "S07", "name": "皮肤问题", "grade": "C", "code": "skin", "e": "E3", "body": "`note`「形/气断点先于 sev[S07] 变化」因果时序证据", "spec": "`SPEC:skin-H4`、`SPEC:skin-H7`、`SPEC:skin-L1`", "tno": "P04"}, {"gap": 2, "sid": "S07", "name": "皮肤问题", "grade": "C", "code": "skin", "e": "E4", "body": "A1 留白门槛登记（维持留白，不补 `path`）", "spec": "`SPEC:skin-H4`、`SPEC:skin-H7`、`SPEC:skin-L1`", "tno": "P05"}, {"gap": 3, "sid": "S08", "name": "代谢相关生活状态参考", "grade": "B", "code": "metabolism", "e": "E2", "body": "H6/L1 题号匹配＋`specSeverity`（涉体重/血糖/血脂指标，仅自述不自诊）", "spec": "`SPEC:metabolism-H6`、`SPEC:metabolism-L1`", "tno": "P06"}, {"gap": 3, "sid": "S08", "name": "代谢相关生活状态参考", "grade": "B", "code": "metabolism", "e": "E3", "body": "`气/代谢→qi` 折算留痕＋`note`「B 级推演待验证」核验", "spec": "`SPEC:metabolism-H6`、`SPEC:metabolism-L1`", "tno": "P07"}, {"gap": 4, "sid": "S17", "name": "工作压力", "grade": "A", "code": "stress", "e": "E2", "body": "H1/H3/H5/L1 在案 4 题匹配＋`specSeverity`", "spec": "`SPEC:stress-H1`、`H3`、`H5`、`L1`", "tno": "P08"}, {"gap": 4, "sid": "S17", "name": "工作压力", "grade": "A", "code": "stress", "e": "E4′", "body": "Z8 承载分工边界声明（压力类归关系链/事业链，不补十维）", "spec": "`SPEC:stress-H1`、`H3`、`H5`、`L1`", "tno": "P09"}, {"gap": 5, "sid": "S21", "name": "口腔问题", "grade": "C", "code": "oral", "e": "E2", "body": "H2/H4/L1 题号匹配", "spec": "`SPEC:oral-H2`、`SPEC:oral-H4`、`SPEC:oral-L1`", "tno": "P10"}, {"gap": 5, "sid": "S21", "name": "口腔问题", "grade": "C", "code": "oral", "e": "E3", "body": "`note`「气维弱与 S21 共变且气先变；仅语义归属不足」共变时序证据", "spec": "`SPEC:oral-H2`、`SPEC:oral-H4`、`SPEC:oral-L1`", "tno": "P11"}, {"gap": 5, "sid": "S21", "name": "口腔问题", "grade": "C", "code": "oral", "e": "E4", "body": "A1 留白门槛登记", "spec": "`SPEC:oral-H2`、`SPEC:oral-H4`、`SPEC:oral-L1`", "tno": "P12"}, {"gap": 6, "sid": "S24", "name": "体重波动", "grade": "C", "code": "weight", "e": "E2", "body": "H1/L1/L2 题号匹配＋仅自评可判定性", "spec": "`SPEC:weight-H1`、`SPEC:weight-L1`、`SPEC:weight-L2`", "tno": "P13"}, {"gap": 6, "sid": "S24", "name": "体重波动", "grade": "C", "code": "weight", "e": "E3", "body": "`note`「气维弱→代谢→体重；缺客观体重值，仅验自评」客观值缺口", "spec": "`SPEC:weight-H1`、`SPEC:weight-L1`、`SPEC:weight-L2`", "tno": "P14"}, {"gap": 6, "sid": "S24", "name": "体重波动", "grade": "C", "code": "weight", "e": "E4", "body": "A1 留白门槛登记", "spec": "`SPEC:weight-H1`、`SPEC:weight-L1`、`SPEC:weight-L2`", "tno": "P15"}, {"gap": 7, "sid": "S25", "name": "毛发状态", "grade": "C", "code": "hair", "e": "E2", "body": "H3/H4/L1 题号匹配", "spec": "`SPEC:hair-H3`、`SPEC:hair-H4`、`SPEC:hair-L1`", "tno": "P16"}, {"gap": 7, "sid": "S25", "name": "毛发状态", "grade": "C", "code": "hair", "e": "E3", "body": "`note`「气+形弱项与 S25 共变且先变」＋ Z 单维(`queyin`)证据链", "spec": "`SPEC:hair-H3`、`SPEC:hair-H4`、`SPEC:hair-L1`", "tno": "P17"}, {"gap": 7, "sid": "S25", "name": "毛发状态", "grade": "C", "code": "hair", "e": "E4", "body": "A1 留白门槛登记", "spec": "`SPEC:hair-H3`、`SPEC:hair-H4`、`SPEC:hair-L1`", "tno": "P18"}, {"gap": 8, "sid": "S26", "name": "头痛头晕", "grade": "B", "code": "headache", "e": "E2", "body": "H1/H4/H5 题号匹配＋`specSeverity`", "spec": "`SPEC:headache-H1`、`H4`、`H5`", "tno": "P19"}, {"gap": 8, "sid": "S26", "name": "头痛头晕", "grade": "B", "code": "headache", "e": "E3", "body": "`气/神→qi,shen` 折算留痕＋`note`「B 级推演待验证」核验", "spec": "`SPEC:headache-H1`、`H4`、`H5`", "tno": "P20"}, {"gap": 9, "sid": "S30", "name": "数字过载", "grade": "C", "code": "digital", "e": "E2", "body": "H1/H2/L1 题号匹配", "spec": "`SPEC:digital-H1`、`SPEC:digital-H2`、`SPEC:digital-L1`", "tno": "P21"}, {"gap": 9, "sid": "S30", "name": "数字过载", "grade": "C", "code": "digital", "e": "E3", "body": "`note`「空维（信息环境）弱→S30，空维先变」＋ X=kong 语义折算候选留痕（仅登记不硬填 `path`）", "spec": "`SPEC:digital-H1`、`SPEC:digital-H2`、`SPEC:digital-L1`", "tno": "P22"}, {"gap": 9, "sid": "S30", "name": "数字过载", "grade": "C", "code": "digital", "e": "E4", "body": "A1 留白门槛登记", "spec": "`SPEC:digital-H1`、`SPEC:digital-H2`、`SPEC:digital-L1`", "tno": "P23"}, {"gap": 10, "sid": "S33", "name": "体态不良", "grade": "B", "code": "posture", "e": "E2", "body": "H1/H2/H5/L1 在案 4 题匹配＋`specSeverity`", "spec": "`SPEC:posture-H1`、`H2`、`H5`、`L1`", "tno": "P24"}, {"gap": 10, "sid": "S33", "name": "体态不良", "grade": "B", "code": "posture", "e": "E3", "body": "`形/骨→xing` 折算留痕＋`note`「B 级推演待验证」核验", "spec": "`SPEC:posture-H1`、`H2`、`H5`、`L1`", "tno": "P25"}];
+const KEY = "fhes_g2_e2e3e4_approval_v1";
+const OPTS = ["", "同意补证", "仅口径登记", "维持留白·不补", "暂缓"];
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ state = {}; }
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function ekey(e){return e==="E4′"?"E4p":e;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function render(){
+  const groups={};
+  DATA.forEach(x=>{const k=x.sid;if(!groups[k])groups[k]={meta:x,rows:[]};groups[k].rows.push(x);});
+  let h="";
+  Object.keys(groups).sort().forEach(sid=>{
+    const g=groups[sid];
+    h+='<div class="group"><div class="ghead"><span class="sid">'+esc(sid)+'</span><span class="nm">'+esc(g.meta.name)+'</span><span class="gr">'+esc(g.meta.grade)+' 级 · '+esc(g.meta.code)+'</span><span class="gap">缺口序 '+g.meta.gap+'</span></div>';
+    g.rows.forEach((x,i)=>{
+      const v=state[x.tno]||"";
+      h+='<div class="row'+(i%2?" odd":"")+'">'
+       +'<div class="tno">'+x.tno+'</div>'
+       +'<div class="ekey"><span class="chip '+ekey(x.e)+'">'+esc(x.e)+'</span></div>'
+       +'<div class="body">'+esc(x.body)+'<span class="spec">在案锚点：'+esc(x.spec)+'</span></div>'
+       +'<div class="ctrl"><select data-k="'+x.tno+'">'+OPTS.map(o=>'<option value="'+o+'"'+(o===v?' selected':'')+'>'+(o||'— 未批复 —')+'</option>').join('')+'</select>'
+       +'<input type="text" data-n="'+x.tno+'" placeholder="备注（可选）" value="'+esc((state[x.tno+"_note"])||"")+'"></div>'
+       +'</div>';
+    });
+    h+='</div>';
+  });
+  document.getElementById("groups").innerHTML=h;
+  document.querySelectorAll("select[data-k]").forEach(el=>el.addEventListener("change",e=>{state[e.target.dataset.k]=e.target.value;save();prog();}));
+  document.querySelectorAll("input[data-n]").forEach(el=>el.addEventListener("input",e=>{state[e.target.dataset.n+"_note"]=e.target.value;save();}));
+  prog();
+}
+function prog(){
+  const done=DATA.filter(x=>state[x.tno]&&state[x.tno]!=="").length;
+  document.getElementById("stat").textContent=done+" / "+DATA.length;
+  document.getElementById("fill").style.width=(done/DATA.length*100)+"%";
+}
+document.getElementById("allAgree").onclick=()=>{DATA.forEach(x=>state[x.tno]="同意补证");save();render();};
+document.getElementById("allHold").onclick=()=>{DATA.forEach(x=>state[x.tno]="维持留白·不补");save();render();};
+document.getElementById("clearAll").onclick=()=>{if(!confirm("确认清空全部已填批复？"))return;state={};save();render();document.getElementById("out").value="";};
+document.getElementById("genBtn").onclick=()=>{
+  const picked=DATA.filter(x=>state[x.tno]&&state[x.tno]!=="");
+  let txt="G2 E2/E3/E4 补证逐项批复（共 "+DATA.length+" 条）：\n";
+  txt+=picked.map(x=>x.tno+"（"+x.sid+" "+x.e+"）"+state[x.tno]+(state[x.tno+"_note"]?"｜备注："+state[x.tno+"_note"]:"")).join("；");
+  const un=DATA.length-picked.length;
+  txt+="。"+(un>0?"\n其余 "+un+" 条暂缓（未勾选）。":"");
+  document.getElementById("out").value=txt;
+};
+document.getElementById("copyBtn").onclick=()=>{
+  const o=document.getElementById("out");
+  if(!o.value){alert("请先生成批复文本");return;}
+  o.select();document.execCommand("copy");alert("已复制批复文本");
+};
+render();
+</script>
+</body>
+</html>

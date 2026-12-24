@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FHES G2 · R0–R3 在线审批表</title>
+<style>
+  :root{
+    --brand:#2D8B6F; --brand-dark:#1F6B54; --brand-soft:#E8F5F0;
+    --ink:#1E2A26; --sub:#5C6B65; --line:#D7E2DC; --bg:#F4F8F6;
+    --card:#FFFFFF; --warn:#9C0006; --warn-bg:#FDECEC; --input:#FFFDF2;
+    --ok:#C6EFCE; --ok-ink:#006100;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC",-apple-system,BlinkMacSystemFont,sans-serif;
+    line-height:1.6;font-size:15px;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 14px 60px;}
+  header{background:linear-gradient(135deg,var(--brand-dark),var(--brand));color:#fff;
+    padding:26px 20px 22px;border-radius:0 0 16px 16px;box-shadow:0 4px 18px rgba(31,107,84,.18);}
+  header h1{margin:0 0 6px;font-size:22px;letter-spacing:.5px;}
+  header .slogan{font-size:13px;opacity:.92;margin-bottom:12px;}
+  header .meta{font-size:12px;opacity:.88;line-height:1.8;}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    padding:2px 9px;border-radius:20px;font-size:11px;margin:2px 6px 0 0;}
+  .bar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;
+    margin:16px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;}
+  .bar .prog{font-size:13px;color:var(--sub);}
+  .prog b{color:var(--brand-dark);}
+  .track{width:100%;height:8px;background:#E4EDE8;border-radius:6px;overflow:hidden;margin-top:8px;}
+  .fill{height:100%;width:0;background:var(--brand);border-radius:6px;transition:width .25s;}
+  .btn{border:none;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600;
+    font-family:inherit;transition:.15s;}
+  .btn-primary{background:var(--brand);color:#fff;}
+  .btn-primary:hover{background:var(--brand-dark);}
+  .btn-ghost{background:#fff;color:var(--sub);border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--brand);color:var(--brand-dark);}
+  .note{background:var(--warn-bg);border-left:4px solid var(--warn);color:var(--warn);
+    padding:10px 14px;border-radius:6px;font-size:13px;margin:14px 0;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;margin:14px 0;box-shadow:0 2px 8px rgba(30,42,38,.04);}
+  .card h2{margin:0 0 4px;font-size:17px;color:var(--brand-dark);display:flex;align-items:center;gap:8px;}
+  .gate-tag{background:var(--brand);color:#fff;font-size:12px;padding:2px 9px;border-radius:6px;font-weight:700;}
+  .card .desc{font-size:13px;color:var(--sub);margin:0 0 14px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--brand-soft);color:var(--brand-dark);font-weight:600;}
+  .row{display:flex;flex-wrap:wrap;gap:10px 18px;padding:10px 0;border-bottom:1px dashed var(--line);}
+  .row:last-child{border-bottom:none;}
+  .row .name{font-weight:600;min-width:150px;}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .opt{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid var(--line);
+    border-radius:8px;cursor:pointer;background:#fff;font-size:13px;user-select:none;transition:.12s;}
+  .opt:hover{border-color:var(--brand);}
+  .opt input{margin:0;accent-color:var(--brand);}
+  .opt:has(input:checked){background:var(--brand-soft);border-color:var(--brand);color:var(--brand-dark);font-weight:600;}
+  .opt.no:has(input:checked){background:var(--warn-bg);border-color:var(--warn);color:var(--warn);}
+  input[type=text],textarea,select{font-family:inherit;font-size:13px;border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;background:var(--input);color:var(--ink);width:100%;}
+  input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);}
+  textarea{min-height:66px;resize:vertical;}
+  select{width:auto;min-width:200px;background:#fff;}
+  .field{margin-top:10px;}
+  .field label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px;}
+  .qtable th:nth-child(1){width:34px;text-align:center;}
+  .qtable td:nth-child(1){text-align:center;color:var(--sub);}
+  .qtable code{background:#F0F4F2;padding:1px 5px;border-radius:4px;font-size:12px;}
+  .confirm-box{background:var(--brand-soft);border:1px solid #BFE3D7;border-radius:8px;padding:10px 14px;font-size:13px;}
+  .out{background:#1E2A26;color:#E7F3EE;border-radius:10px;padding:16px;font-family:Consolas,"Microsoft YaHei",monospace;
+    font-size:12.5px;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;}
+  .section-title{font-size:15px;font-weight:700;color:var(--brand-dark);margin:22px 0 8px;
+    padding-left:10px;border-left:4px solid var(--brand);}
+  .disclaimer{text-align:center;font-size:12px;color:var(--sub);margin-top:28px;padding-top:14px;border-top:1px solid var(--line);}
+  .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#C4D4CC;margin-left:6px;}
+  .status-dot.done{background:var(--brand);}
+  @media(max-width:640px){
+    header h1{font-size:19px;} .card{padding:14px;} .row .name{min-width:100%;}
+    table,.qtable{font-size:12px;} th,td{padding:6px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding:0;">
+    <h1>FHES G2 · R0–R3 在线审批表</h1>
+    <div class="slogan">询祐阁 · 询健康之道，祐生命之光</div>
+    <div>
+      <span class="badge">现场填写</span>
+      <span class="badge">本地暂存</span>
+      <span class="badge">一键生成批复文本</span>
+      <span class="badge">默认未授权</span>
+    </div>
+    <div class="meta" style="margin-top:10px;">
+      基线：CLI <code>d4d3a5d3</code> / 模型云 <code>XYZMAP/1.1</code>　·　口径：C1 解释/核验口径层、C2 绑定强度分级（不碰算法红线）、C3 L1 通过即解除门禁改判成立（落地改码须另批）<br>
+      本表仅采集批复并生成批复文本，<b>不连接、不修改 FHES 任何线上业务云，不改变任何代码或数据</b>。
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="note">
+    <b>填写说明：</b>逐闸口勾选并填备注，系统自动本地暂存；填完点「生成批复文本」→「复制」发给主理人备案。
+    执行层仍守质量铁律：R2 的实际部署须以 R1 本地验收全绿 ＋ 书面《N14 合规复核意见》为触发条件，审批并行不豁免验收。
+  </div>
+
+  <div class="bar">
+    <div style="flex:1;min-width:220px;">
+      <div class="prog">审批进度：<b id="progText">0 / 4</b> 个闸口已填写 <span id="hint" class="status-dot"></span></div>
+      <div class="track"><div class="fill" id="progFill"></div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="genBtn">生成批复文本</button>
+      <button class="btn btn-ghost" id="clearBtn">清空重填</button>
+    </div>
+  </div>
+
+  <!-- R0 -->
+  <div class="card">
+    <h2><span class="gate-tag">R0</span> 口径确认归档 <span class="status-dot" id="dotR0"></span></h2>
+    <p class="desc">C1/C2/C3 已由主理人拍板（默认确认），保留复议栏。零改码、零部署。</p>
+    <div class="confirm-box">
+      <b>C1</b> 改映射＝解释/核验口径层 <code>QW_TO_SPEC_TRUTH</code>（＋按需 <code>QW_TO_SPEC</code>、必核 <code>TW_SPEC_TRUTH</code>、<code>QW_REASON</code>），不碰三轴主映射。<br>
+      <b>C2</b> 改权重＝绑定强度分级登记（S15/S29：<code>growth</code> 主＋<code>insight</code>/<code>harmony</code> 关联，无数值评分），<b>不碰算法红线</b>。<br>
+      <b>C3</b> 门禁改判成立（L1 通过即解除），但落地改码须 R1/R2/R3 逐条另批。
+    </div>
+    <div class="row">
+      <div class="name">R0 批复</div>
+      <div class="opts" data-group="R0">
+        <label class="opt"><input type="radio" name="R0" value="确认备案" checked> 确认备案</label>
+        <label class="opt no"><input type="radio" name="R0" value="复议"> 复议</label>
+      </div>
+    </div>
+    <div class="field"><label>R0 备注 / 复议说明</label><input type="text" id="rmk_R0" placeholder="如无复议可留空"></div>
+  </div>
+
+  <!-- R1 -->
+  <div class="card">
+    <h2><span class="gate-tag">R1</span> L1 通过项 · 本地实施 <span class="status-dot" id="dotR1"></span></h2>
+    <p class="desc">仅对项级 L1 通过的项：解除 A1 留白 ＋ 改解释/核验口径层映射与绑定强度分级（本地实施，不部署）。前置＝另批 L1 只读核验《题号匹配矩阵》。</p>
+    <div class="row">
+      <div class="name">S15 <code>addiction</code>（成瘾倾向）</div>
+      <div class="opts" data-group="R1_S15">
+        <label class="opt"><input type="radio" name="R1_S15" value="同意"> 同意</label>
+        <label class="opt no"><input type="radio" name="R1_S15" value="暂缓"> 暂缓</label>
+        <label class="opt no"><input type="radio" name="R1_S15" value="否决"> 否决</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">S29 <code>substance</code>（物质依赖）</div>
+      <div class="opts" data-group="R1_S29">
+        <label class="opt"><input type="radio" name="R1_S29" value="同意"> 同意</label>
+        <label class="opt no"><input type="radio" name="R1_S29" value="暂缓"> 暂缓</label>
+        <label class="opt no"><input type="radio" name="R1_S29" value="否决"> 否决</label>
+      </div>
+    </div>
+    <div class="field"><label>R1 备注（如：仅 S15 / 回退点 .e5_g2_l1_release_baseline_20261223/）</label><input type="text" id="rmk_R1" placeholder="可留空"></div>
+  </div>
+
+  <!-- R2 -->
+  <div class="card">
+    <h2><span class="gate-tag">R2</span> 逐端部署上线 <span class="status-dot" id="dotR2"></span></h2>
+    <p class="desc">可与 R1 并行批复；<b>实际部署</b>须以 R1 本地验收全绿 ＋ 书面《N14 合规复核意见》齐备为触发条件。两轮独立逐字节 cmp ＋ 线上取证。</p>
+    <div class="row">
+      <div class="name">R2 批复</div>
+      <div class="opts" data-group="R2">
+        <label class="opt"><input type="radio" name="R2" value="同意（待R1全绿＋合规意见后执行）"> 同意（待前置齐备后执行）</label>
+        <label class="opt no"><input type="radio" name="R2" value="暂缓"> 暂缓</label>
+        <label class="opt no"><input type="radio" name="R2" value="否决"> 否决</label>
+      </div>
+    </div>
+    <div class="field"><label>R2 备注</label><input type="text" id="rmk_R2" placeholder="可留空"></div>
+  </div>
+
+  <!-- R3 -->
+  <div class="card">
+    <h2><span class="gate-tag">R3</span> L1 不可判定题 · L2/L3 逐题补证 <span class="status-dot" id="dotR3"></span></h2>
+    <p class="desc">仅对 L1 只读核验《题号匹配矩阵》判不可判定/部分可判定的题号启用；默认「维持留白·不补」。逐题预置 L2 权威依据与 L3 逐条授权/合规要素。</p>
+    <table class="qtable">
+      <thead><tr><th>#</th><th>题号</th><th>项 / 案例</th><th>批复（逐题）</th></tr></thead>
+      <tbody id="qBody"></tbody>
+    </table>
+    <div class="field"><label>项级 T5 回查入口补证（S15 / S29）</label>
+      <select id="q_T5">
+        <option value="维持留白·不补">维持留白·不补</option>
+        <option value="启动L2/L3补证">启动L2/L3补证</option>
+        <option value="仅口径登记">仅口径登记</option>
+        <option value="暂缓">暂缓</option>
+      </select>
+    </div>
+    <div class="field"><label>R3 备注</label><input type="text" id="rmk_R3" placeholder="可留空"></div>
+  </div>
+
+  <!-- 总备注 -->
+  <div class="card">
+    <h2>总备注 / 现场补充</h2>
+    <div class="field"><textarea id="general" placeholder="填写其他补充说明、指定人、时间窗、合规复核意见编号等"></textarea></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;">
+      <div style="flex:1;min-width:180px;"><label style="font-size:12px;color:var(--sub);">批复人</label><input type="text" id="signer" placeholder="现场填写"></div>
+      <div style="flex:1;min-width:180px;"><label style="font-size:12px;color:var(--sub);">批复日期</label><input type="text" id="signDate" placeholder="YYYY-MM-DD"></div>
+    </div>
+  </div>
+
+  <!-- 输出 -->
+  <div class="section-title">批复文本（点「生成批复文本」后复制）</div>
+  <div class="card">
+    <div class="out" id="output">（尚未生成）</div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="copyBtn">复制批复文本</button>
+      <span id="copyMsg" style="font-size:13px;color:var(--brand-dark);align-self:center;"></span>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    仅为生活方式自我观察参考，不构成医学或心理诊断。<br>
+    本表为现场批复采集工具，仅本地暂存；不连接、不修改 FHES 线上业务云，不改动任何代码、映射或权重。
+  </div>
+</div>
+
+<script>
+(function(){
+  var QS = [
+    ["SPEC:addiction-H5","S15 成瘾倾向","主案例 MC_0203"],
+    ["SPEC:addiction-H6","S15 成瘾倾向","主案例 MC_0203"],
+    ["SPEC:addiction-L1","S15 成瘾倾向","draft MC_0329"],
+    ["SPEC:substance-H3","S29 物质依赖","主案例 MC_0207"],
+    ["SPEC:substance-H5","S29 物质依赖","主案例 MC_0207"],
+    ["SPEC:substance-L1","S29 物质依赖","draft MC_0333"]
+  ];
+  var OPTS = ["维持留白·不补","启动L2/L3补证","仅口径登记","暂缓"];
+  var tbody = document.getElementById("qBody");
+  QS.forEach(function(q,i){
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>"+(i+1)+"</td><td><code>"+q[0]+"</code></td><td>"+q[1]+"<br><span style='color:#5C6B65;font-size:12px;'>"+q[2]+"</span></td>"
+      + "<td><select id='q_"+i+"'>"+OPTS.map(function(o){return "<option value='"+o+"'>"+o+"</option>";}).join("")+"</select></td>";
+    tbody.appendChild(tr);
+  });
+
+  var KEY = "fhes_g2_r0r3_approval_20261223";
+  function val(name){var el=document.querySelector("input[name='"+name+"']:checked");return el?el.value:"";}
+  function rid(name,v){
+    var els=document.querySelectorAll("input[name='"+name+"']");
+    els.forEach(function(e){if(e.value===v)e.checked=true;});
+  }
+  function collect(){
+    var d={R0:val("R0"),R1_S15:val("R1_S15"),R1_S29:val("R1_S29"),R2:val("R2"),
+      q:[],T5:document.getElementById("q_T5").value,
+      rmk_R0:document.getElementById("rmk_R0").value,
+      rmk_R1:document.getElementById("rmk_R1").value,
+      rmk_R2:document.getElementById("rmk_R2").value,
+      rmk_R3:document.getElementById("rmk_R3").value,
+      general:document.getElementById("general").value,
+      signer:document.getElementById("signer").value,
+      signDate:document.getElementById("signDate").value};
+    QS.forEach(function(q,i){d.q.push(document.getElementById("q_"+i).value);});
+    return d;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(collect()));}catch(e){}}
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY); if(!raw)return;
+      var d=JSON.parse(raw);
+      if(d.R0)rid("R0",d.R0); if(d.R1_S15)rid("R1_S15",d.R1_S15);
+      if(d.R1_S29)rid("R1_S29",d.R1_S29); if(d.R2)rid("R2",d.R2);
+      ["rmk_R0","rmk_R1","rmk_R2","rmk_R3","general","signer","signDate","T5"].forEach(function(k){
+        if(d[k]!==undefined)document.getElementById(k).value=d[k];
+      });
+      if(d.q)QS.forEach(function(q,i){if(d.q[i])document.getElementById("q_"+i).value=d.q[i];});
+    }catch(e){}
+  }
+  function progress(){
+    var done=0;
+    if(val("R0"))done++;
+    if(val("R1_S15")||val("R1_S29"))done++;
+    if(val("R2"))done++;
+    if(QS.some(function(q,i){return document.getElementById("q_"+i).value!=="维持留白·不补";})||document.getElementById("q_T5").value!=="维持留白·不补")done++;
+    document.getElementById("progText").textContent=done+" / 4";
+    document.getElementById("progFill").style.width=(done/4*100)+"%";
+    document.getElementById("dotR0").classList.toggle("done",!!val("R0"));
+    document.getElementById("dotR1").classList.toggle("done",!!(val("R1_S15")||val("R1_S29")));
+    document.getElementById("dotR2").classList.toggle("done",!!val("R2"));
+    document.getElementById("dotR3").classList.toggle("done",QS.some(function(q,i){return document.getElementById("q_"+i).value!=="维持留白·不补";}));
+    document.getElementById("hint").classList.toggle("done",done===4);
+  }
+  function text(){
+    var d=collect(), L=[];
+    L.push("FHES G2 · R0–R3 审批批复（2026-12-23）");
+    L.push("基线：CLI d4d3a5d3 / 模型云 XYZMAP/1.1；口径 C1/C2/C3 见审批表。");
+    L.push("");
+    L.push("R0 口径确认归档："+d.R0+(d.rmk_R0?"（备注："+d.rmk_R0+"）":""));
+    L.push("R1 本地实施（审批可与 R2 并行）：S15="+d.R1_S15+"；S29="+d.R1_S29+(d.rmk_R1?"；备注："+d.rmk_R1:""));
+    L.push("R2 逐端部署（实际部署以 R1 全绿＋N14 合规意见为触发）："+d.R2+(d.rmk_R2?"；备注："+d.rmk_R2:""));
+    L.push("R3 逐题补证：");
+    QS.forEach(function(q,i){L.push("  - "+q[0]+"（"+q[1]+"）："+d.q[i]);});
+    L.push("  - 项级 T5 回查入口："+d.T5+(d.rmk_R3?"；R3 备注："+d.rmk_R3:""));
+    if(d.general)L.push("");
+    if(d.general)L.push("总备注："+d.general);
+    if(d.signer||d.signDate)L.push("批复人："+(d.signer||"—")+"　日期："+(d.signDate||"—"));
+    L.push("");
+    L.push("边界：默认未授权，本批复仅针对已勾选条目；改评分权重/三轴主映射/自动升格证据级/对客诊断或写疗效均不在授权范围。");
+    L.push("免责：仅为生活方式自我观察参考，不构成医学或心理诊断。");
+    return L.join("\n");
+  }
+  document.addEventListener("change",function(){save();progress();});
+  document.addEventListener("input",function(){save();});
+  document.getElementById("genBtn").addEventListener("click",function(){
+    document.getElementById("output").textContent=text();
+    document.getElementById("copyMsg").textContent="已生成，请点击复制";
+  });
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    var t=document.getElementById("output").textContent;
+    if(t==="（尚未生成）"){document.getElementById("copyMsg").textContent="请先点「生成批复文本」";return;}
+    function done(){document.getElementById("copyMsg").textContent="已复制到剪贴板";}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback);}else fallback();
+    function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+      try{document.execCommand("copy");done();}catch(e){document.getElementById("copyMsg").textContent="复制失败，请手动选中复制";}document.body.removeChild(ta);}
+  });
+  document.getElementById("clearBtn").addEventListener("click",function(){
+    if(!confirm("确认清空本地暂存的全部批复并重填？"))return;
+    try{localStorage.removeItem(KEY);}catch(e){}
+    location.reload();
+  });
+  load();progress();
+})();
+</script>
+</body>
+</html>
