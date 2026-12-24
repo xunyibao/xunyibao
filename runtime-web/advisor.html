@@ -538,6 +538,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--color-brand);box-shad
 <div class="side-nav" id="nav"></div>
 <!-- V5.0.12 角色框架对齐落地：码→客户端档位图例 + 客户四角色总览（只读）；与客户端同线（消除异号线） -->
 <div class="side-f" id="sideFoot">v1.0 · 本地存储 · FHES 顾问工作台 V5.0.14</div>
+<details class="side-f" id="advPrivacyNote" role="note">
+<summary style="cursor:pointer;list-style:none">【系统隐私与免责提示】▾</summary>
+<ol style="list-style:none;margin:6px 0 0;padding-left:18px;line-height:1.6">
+<li>1.信息使用：本平台收集的信息仅用于为您提供个性化的生活方式分析与健康管理服务，我们遵循“最小必要”原则，未经您许可不会对外泄露。</li>
+<li>2.授权承诺：为家人或他人建立档案时，您承诺已获得被管理人本人（或监护人）的充分知情与授权，由此产生的责任由您自行承担。</li>
+<li>3.服务边界：本系统为生活方式赋能工具，仅用于个人生活习惯复盘与科普，不提供任何医学诊断、治疗或处方服务。</li>
+<li>4.免责声明：输出内容仅作生活参考，不能替代医院检查与执业医师专业判断。身体如有不适，请及时前往正规医疗机构就诊。本平台不对因使用本系统内容而产生的任何直接或间接后果承担责任。</li>
+<li>5.权利保障：您有权随时撤回同意并要求删除您的个人信息。</li>
+</ol>
+</details>
 </div>
 <!-- Main -->
 <div class="main">
@@ -607,7 +617,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--color-brand);box-shad
 </div>
 </div>
 <script>
-// ===== DATA CONSTANTS =====
+/* __FHES_P1_FRONT_WORDING_V1__ 与模型云 prompts.js 逐字同源的身体感受变化口径（顾问端只读） */
+window.FHES_P1_WORDING=(function(){
+  var DISCLAIMER='本报告仅为生活方式自我观察参考，不构成医学或心理诊断。';
+  var MEDICAL_ADVICE='如不适持续超过数日、明显加重或影响日常生活，请咨询专业医疗机构。';
+  var REDLINE=['好转','瞑眩','排毒','见效','治愈','根治','疗程','修复反应','整健反应','停药','别去医院','确诊'];
+  function consultantNote(){
+    return '身体感受变化说明：客户在开始记录与练习后，部分人短期可能有轻微、暂时的身体感受变化；因人而异，并非人人出现，也与本系统评分无因果关系。'+MEDICAL_ADVICE+DISCLAIMER;
+  }
+  function redlineHit(t){var x=String(t||''),h=[];for(var i=0;i<REDLINE.length;i++)if(x.indexOf(REDLINE[i])>=0)h.push(REDLINE[i]);return h;}
+  return {consultantNote:consultantNote, redlineHit:redlineHit, DISCLAIMER:DISCLAIMER, MEDICAL_ADVICE:MEDICAL_ADVICE, REDLINE:REDLINE};
+})();
+// ===== DATA CONSTANTS ====='
 const FHES34=[
 {c:'S01',n:'睡眠体感不佳',i:'M539',core:true},{c:'S02',n:'情绪波动',i:'M392',core:true},
 {c:'S03',n:'精力透支',i:'M260',core:true},{c:'S04',n:'消化不适',i:'M261',core:true},
@@ -2989,7 +3010,7 @@ state.detailId=_cid;state.detailTab='overview';
 var c=getClient(_cid);if(!c)return;
 $('modalTitle').textContent=c.name+' - '+c.id;
 // build tabs
-var tabs=[{id:'overview',n:'综合概览'},{id:'cc',n:'交叉核对'},{id:'cq',n:'185问问询'},{id:'roots',n:'根因分析'},{id:'opinion',n:'顾问意见'}];
+var tabs=[{id:'overview',n:'综合概览'},{id:'cc',n:'交叉核对'},{id:'cq',n:'185问问询'},{id:'roots',n:'根因分析'},{id:'opinion',n:'顾问意见'},{id:'planReview',n:'方案审核表'}];
 var th=$('detailTabs');th.innerHTML='';
 tabs.forEach(function(t){var d=el('div','tab'+(state.detailTab===t.id?' on':''),t.n);d.setAttribute('data-t',t.id);d.onclick=function(){switchTab(t.id)};th.appendChild(d)});
 renderDetailTab();
@@ -3005,6 +3026,7 @@ else if(t==='cc')$('detailBody').innerHTML=renderCC(c);
 else if(t==='cq')$('detailBody').innerHTML=renderCQ(c);
 else if(t==='roots')$('detailBody').innerHTML=renderRoots(c);
 else if(t==='opinion')$('detailBody').innerHTML=renderOpinion(c)
+else if(t==='planReview')$('detailBody').innerHTML=renderPlanReview(c)
 _focusRestore(_fs)
 }
 function closeDetail(){$('modalBg').classList.remove('on');state.detailId=null}
@@ -3214,6 +3236,7 @@ function ebDraftOpinion(cid){
    +'· 常伴情绪状态：'+(s.ek.length?s.ek.join('、'):'—')+'\n'
    +(s.part?('· 身体情绪对照台最不适部位：'+s.part+'\n'):'')
    +(s.centers?('· 压力较高的情绪中心：'+s.centers+'\n'):'')
+   +'· '+(window.FHES_P1_WORDING?window.FHES_P1_WORDING.consultantNote():'')+'\n'
    +'（以上为客户自评信息、非结论；正式意见请结合现场问询核验后修订本段。）\n'+MK_E;
   var old=(op.advice||'');
   var i=old.indexOf(MK_S),j=old.indexOf(MK_E);
@@ -3418,6 +3441,7 @@ html+='</div>';
 var dimL=getFhesDimAbn(c);
 try{html+=consHunpoRadarHtml(c)}catch(e){}
 try{html+=consLiugenRadarHtml(c)}catch(e){}
+try{html+=consConceptsGuideCard()}catch(e){}
 html+='<div class="card"><div class="card-h">生活化指数（六指数 · 客户端上传）</div><div class="card-b"><div class="radar-wrap">'+drawRadar(d.scores)+'<div class="radar-lbl">';
 d.scores.forEach(function(s){html+='<div>'+s.dim+': <b>'+(s.score==null?'未自查':s.score)+'</b></div>'});
 html+='</div></div><div class="note" style="font-size:11px">'+(c.cloudQuick&&c.cloudQuick.length?'数据来源：客户端「问道 · 全维快评（57 题）」六指数（计分口径 (6−均分)/5×100，≤69 判定需关注），由客户提交时同步上行；此图与健康无关，仅反映生活方式自我评分。':'该客户尚未提交生活方式六指数自查数据，雷达暂显示为「未自查」；请先请客户完成客户端三步自查后再行查看。')+'</div></div></div>';
@@ -3629,6 +3653,220 @@ if(sev>=2)return'<span style="color:var(--color-success)">建议调整生活方�
 return'<span style="color:var(--color-tier-2-text)">维持观察</span>'
 }
 // opinion tab
+/* __FHES_PLAN_REVIEW_ADV_V1__ 顾问端客户自查方案审核表（阶段①②③④：只读聚合 + 模型云候选动作权威 + source 内部溯源） */
+var ADV_ACTIONS_CACHE_KEY='fhes_adv_actions_cloud_v1',_advActionsAsked=false;
+function advLiveActions(){
+  var _c=(typeof window!=='undefined')?window.__FHES_ADVISOR_ACTIONS_CLOUD:null;
+  if(_c&&Array.isArray(_c.cases)&&_c.cases.length>=34)return _c;
+  try{var _s=localStorage.getItem(ADV_ACTIONS_CACHE_KEY);if(_s){var _o=JSON.parse(_s);if(_o&&Array.isArray(_o.cases)&&_o.cases.length>=34){_o._origin='cache';return _o}}}catch(e){}
+  return null;
+}
+function advActionsPrefetch(){
+  if(_advActionsAsked||advLiveActions())return;
+  _advActionsAsked=true;
+  try{
+    var _p=apiGet('/api/advisor/actions/cases');
+    if(_p&&typeof _p.then==='function')_p.then(function(r){
+      if(!r||r.ok!==1||!Array.isArray(r.cases)||r.cases.length<34)return;
+      r._origin='cloud';window.__FHES_ADVISOR_ACTIONS_CLOUD=r;
+      try{localStorage.setItem(ADV_ACTIONS_CACHE_KEY,JSON.stringify(r))}catch(e){}
+      if(typeof state!=='undefined'&&state.detailTab==='planReview'&&typeof renderDetailTab==='function'){try{renderDetailTab()}catch(e){}}
+    }).catch(function(){});
+  }catch(e){}
+}
+/* __FHES_PLAN_REVIEW_STAGE5_V1__ 阶段⑤：顾问逐项判定留痕 + 去PII/合规提案导出 */
+var ADV_REVIEW_KEY_PREFIX='fhes_adv_plan_review_v1_';
+var ADV_PROPOSAL_DISCLAIMER='仅为生活方式自我观察参考，不构成医学或心理诊断。';
+function advRedlineList(){try{return (window.FHES_P1_WORDING&&window.FHES_P1_WORDING.REDLINE)||['好转','瞑眩','排毒','见效','治愈','根治','疗程','修复反应','整健反应','停药','别去医院','确诊']}catch(e){return ['好转','瞑眩','排毒','见效','治愈','根治','停药']}}
+function advRedlineHit(t){var x=String(t||''),R=advRedlineList(),h=[];for(var i=0;i<R.length;i++)if(x.indexOf(R[i])>=0)h.push(R[i]);return h}
+function advPiiForbid(c){
+  var f=[],_u=(typeof currentUser!=='undefined'&&currentUser)?currentUser:null;
+  if(c){if(c.name)f.push(String(c.name));if(c.id)f.push(String(c.id));if(c.phone)f.push(String(c.phone));if(c.note)f.push(String(c.note))}
+  if(_u){if(_u.name)f.push(String(_u.name));if(_u.username)f.push(String(_u.username));if(_u.phone)f.push(String(_u.phone))}
+  return f.filter(function(x){return x&&x.length>=2});
+}
+function advPiiHit(t,c){var x=String(t||''),F=advPiiForbid(c),h=[];for(var i=0;i<F.length;i++)if(x.indexOf(F[i])>=0)h.push(F[i]);return h}
+function advGetReviews(cid){try{var v=localStorage.getItem(ADV_REVIEW_KEY_PREFIX+cid);return v?JSON.parse(v):{}}catch(e){return {}}}
+function advSaveReview(cid,sid){
+  var sel=document.getElementById('rvSel_'+sid),nt=document.getElementById('rvNote_'+sid);
+  var verdict=sel?sel.value:'pending',note=nt?String(nt.value||'').trim():'';
+  var c=(typeof getClient==='function')?getClient(cid):null;
+  var r=advGetReviews(cid),prev=r[sid]||{};
+  var _u=(typeof currentUser!=='undefined'&&currentUser)?currentUser:null;
+  var reviewer=(_u&&(_u.name||_u.username))||'顾问';
+  // 合规硬拦截：红线命中或危机信号，禁止 pass/revise
+  if((verdict==='pass'||verdict==='revise')&&advRedlineHit(note).length){alert('判定说明命中红线词，仅可关怀转介，不得通过归档');return false}
+  if(verdict==='revise'&&!note){alert('修订判定需填写修订文案');return false}
+  r[sid]={verdict:verdict,note:note,reviewer:reviewer,ts:new Date().toISOString(),prevVerdict:prev.verdict||''};
+  try{localStorage.setItem(ADV_REVIEW_KEY_PREFIX+cid,JSON.stringify(r))}catch(e){}
+  window.__FHES_ADV_REVIEW_LAST_={cid:cid,sid:sid,verdict:verdict,note:note,reviewer:reviewer};
+  if(typeof renderDetailTab==='function'){try{renderDetailTab()}catch(e){}}
+  return true;
+}
+function advVerdictBlocked(c,sev,roots,dir,cases){
+  if(consCrisisOf(c))return 'crisis';
+  var txt=String(roots||'')+' '+String(dir||'')+' '+(cases||[]).map(function(x){return String((x&&x.action)||'')+' '+String((x&&x.scene)||'')}).join(' ');
+  if(advRedlineHit(txt).length)return 'redline';
+  if((c.warning||0)>=3)return 'crisis';
+  return '';
+}
+function advVerdictCell(c,sid,sev,roots,dir,cases){
+  var r=advGetReviews(c.id)[sid]||{},v=r.verdict||'pending';
+  var blocked=advVerdictBlocked(c,sev,roots,dir,cases);
+  if(blocked)return '<div style="font-size:11px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:7px">仅关怀转介条（'+(blocked==='crisis'?'危机信号':'红线词')+'），禁用「通过并归档」</div>';
+  var opts=[['pending','待定'],['pass','通过'],['revise','修订'],['reject','驳回']];
+  var h='<div style="min-width:170px;font-size:11px">';
+  h+='<select id="rvSel_'+sid+'" style="width:100%;font-size:11px;padding:3px;margin-bottom:4px">';
+  opts.forEach(function(o){h+='<option value="'+o[0]+'"'+(v===o[0]?' selected':'')+'>'+o[1]+'</option>'});
+  h+='</select>';
+  h+='<input id="rvNote_'+sid+'" type="text" placeholder="判定说明/修订文案" value="'+String(r.note||'').replace(/"/g,'&quot;')+'" style="width:100%;font-size:11px;padding:3px;margin-bottom:4px">';
+  h+='<button class="btn btn-sm" onclick="advSaveReview(\''+String(c.id).replace(/'/g,'')+'\',\''+sid+'\')">保存判定</button>';
+  if(r.reviewer)h+='<div style="color:#64748b;margin-top:3px">'+String(r.reviewer)+' · '+String(r.ts||'').slice(0,19).replace('T',' ')+'</div>';
+  h+='</div>';
+  return h;
+}
+function advBuildProposal(cid){
+  var c=getClient(cid);if(!c)return {ok:false,errors:['客户不存在']};
+  var d=derived(cid),op=getOpinion(cid),items=(d&&d.items)||[],byCode={};items.forEach(function(x){byCode[x.code]=x});
+  var act=advLiveActions(),cases=(act&&act.cases)||[],rules=(act&&act.rules)||[];
+  var _caseByS={};cases.forEach(function(x){if(!_caseByS[x.sCode])_caseByS[x.sCode]=[];_caseByS[x.sCode].push(x)});
+  var _ruleByS={};rules.forEach(function(x){_ruleByS[x.c]=x});
+  var revs=advGetReviews(cid),out=[],errors=[];
+  FHES34.forEach(function(it){
+    var r=revs[it.c];if(!r||(r.verdict!=='pass'&&r.verdict!=='revise'))return;
+    var row=byCode[it.c]||{sev:0},sev=row.sev||0;
+    var roots=getRootCauses(it.c),dir=getDirection(sev),cs=_caseByS[it.c]||[];
+    if(advVerdictBlocked(c,sev,roots,dir,cs)){errors.push(it.c+':红线/危机禁归档');return}
+    var base=cs[0]||{};
+    var rl=_ruleByS[it.c]||{};
+    var action=(r.verdict==='revise'&&r.note)?r.note:String(base.action||'');
+    var scene=String(base.scene||''),source=String(base.source||''),freq=String(base.freq||'');
+    var merged=[scene,action,freq,source,r.note||''].join(' | ');
+    var rh=advRedlineHit(merged);if(rh.length){errors.push(it.c+':红线词 '+rh.join(','));return}
+    var ph=advPiiHit(merged,c);if(ph.length){errors.push(it.c+':PII '+ph.join(','));return}
+    if((r.verdict==='revise')&&!r.note){errors.push(it.c+':修订缺文案');return}
+    var ev=base.evidence||rl.evidence||'C';
+    out.push({id:base.id||('PRP_'+it.c),sCode:it.c,sid:rl.sid||base.sid||'',evidence:ev,
+      breakKey:rl.breakKey||base.breakKey||'',scene:scene,action:action,freq:freq,
+      source:source,disclaimer:ADV_PROPOSAL_DISCLAIMER,
+      status:ev==='C'?'draft':'candidate',state:ev==='C'?'draft':'active',enabled:ev!=='C'});
+  });
+
+  var _revU=(typeof currentUser!=='undefined'&&currentUser)?currentUser:null;
+  return {ok:errors.length===0&&out.length>0,errors:errors,items:out,
+    baseVersion:(act&&act.actionsVersion)||'',baseDigest:(act&&act.digest)||'',
+    itemCount:out.length,disclaimer:ADV_PROPOSAL_DISCLAIMER,piiCheck:'clean',redlineCheck:'clean',
+    audit:{reviewer:(_revU&&(_revU.name||_revU.username))||'顾问',generatedAt:new Date().toISOString(),
+      note:'审核留痕仅存提案顶层与客户级本地，不回写模型云；items 与 CASES 同构、已去PII'}};
+}
+function advExportProposal(cid){
+  var pr=advBuildProposal(cid);window.__FHES_ADV_PROPOSAL__=pr;
+  if(!pr.ok){alert('提案校验未通过：'+(pr.errors.join('；')||'无通过/修订项'));return pr}
+  try{
+    var blob=new Blob([JSON.stringify(pr,null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='FHES_actions_proposal_'+cid+'.json';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1000);
+  }catch(e){}
+  return pr;
+}
+var ADV_SID_LABEL={sleep:"S01 睡眠体感不佳", emotion:"S02 情绪波动", digestion:"S04 消化不适", stress:"S17 工作压力", bowel:"S20 肠道不适", rhythm:"S23 作息紊乱", loneliness:"S31 孤独感", energy:"S03 精力透支", pain:"S05 疼痛不适", respiration:"S06 呼吸相关体感反馈", metabolism:"S08 代谢相关生活状态参考", immunity:"S09 免疫低下", cognition:"S10 认知模糊", social:"S11 社交回避", motivation:"S12 动力缺失", meaning:"S13 意义感缺失", environment:"S16 环境适应", seasonal:"S18 季节敏感", exercise:"S19 运动不足", nutrition:"S22 营养失衡", headache:"S26 头痛头晕", stamina:"S27 体能下降", activity:"S28 活动不足", eye:"S32 视疲劳", posture:"S33 体态不良", resilience:"S34 恢复力弱", skin:"S07 皮肤问题", diet:"S14 饮食偏嗜", addiction:"S15 成瘾倾向", oral:"S21 口腔问题", weight:"S24 体重波动", hair:"S25 毛发状态", substance:"S29 物质依赖", digital:"S30 数字过载"};
+function advEvidenceCaliber(ev){
+  var e=String(ev||'').toUpperCase();
+  return e==='A'?'A 级 · 来自既有生活实践整理，供自我观察参考':
+    e==='B'?'B 级 · 基于一般生活经验推演，供参考':
+    e==='C'?'C 级 · 证据待验证，仅作生活化参考，建议先小范围观察':
+    '证据等级未标注，仅供参考';
+}
+function advRefLabel(ref){try{var mm=String(ref||'').match(/^SPEC:([A-Za-z]+)-([HMLG])(\d+)$/);if(!mm)return '';
+  var sc=mm[1],nm=ADV_SID_LABEL[sc]||sc;
+  return nm+'·'+mm[2]+'段第'+mm[3]+'题'}catch(e){return ''}}
+function renderPlanReview(c){
+advActionsPrefetch();
+var _esc=function(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+var d=derived(c.id),op=getOpinion(c.id),cq=getCQ(c.id);
+var items=(d&&d.items)||[],scores=(d&&d.scores)||[];
+var byCode={};items.forEach(function(x){byCode[x.code]=x});
+var abn=items.filter(function(x){return (x.sev||0)>0});
+var _act=advLiveActions(),_cases=(_act&&_act.cases)||[],_rules=(_act&&_act.rules)||[];
+var _caseByS={};_cases.forEach(function(x){if(!_caseByS[x.sCode])_caseByS[x.sCode]=[];_caseByS[x.sCode].push(x)});
+var _ruleByS={};_rules.forEach(function(x){_ruleByS[x.c]=x});
+var _srcTag=_act?(_act._origin==='cloud'?'<span class="badge b-green">云端权威</span>':'<span class="badge b-amber">本地缓存</span>'):'<span class="badge b-amber">未连接云端权威</span>';
+var h='<div class="note" style="margin-bottom:14px">客户自查 · 方案审核表（顾问内部工作台）：按 34 项自查逐行聚合「自查分析情况 / 模型各维度分数 / 候选生活化动作 / 顾问方案建议」，供顾问审核判定。判定通过后按授权流程存档到模型云 actions.js（ACT/1.x）。本表仅供内部审核，不直接对客；对客口径以已发布报告为准。候选动作来源 '+_srcTag+'（模型云权威，source 仅内部溯源可见、不对客）。</div>';
+// 表头汇总区
+h+='<div class="card" style="margin-bottom:14px"><div class="card-h">客户与自查汇总</div><div class="card-b">';
+h+='<div class="row" style="margin-bottom:10px">';
+h+='<div class="fg"><div class="lbl">客户ID</div><div>'+_esc(c.id)+'</div></div>';
+h+='<div class="fg"><div class="lbl">姓名/年龄/性别</div><div>'+_esc(c.name)+' / '+_esc(c.age)+'岁 / '+_esc(c.gender)+'</div></div>';
+h+='<div class="fg"><div class="lbl">综合评分</div><div style="font-size:20px;font-weight:700;color:#3b82f6">'+_esc(c.score)+'</div></div>';
+h+='<div class="fg"><div class="lbl">段位</div><div>'+badge(c.rank,'b-blue')+'</div></div>';
+h+='<div class="fg"><div class="lbl">预警等级</div><div>'+badge('Lv'+c.warning,c.warning>=3?'b-red':c.warning>=2?'b-amber':'b-green')+'</div></div>';
+h+='<div class="fg"><div class="lbl">候选动作权威版本</div><div>'+_esc((_act&&_act.actionsVersion)||'—')+' <span style="font-size:11px;color:#94a3b8">'+_esc((_act&&_act.digest)||'')+'</span></div></div>';
+h+='</div>';
+if(c.cloudTriText)h+='<div style="font-size:12px;color:#64748b;margin-bottom:10px">三源比对（六根预测 ↔ 34项实测 ↔ 问道57题）：'+_esc(c.cloudTriText)+'</div>';
+// 维度分数 A：生活指数六维
+h+='<div style="font-weight:600;font-size:13px;margin-bottom:6px">模型维度分数 · 生活指数六维（derived.scores）</div>';
+h+='<div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:12px">';
+scores.forEach(function(s){
+var pct=s.score==null?0:s.score,col=s.score==null?'var(--mut)':pct<60?'#e8892b':pct<70?'#f59e0b':pct<80?'#22c55e':'#3b82f6';
+h+='<div style="flex:1;min-width:150px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>'+_esc(s.dim)+'</span><b style="color:'+col+'">'+(s.score==null?'未自查':s.score)+'</b></div><div class="pbar"><div class="pbar-f" style="width:'+pct+'%;background:'+col+'"></div></div></div>';
+});
+h+='</div>';
+// 维度分数 B：FHES 六系统（个人六诊断）
+h+='<div style="font-weight:600;font-size:13px;margin-bottom:6px">模型维度分数 · FHES 六系统（__advSixSysApi.diag personal）</div>';
+var sixRows=[];
+try{var _sx=window.__advSixSysApi&&window.__advSixSysApi.diag?window.__advSixSysApi.diag('personal',c.id,'A'):null;var _sv=_sx&&_sx.systems&&_sx.systems.personal;sixRows=(_sv&&_sv.rows)||[];}catch(e){}
+if(sixRows.length){
+h+='<div class="row" style="flex-wrap:wrap;gap:8px">';
+sixRows.forEach(function(r){
+var idx=r.idx==null?'未测':r.idx,tn=(r.tier&&r.tier.name)||'';
+h+='<div style="flex:1;min-width:130px;border:1px solid #e2e8f0;border-radius:8px;padding:8px"><div style="font-size:12px;font-weight:600">'+_esc(r.name||r.code||'')+'</div><div style="font-size:12px;color:#475569">指数 '+idx+(tn?' · '+_esc(tn):'')+'</div></div>';
+});
+h+='</div>';
+}else h+='<div style="font-size:12px;color:#94a3b8">该客户暂无个人六系统诊断数据（完成「家庭六/事业六/个人六自查」后显示）。</div>';
+// 顾问主结论摘要
+if(op.main)h+='<div style="margin-top:12px;padding:10px;background:#f8fafc;border-radius:8px;font-size:12px;line-height:1.6"><b>顾问主结论：</b>'+_esc(op.main)+' <button class="btn btn-sm" onclick="state.detailTab=\'opinion\';renderDetailTab()">去编辑</button></div>';
+h+='</div></div>';
+// 明细表（34 行）
+var _rvAll=advGetReviews(c.id),_rvPass=Object.keys(_rvAll).filter(function(k){return _rvAll[k].verdict==='pass'||_rvAll[k].verdict==='revise'}).length;
+h+='<div class="card"><div class="card-h">34 项自查 · 分析与顾问建议明细（命中 '+abn.length+' 项）</div><div class="card-b">';
+h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-size:12px;color:#64748b">判定通过/修订 '+_rvPass+' 项 · 仅通过/修订项进入归档提案（去PII+红线校验，密钥不下放前端）</div><button class="btn btn-sm btn-primary" onclick="advExportProposal(\''+String(c.id).replace(/'/g,'')+'\')">导出审核提案 JSON</button></div>';
+h+='<table class="tbl"><thead><tr><th>自查项</th><th>命中/严重度</th><th>交叉核对</th><th>自查分析情况</th><th>模型维度归属</th><th>候选生活化动作（模型云权威）</th><th>顾问子结论</th><th>顾问判定</th></tr></thead><tbody>';
+FHES34.forEach(function(it){
+var row=byCode[it.c]||{sev:0,cc:'both_normal',resolved:true};
+var sev=row.sev||0,cc=CC_STATUS[row.cc]||{n:row.cc||'—',b:''};
+var roots=getRootCauses(it.c),dir=getDirection(sev);
+var subs=op.subs||{},act=subs[it.c]||'maintain';
+var actBadge=act==='intervene'?badge('介入','b-red'):act==='monitor'?badge('观察','b-amber'):badge('维持','b-green');
+var _rl=_ruleByS[it.c]||{},dimTxt=_rl.awareDim||'—';
+var _cs=_caseByS[it.c]||[];
+var _actHtml='';
+if(_cs.length){
+  _cs.forEach(function(x){
+    var _ev=x.evidence||'—',_cb=_ev==='C'?'<span class="badge b-amber">C · 证据待验证</span>':badge(_ev+' 级','b-green');
+    _actHtml+='<div style="margin-bottom:8px;padding:7px;background:#f8fafc;border-radius:6px;font-size:11px;line-height:1.5">';
+    _actHtml+='<div><b>场景：</b>'+_esc(x.scene)+' '+_cb+'</div>';
+    _actHtml+='<div><b>可做的事：</b>'+_esc(x.action)+'</div>';
+    _actHtml+='<div><b>频率：</b>'+_esc(x.freq)+'</div>';
+    _actHtml+='<div><b>对客可信度话术：</b>'+_esc(advEvidenceCaliber(x.evidence))+'</div>';
+    if(x.source)_actHtml+='<div style="color:#64748b"><b>内部溯源 source（不对客）：</b>'+_esc(x.source)+'</div>';
+    if(x.surveyRef&&x.surveyRef.length)_actHtml+='<div style="color:#64748b"><b>关联自查题（内部溯源，不对客）：</b>'+_esc(x.surveyRef.map(advRefLabel).join('、'))+'</div>';
+    _actHtml+='</div>';
+  });
+  _actHtml+='<div style="font-size:10px;color:#94a3b8">仅为生活方式自我观察参考，不构成医学或心理诊断。</div>';
+}else _actHtml='<span style="color:#94a3b8;font-size:12px">'+(sev>0?'该项暂无云端候选动作':'未命中，不展示动作')+'</span>';
+h+='<tr><td><b>'+_esc(it.c)+'</b> '+_esc(it.n)+'</td>';
+h+='<td>'+(sev>0?badge('Lv'+sev,sev>=3?'b-red':sev>=2?'b-amber':'b-green'):'<span style="color:#94a3b8">未命中</span>')+'</td>';
+h+='<td><span class="badge '+cc.b+'">'+_esc(cc.n)+'</span></td>';
+h+='<td style="font-size:12px;max-width:340px"><div><b>可能根因：</b>'+_esc(roots)+'</div>'+(sev>0?'<div><b>建议方向：</b>'+_esc(dir)+'</div>':'')+'</td>';
+h+='<td style="font-size:12px">'+_esc(dimTxt)+'</td>';
+h+='<td style="font-size:12px;max-width:380px">'+_actHtml+'</td>';
+h+='<td>'+actBadge+'</td>';
+h+='<td>'+advVerdictCell(c,it.c,sev,roots,dir,_cs)+'</td></tr>';
+});
+h+='</tbody></table></div></div>';
+return h;
+}
 function renderOpinion(c){
 var op=getOpinion(c.id);
 var d=getDerived(c.id);
@@ -6712,7 +6950,7 @@ consModelExplain=function(sid,ctx){
 /* === END CH_DEMO_GATE === */
 /* === FHES_QUANT 量化分显现（独立注入块 · 2026-12-13 · 口径见动码清单） === */
 (function(){
-var TIERS=[{min:85,name:'满格',color:'#2D8B6F'},{min:70,name:'充足',color:'#22C55E'},{min:50,name:'预警',color:'#F59E0B'},{min:-1,name:'失衡',color:'#E8892B'}];
+var TIERS=[{min:85,name:'化境',color:'#059669'},{min:70,name:'通透',color:'#22C55E'},{min:55,name:'觉醒',color:'#d97706'},{min:40,name:'探索',color:'#ea580c'},{min:-1,name:'蛰伏',color:'#6b7280'}];
 function tier(s){if(s===null||s===undefined||isNaN(s))return {name:'暂无数据',color:'#94A3B8',tier:'暂无数据'};var t=TIERS[0];for(var i=0;i<TIERS.length;i++){if(s>=TIERS[i].min){t=TIERS[i];break;}}return {name:t.name,color:t.color,tier:t.name};}
 function clamp(v){return Math.max(0,Math.min(100,Math.round(v)));}
 function mk(key,name,value,source,basis){var j=tier(value);return {key:key,name:name,value:value,tier:j.tier,tierName:j.name,color:j.color,source:source,basis:basis};}
@@ -6736,7 +6974,7 @@ items.push(sev===null?mk("sixDim","六维得分",null,est,"缺 stress/duration �
 var fl=lay!==null?lay:(sev===null?null:clamp(100-sev));
 items.push(fl===null?mk("fiveLayer","五层能量场得分",null,est,"缺 liugen/fiveLayer 与观察信号"):mk("fiveLayer","五层能量场得分",fl,lay!==null?mea:est,lay!==null?"calcLayerScores+安和度公式（liugen 实测）":"五层按观察信号定性映射"));
 var m=0,e=0,n=0;for(var i=0;i<items.length;i++){if(items[i].value===null)n++;else if(items[i].source===mea)m++;else e++;}
-return {items:items,summary:{measured:m,estimated:e,missing:n},note:"生活化状态量化，参考非诊断；判定档位：≥85满格/≥70充足/≥50预警/<50失衡/无数据=暂无数据"};}
+return {items:items,summary:{measured:m,estimated:e,missing:n},note:"生活化状态量化，参考非诊断；判定档位：化境 85-100 / 通透 70-84 / 觉醒 55-69 / 探索 40-54 / 蛰伏 <40；无数据独立显示为暂无数据，不并入档位序列"};}
 window.FHES_QUANT={quantOf:quantOf,tier:tier};
 })();
 /* === FHES_QUANT 体系扩展：5 交叉主轴 + 3 组指数（2+2+2）· 2026-12-13 · 见规格 V1.0 === */
@@ -6838,7 +7076,7 @@ Q.quantOf=function(raw){
     else e++;
   }
   out.summary={measured:m,estimated:e,missing:n};
-  out.note="生活化状态量化，参考非诊断；判定档位：≥85满格/≥70充足/≥50预警/<50失衡/无数据=暂无数据；含5交叉主轴+3组指数（2+2+2）";
+  out.note="生活化状态量化，参考非诊断；判定档位：化境 85-100 / 通透 70-84 / 觉醒 55-69 / 探索 40-54 / 蛰伏 <40；无数据独立显示为暂无数据，不并入档位序列；含5交叉主轴+3组指数（2+2+2）";
   return out;
 };
 })();
@@ -6848,7 +7086,7 @@ Q.quantOf=function(raw){
 var Q=window.FHES_QUANT;
 if(!Q||typeof Q.quantOf!=="function")return;
 var CLIENT_KEYS=["personalHarmony","familyHarmony","familyEnergy","sixDim","fiveLayer"];
-var PLAIN={ "满格":"状态很饱满，保持就好。", "充足":"整体平稳，保持现有节奏即可。", "预警":"有些信号需要留意，建议从小处调整。", "失衡":"建议优先关注这块，和顾问聊聊具体做法。", "暂无数据":"暂缺观察信号，补充后再看。" };
+var PLAIN={ "化境":"状态极佳，保持就好。", "通透":"整体良好，保持现有节奏即可。", "觉醒":"已觉察，有些信号需要留意，建议从小处调整。", "探索":"明显短板，建议优先关注这块，和顾问聊聊具体做法。", "蛰伏":"多项失衡，建议寻求专业支持。", "暂无数据":"暂缺观察信号，补充后再看。" };
 function plainTier(t){return PLAIN[t]||PLAIN["暂无数据"];}
 function viewOf(q){
   var items=(q&&q.items)||[],client=[],advisor=[],i,j,it,inClient;
@@ -6877,8 +7115,8 @@ function whyOf(raw,tierName){
   var sp=(raw&&STRESS_PLAIN[raw.stress])||"未提及压力",dp=(raw&&DUR_PLAIN[raw.duration])||"未提及时长";
   var lead="你说"+sp+"、"+dp;
   if(tierName==="暂无数据")return lead+"，信息不足，暂不判断。";
-  if(tierName==="满格"||tierName==="充足")return lead+"，整体处在平稳区间。";
-  if(tierName==="预警")return lead+"，有些信号需要留意。";
+  if(tierName==="化境"||tierName==="通透")return lead+"，整体处在平稳区间。";
+  if(tierName==="觉醒")return lead+"，有些信号需要留意。";
   return lead+"，这块比较明显，值得关注。";
 }
 function basisText(it){
@@ -11312,12 +11550,13 @@ function v36Tier(score){
   if(score>=60)return{name:'安和',color:'#F59E0B'};
   return{name:'蛰伏',color:'#E8892B'};
 }
-// 指数段位：85满格/70充足/50预警/<50失衡（探微V4.0）
+// 指数段位（统一口径）：化境85/通透70/觉醒55/探索40/蛰伏<40（模型云五档）
 function v36IndexTier(s){
-  if(s>=85)return{name:'满格',color:'#2D8B6F'};
-  if(s>=70)return{name:'充足',color:'#22C55E'};
-  if(s>=50)return{name:'预警',color:'#F59E0B'};
-  return{name:'失衡',color:'#E8892B'};
+  if(s>=85)return{name:'化境',color:'#059669'};
+  if(s>=70)return{name:'通透',color:'#22C55E'};
+  if(s>=55)return{name:'觉醒',color:'#d97706'};
+  if(s>=40)return{name:'探索',color:'#ea580c'};
+  return{name:'蛰伏',color:'#6b7280'};
 }
 // ===== V3.9.23 孩子 / 长辈 独立评估标准 =====
 // ⚠️ 三类人群不能共用同一套判读：
@@ -12354,8 +12593,8 @@ var ALGO_DEF={
   w:{harmony:0.25,vitality:0.25,growth:0.20,abundance:0.10,insight:0.10,influence:0.10},
   floor:0.10, lowLine:50,
   ixDiv:4, needLine:70,
-  tier1:85, tier2:70, tier3:50,
-  h1:90, h2:80, h3:70, h4:60,
+  tier1:85, tier2:70, tier3:55, tier4:40,
+  h1:85, h2:70, h3:55, h4:40,
   tempOn:1, tempW:0.25, tempAnchor:36.75, tempK:40, proxyNull:70,
   liugenImb:10, layerImb:10, layerRootBalance:2
 };
@@ -12642,19 +12881,20 @@ function renderAlgo(){
       '六值维度缺分时用此值代算（十值主路径 deriveHunpoFromIndices；默认 70 与 V4.5 逐位一致）');
     h+='</div></div></div>';
     // ③ 六大生活化指数 · 段位
-    h+='<div class="card"><div class="card-h">六大生活化指数 · 段位（四段）</div><div class="card-b"><div class="form-grid">';
-    h+=algoField('满格线 tier1','tier1',algoNum('tier1'),'1','0','100','满格以下');
-    h+=algoField('充足线 tier2','tier2',algoNum('tier2'),'1','0','100','充足以下');
-    h+=algoField('预警线 tier3','tier3',algoNum('tier3'),'1','0','100','预警以下（再低为失衡）');
+    h+='<div class="card"><div class="card-h">六大生活化指数 · 段位（五档）</div><div class="card-b"><div class="form-grid">';
+    h+=algoField('化境线 tier1','tier1',algoNum('tier1'),'1','0','100','化境以下');
+    h+=algoField('通透线 tier2','tier2',algoNum('tier2'),'1','0','100','通透以下');
+    h+=algoField('觉醒线 tier3','tier3',algoNum('tier3'),'1','0','100','觉醒以下');
+    h+=algoField('探索线 tier4','tier4',algoNum('tier4'),'1','0','100','探索以下（再低为蛰伏）');
     h+='</div>';
-    var _t1=algoNum('tier1'),_t2=algoNum('tier2'),_t3=algoNum('tier3');
-    var _tOk=(_t1>_t2&&_t2>_t3&&_t3>0);
-    h+='<div class="note">满格 ≥'+_t1+'　充足 ≥'+_t2+'　预警 ≥'+_t3+'　失衡 &lt;'+_t3+
-      '　<i style="font-style:normal">色标：满格 #1F7A5C / 充足 #22C55E / 预警 #F59E0B / 失衡 #E8892B</i>'+
-      (_tOk?'':'<br><b style="color:#E8892B">⛔ 三条线必须满足 tier1 &gt; tier2 &gt; tier3 &gt; 0，不满足无法保存</b>')+'</div>';
+    var _t1=algoNum('tier1'),_t2=algoNum('tier2'),_t3=algoNum('tier3'),_t4=algoNum('tier4');
+    var _tOk=(_t1>_t2&&_t2>_t3&&_t3>_t4&&_t4>0);
+    h+='<div class="note">化境 ≥'+_t1+'　通透 ≥'+_t2+'　觉醒 ≥'+_t3+'　探索 ≥'+_t4+'　蛰伏 &lt;'+_t4+
+      '　<i style="font-style:normal">色标：化境 #059669 / 通透 #22C55E / 觉醒 #d97706 / 探索 #ea580c / 蛰伏 #6b7280</i>'+
+      (_tOk?'':'<br><b style="color:#E8892B">⛔ 四条线必须满足 tier1 &gt; tier2 &gt; tier3 &gt; tier4 &gt; 0，不满足无法保存</b>')+'</div>';
     h+='</div></div>';
     // ④ 健康总分段位
-    h+='<div class="card"><div class="card-h">健康总分段位（五段）</div><div class="card-b"><div class="form-grid">';
+    h+='<div class="card"><div class="card-h">健康总分段位（五档）</div><div class="card-b"><div class="form-grid">';
     h+=algoField('化境 h1','h1',algoNum('h1'),'1','0','100','化境（六维均衡，状态极佳）');
     h+=algoField('通透 h2','h2',algoNum('h2'),'1','0','100','通透（整体良好，微调即可）');
     h+=algoField('觉醒 h3','h3',algoNum('h3'),'1','0','100','觉醒（有一定短板，值得关注）');
@@ -12662,7 +12902,7 @@ function renderAlgo(){
     h+='</div>';
     var _a=algoNum('h1'),_b=algoNum('h2'),_c=algoNum('h3'),_d=algoNum('h4');
     h+='<div class="note">化境 ≥'+_a+'　通透 ≥'+_b+'　觉醒 ≥'+_c+'　探索 ≥'+_d+'　蛰伏 &lt;'+_d+
-      ((_a>_b&&_b>_c&&_c>_d&&_d>=0)?'':'<br><b style="color:#E8892B">⛔ 必须 h1 &gt; h2 &gt; h3 &gt; h4 ≥ 0，不满足无法保存</b>')+'</div>';
+      ((_a>_b&&_b>_c&&_c>_d&&_d>=0)?'':'<br><b style="color:#E8892B">⛔ 必须 h1 &gt; h2 &gt; h3 &gt; h4 &gt; 0，不满足无法保存</b>')+'</div>';
     h+='</div></div>';
     // ⑤ 活力指数 · 温度基线混合
     h+='<div class="card"><div class="card-h">活力指数 · 温度基线混合<span style="float:right;font-size:12px;color:var(--mut)">当前：'+
@@ -15873,6 +16113,30 @@ if(document.readyState==="loading")D.addEventListener("DOMContentLoaded",hubBoot
     }catch(e){}
     return raw;
   }
+  /* === V1.4 快照契约层 · 只读引用现成结果 evalSnapOf (2026-12-23 · S1) === */
+  function _esProj(raw,paths,src,derived){
+    var i,j,p,o,v=null;
+    if(raw&&typeof raw==="object"){
+      for(i=0;i<paths.length;i++){
+        p=paths[i].split(".");o=raw;
+        for(j=0;j<p.length;j++)o=(o==null)?null:o[p[j]];
+        if(o!=null&&typeof o!=="object"&&isFinite(Number(o))){v=o;break;}
+      }
+    }
+    return {value:v,sourceRef:src,basis:(v==null?"not_collected":"measured"),derivedFrom:derived||null};
+  }
+  var ES_FL=["body","balance","aware","action","social","env"];
+  var ES_ROOT=["eye","ear","nose","tongue","body","mind"];
+  var ES_TEN=["taiguang","shuangling","youjing","shigou","fushi","queyin","tunzei","feidu","chuhui","choufei"];
+  window.evalSnapOf=function(raw){
+    var r={fiveLayer:{},sixRoot:{},sixOriginAttention:null,tenLifeState:{}},k,i;
+    for(i=0;i<ES_FL.length;i++){k=ES_FL[i];r.fiveLayer[k]=_esProj(raw,["fiveLayer."+k],"rawOf().raw.fiveLayer."+k,"Y显化·cloudFiveLayer");}
+    for(i=0;i<ES_ROOT.length;i++){k=ES_ROOT[i];r.sixRoot[k]=_esProj(raw,["sixRoot."+k],"rawOf().raw.sixRoot."+k,"Y能力·cloudLiugen.scores");}
+    r.sixOriginAttention=_esProj(raw,["sixOriginAttention","tenLifeState.youjing"],"rawOf().raw.sixOriginAttention","Z内核·consHunpoScores/幽精");
+    for(i=0;i<ES_TEN.length;i++){k=ES_TEN[i];r.tenLifeState[k]=_esProj(raw,["tenLifeState."+k],"rawOf().raw.tenLifeState."+k,"Z内核·cloudTanwei.hunpo/consHunpoScores");}
+    return r;
+  };
+  /* === END V1.4 快照契约层 === */
   function quantOfClient(c){try{if(window.FHES_QUANT&&typeof window.FHES_QUANT.quantOf==="function")return window.FHES_QUANT.quantOf(rawOf(c))}catch(e){}return null}
   // Z 轴十维（真实可得）：consHunpoScores；Y 六根；X 三源严重度
   function axisEvidence(c){
@@ -15888,7 +16152,7 @@ if(document.readyState==="loading")D.addEventListener("DOMContentLoaded",hubBoot
   function redline(c){return !!(c&&(c.warning===1||c.cloudCrisis))}
   function specAnsOf(id){return window.__advSpecAnsMap[String(id)]||[]}
   function dfmt(ts){try{return ts?new Date(ts).toLocaleString():"-"}catch(e){return "-"}}
-  function tierBadge(name){var n=name||"暂无数据";var cls=(n==="满格"||n==="充足")?"b-green":(n==="预警"?"b-amber":(n==="失衡"?"b-red":"b-gray"));return '<span class="badge '+cls+'">'+hsc(n)+'</span>'}
+  function tierBadge(name){var n=name||"暂无数据";var cls=(n==="化境"||n==="通透")?"b-green":(n==="觉醒"?"b-amber":((n==="探索"||n==="蛰伏")?"b-red":"b-gray"));return '<span class="badge '+cls+'">'+hsc(n)+'</span>'}
   // ---- 3. 六环 HTML ----
   function ring1(c,id){
     var sa=specAnsOf(id);
@@ -15946,7 +16210,7 @@ if(document.readyState==="loading")D.addEventListener("DOMContentLoaded",hubBoot
     var list=(v&&v.advisor&&v.advisor.length)?v.advisor:q.items;
     h+='<table class="ac-tbl"><thead><tr><th>指标</th><th>分值</th><th>档位</th><th>依据</th></tr></thead><tbody>';
     list.forEach(function(it){h+='<tr><td>'+hsc(it.name)+'</td><td>'+(it.value==null?"—":it.value)+'</td><td>'+tierBadge(it.tierName)+'</td><td class="ac-meta">'+hsc(it.source||"")+' / '+hsc(it.coverage||"")+'</td></tr>'});
-    h+='</tbody></table><div class="ac-note">≥85 满格 / ≥70 充足 / ≥50 预警 / &lt;50 失衡 / 无数据=暂无数据；measured 为实测，estimated 为估算，均标注 coverage。</div></div>';
+    h+='</tbody></table><div class="ac-note">化境 85-100 / 通透 70-84 / 觉醒 55-69 / 探索 40-54 / 蛰伏 &lt;40 / 无数据=暂无数据；measured 为实测，estimated 为估算，均标注 coverage。</div></div>';
     return h;
   }
   function ring5(c,id){
@@ -17892,4 +18156,23 @@ window.FHES_SIX_INDEX_SURVEYS=[{"id": "six_07", "code": "S37", "name": "家庭�
 }();
 </script>
 </body>
-</html>
+<script id="fhesConceptsGuideAdvBlock">
+/* __FHES_CONCEPTS_GUIDE_ADV_V1__ 顾问端三概念口径只读卡（供顾问向客户转述，与模型云 concepts.js CONCEPT/1.0 同源）
+ * 只读展示层：不改评分/主链/DOM 结构、不写存储、不照搬 CLI 对客 DOM（守双端零交集）。 */
+function consConceptsGuideCard(){
+  var D='本报告仅为生活方式自我观察参考，不构成医学或心理诊断。';
+  return '<div class="card"><div class="card-h">三概念口径 · 顾问对客转述（只读）</div><div class="card-b">'
+   +'<div style="font-size:12px;line-height:1.85;color:var(--txt,#334155)">'
+   +'<div style="font-size:13px;font-weight:700;color:#0A5D55;margin-bottom:6px">首页三张卡片分别看什么（对客统一口径）</div>'
+   +'<p style="margin:0 0 6px"><b>① 五层能量场</b>＝看个人状态卡点。客户填「六根体感自查」18 题（眼耳鼻舌身意各 3 题、5 档频率），先合计六处、再按固定对应汇成体/觉/行/社/环五层并换算百分制；报告标出相对薄弱层。未做体感但有探微结果时按探微做参考折算，做完体感后以体感为准。</p>'
+   +'<p style="margin:0 0 6px"><b>② 六维本源</b>＝看生活六面。来自探微测评的六个生活化指数（身心和谐/活力/自我成长/生活丰盈度/洞察判断力/社会影响力，各 0–100），逐题归集、未答不猜不补；报告标出偏低的一两项。对客只讲六个生活化指数，不使用体系坐标名。</p>'
+   +'<p style="margin:0 0 6px"><b>③ 家庭能量场</b>＝看家庭整体。每位家庭成员各自完成后再按主要支撑者加权聚合；未测评成员不推算、不替补，人齐才是完整家庭画像，用于促进家庭沟通、不评判任何成员。</p>'
+   +'<div style="border-top:1px solid #E2E8F0;margin:8px 0 6px"></div>'
+   +'<div style="font-size:13px;font-weight:700;color:#0A5D55;margin-bottom:6px">出分后对客解读要点（注意事项 + 大概算法）</div>'
+   +'<p style="margin:0 0 6px">· <b>五层能量场</b>：体＝身体基础与代谢、觉＝感官与情绪、行＝精力与行动、社＝本能防御、环＝节奏与方向。优先在相对薄弱的一两面做小幅可坚持调整，不必一次全改；分数为当下快照，建议隔期复测。算法：18 题按六处合计→五层固定对应→百分制（答的是感受频率，非自评打分）。</p>'
+   +'<p style="margin:0 0 6px">· <b>六维本源</b>：重点看偏低一两项，从最容易落实的一件小事开始；指数反映当前生活状态，非能力评判、非诊断。算法：探微作答逐题归六指数各 0–100，未答不猜不补，部分完成注明「待补」。</p>'
+   +'<p style="margin:0 0 6px">· <b>家庭能量场</b>：重点看齐不齐、稳不稳；有人未测时建议先邀请补齐而非一人代估。算法：成员各自得分→按主要支撑者加权汇总，未测评不推算不替补。</p>'
+   +'<div style="font-size:11px;color:var(--mut,#64748B);margin-top:8px">'+D+'</div>'
+   +'</div></div></div>';
+}
+</script></html>
