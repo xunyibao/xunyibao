@@ -3734,6 +3734,35 @@ if (url === '/api/admin/role/promote') {
 });
 
 // 启动：优先本地 SQLite（主源）；为空时可选从云库一次性迁移；彻底脱离服务令牌依赖
+// __FHES_BIND_RECONCILE_V1__ (2026-12-26 B): idempotent cloud-mirror -> primary reconcile
+// Only fills primary-missing rows in binding/consent collections; never overwrites existing,
+// never touches assess/transfers/submits, never changes caller===ck / bsub===bUid auth gates.
+async function reconcileBindingsFromCloudMirror() {
+  if (!sqlStore || !CLOUD_ENABLED) return;
+  var NEED = { users: 1, advisor_of: 1, cid_uid_map: 1, consent: 1, consent_hist: 1, advisor_bind_audit: 1 };
+  try {
+    var cr = await cloudReq('fhes_relay_store?select=collection,key,data', 'GET');
+    if (!Array.isArray(cr) || !cr.length) return;
+    var have = Object.create(null), cur = storeLoad().store || [];
+    for (var i = 0; i < cur.length; i++) have[cur[i].collection + '\u0000' + cur[i].key] = 1;
+    var added = 0;
+    for (var j = 0; j < cr.length; j++) {
+      var row = cr[j];
+      if (!row || !NEED[row.collection]) continue;
+      var k = row.collection + '\u0000' + row.key;
+      if (have[k]) continue;
+      var d = row.data;
+      if (d === null || d === undefined) continue;
+      sqlStore.upsert(row.collection, row.key, d);
+      if (row.collection === 'users' && DB && DB.users) DB.users[row.key] = d;
+      else if (row.collection === 'advisor_of' && DB && DB.advisor_of) DB.advisor_of[row.key] = d;
+      else if (row.collection === 'cid_uid_map' && DB && DB.cid_uid_map) DB.cid_uid_map[row.key] = d;
+      have[k] = 1; added++;
+    }
+    if (added) console.log('[boot] reconcile bindings from cloud mirror: +' + added + ' rows');
+  } catch (e) { console.error('[boot] reconcile bindings skipped:', e && e.message); }
+}
+
 (async function boot() {
   var loaded = false;
   if (sqlStore) {
@@ -3815,6 +3844,7 @@ if (url === '/api/admin/role/promote') {
   if (!AUTO_REVERT_DISABLED) {
     setInterval(function () { autoRevertExpiredTransfers(Date.now()); }, AUTO_REVERT_INTERVAL_MS);
   }
+  await reconcileBindingsFromCloudMirror();
   pruneOrphanUsers();
   server.listen(PORT, HOST, () => {
     console.log('[fhes-bridge] v' + RELAY_VERSION + ' listening on http://' + HOST + ':' + PORT + ' (store=' + (sqlStore ? 'sqlite' : 'data.json') + ', cloudBackup=' + (RELAY_BACKUP_CLOUD ? 'on' : 'off') + ')');
