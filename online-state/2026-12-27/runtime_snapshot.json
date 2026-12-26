@@ -1,0 +1,160 @@
+{
+  "captured_at": "2026-12-27T00:06:09+08:00",
+  "captured_by": "FHES 线上运行态只读取证（星衡）",
+  "sensitive_policy": "脱敏：不含 uid / 手机号 / 授权明细 / 模型密钥 / PAT；仅存指纹、字节、版本、行数、HTTP 状态",
+  "clouds": {
+    "cli": {
+      "role": "客户端（静态槽位）",
+      "entry": "https://xunyibao-advisor-workbench.app.workbuddy.host/?sharecode=VKBTMFSNEY",
+      "appId": "wbapp_lrDReXkYidh0zgWetbmYVG",
+      "domainPrefix": "xunyibao-client",
+      "entryHtml": "index.html",
+      "sandbox": "bf417f7ee2164cf497578ccdce7d7255",
+      "http_status": 200,
+      "md5": "a445faea",
+      "md5_full": "a445faea897783885f725d151edf16c7",
+      "bytes": 2636369,
+      "git_blob_sha1": "21fc9df1f4729fc62853423b4680a5e647fea942",
+      "eol": {
+        "crlf": 6331,
+        "bare_lf": 63,
+        "bare_cr": 96
+      },
+      "disclaimer_count": 77,
+      "external_js_count": 12,
+      "external_js": [
+        "fhes-data.28a5157fbb2c.js?v=bd0d5f9e",
+        "fhes-rs-framework.065b9e1955b3.js?v=065b9e19",
+        "fhes-rx-shelf.7c4e1a9b3f2d.js?v=39958795",
+        "fhes-records.f228f0c2.js?v=058d8ab4",
+        "fhes-eval-p0.517e00aeaf7b.js?v=517e00ae",
+        "fhes-v30-derive.4f38b801f1bd.js?v=4f38b801",
+        "fhes-chain6-copy.687b65e9b9e3.js?v=687b65e9",
+        "fhes-elder-s25.08093a33.js?v=08093a33",
+        "fhes-child-s24.a98e0e8b.js?v=a98e0e8b",
+        "workbuddy-cloud-sdk.js?v=c52b7ce1",
+        "fhes-homeia.1091cfb1.js?v=1091cfb1",
+        "fhes-journey.36bc168d.js?v=36bc168d"
+      ],
+      "patch_markers": {
+        "__FHES_ACCT_REBIND_V1__": 3,
+        "__chRolePullFixDone": 2
+      }
+    },
+    "adv_relay": {
+      "role": "顾问端 + relay（整目录 node 槽位）",
+      "entry": "https://xunyibao-test.app.workbuddy.host/?sharecode=7JURFAAY5E",
+      "appId": "wbapp_VTpCS5dkUaWmo6a6m2t7S9",
+      "sandbox": "d494650417ac4790bdcaee3b3b25da8a",
+      "http_status": 200,
+      "adv_md5": "5768866e",
+      "adv_md5_full": "5768866eca2e8f92a46a2bb37c3bb56c",
+      "adv_bytes": 1889539,
+      "bootinfo": {
+        "source": "sqlite",
+        "users": 9,
+        "events": 12,
+        "sqlite": true,
+        "cloud": true,
+        "version": "1.1.15"
+      },
+      "users_summary": {
+        "http_status": 200,
+        "user_count": 9,
+        "bound_count": 4
+      },
+      "anon_consent_status": 401
+    },
+    "model": {
+      "role": "模型云（node 独立应用）",
+      "entry": "https://fhes-model-svc.app.workbuddy.host/?sharecode=M4RPGIZME6",
+      "appId": "tAnCM5F402F3Ri2f2fqsZG",
+      "note": "在线访问需 __wb_rsc Cookie + x-fhes-model-key 头；本轮只读取证不触碰，指纹沿用本地真源与远端逐 blob 全等态",
+      "local_source_md5": {
+        "server.js": "265771a0",
+        "xyzmap.js": "1497b4f6",
+        "concepts.js": "24f45e9b",
+        "actions.js": "d08af67a"
+      },
+      "github_path": "model-server/"
+    }
+  },
+  "external_js_check": {
+    "count": 12,
+    "ok": 12,
+    "items": [
+      {
+        "path": "fhes-data.28a5157fbb2c.js",
+        "http": 200,
+        "md5": "bd0d5f9e",
+        "bytes": 353088
+      },
+      {
+        "path": "fhes-rs-framework.065b9e1955b3.js",
+        "http": 200,
+        "md5": "065b9e19",
+        "bytes": 24656
+      },
+      {
+        "path": "fhes-rx-shelf.7c4e1a9b3f2d.js",
+        "http": 200,
+        "md5": "39958795",
+        "bytes": 107450
+      },
+      {
+        "path": "fhes-records.f228f0c2.js",
+        "http": 200,
+        "md5": "058d8ab4",
+        "bytes": 8102
+      },
+      {
+        "path": "fhes-eval-p0.517e00aeaf7b.js",
+        "http": 200,
+        "md5": "517e00ae",
+        "bytes": 12224
+      },
+      {
+        "path": "fhes-v30-derive.4f38b801f1bd.js",
+        "http": 200,
+        "md5": "4f38b801",
+        "bytes": 453189
+      },
+      {
+        "path": "fhes-chain6-copy.687b65e9b9e3.js",
+        "http": 200,
+        "md5": "687b65e9",
+        "bytes": 985
+      },
+      {
+        "path": "fhes-elder-s25.08093a33.js",
+        "http": 200,
+        "md5": "08093a33",
+        "bytes": 7758
+      },
+      {
+        "path": "fhes-child-s24.a98e0e8b.js",
+        "http": 200,
+        "md5": "a98e0e8b",
+        "bytes": 7038
+      },
+      {
+        "path": "workbuddy-cloud-sdk.js",
+        "http": 200,
+        "md5": "c52b7ce1",
+        "bytes": 71891
+      },
+      {
+        "path": "fhes-homeia.1091cfb1.js",
+        "http": 200,
+        "md5": "1091cfb1",
+        "bytes": 7514
+      },
+      {
+        "path": "fhes-journey.36bc168d.js",
+        "http": 200,
+        "md5": "36bc168d",
+        "bytes": 50104
+      }
+    ]
+  }
+}
